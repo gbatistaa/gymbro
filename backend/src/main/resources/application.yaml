@@ -71,6 +71,9 @@ app:
       # same-site em produção; para domínios distintos use None (exige Secure e CSRF token)
       same-site: ${AUTH_COOKIE_SAME_SITE:Strict}
       domain: ${AUTH_COOKIE_DOMAIN:}
+    google:
+      # OAuth Client ID (tipo "Aplicativo da Web") do Google Cloud; vazio desliga o login com Google
+      client-id: ${GOOGLE_CLIENT_ID:}
     rate-limit:
       max-attempts: ${LOGIN_MAX_ATTEMPTS:5}
       window: ${LOGIN_ATTEMPT_WINDOW:PT15M}

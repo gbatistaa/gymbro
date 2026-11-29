@@ -1,5 +1,6 @@
 package com.gbatistadev.gymbro.auth;
 
+import com.gbatistadev.gymbro.auth.google.GoogleAuthService;
 import com.gbatistadev.gymbro.config.jwt.JwtProperties;
 import com.gbatistadev.gymbro.config.jwt.JwtService;
 import com.gbatistadev.gymbro.errors.GlobalExceptionHandler;
@@ -64,6 +65,9 @@ class AuthControllerTest {
     @Mock
     private ProfilePhotoService profilePhotoService;
 
+    @Mock
+    private GoogleAuthService googleAuthService;
+
     private MockMvc mockMvc;
     private JwtService jwtService;
     private LoginRateLimiter loginRateLimiter;
@@ -81,7 +85,7 @@ class AuthControllerTest {
         AuthCookies authCookies = new AuthCookies(properties, false, "Strict", "");
         loginRateLimiter = new LoginRateLimiter(5, java.time.Duration.ofMinutes(15));
         mockMvc = MockMvcBuilders.standaloneSetup(
-                new AuthController(authService, authCookies, loginRateLimiter))
+                new AuthController(authService, googleAuthService, authCookies, loginRateLimiter))
             .setControllerAdvice(new GlobalExceptionHandler())
             .build();
     }

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   userSummarySchema,
+  type GoogleCredential,
   type LoginInput,
   type SignUpInput,
   type UserSummary,
@@ -17,6 +18,14 @@ export function login(input: LoginInput): Promise<UserSummary> {
 export function register(input: SignUpInput): Promise<UserSummary> {
   return request(
     { method: "POST", url: "/api/auth/register", data: input },
+    userSummarySchema,
+  );
+}
+
+/** Entra ou cria a conta: o backend decide pelo ID token do Google. */
+export function loginWithGoogle(input: GoogleCredential): Promise<UserSummary> {
+  return request(
+    { method: "POST", url: "/api/auth/google", data: input },
     userSummarySchema,
   );
 }

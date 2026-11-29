@@ -12,6 +12,7 @@ import { AuthField } from "./components/auth-field";
 import { AuthHeader } from "./components/auth-header";
 import { AuthSubmit } from "./components/auth-submit";
 import { AuthSwitch } from "./components/auth-switch";
+import { GoogleSignIn } from "./google/google-sign-in";
 import { toFieldErrors, toServerFieldErrors, type FieldErrors } from "./errors";
 import { safeNextPath } from "./next-path";
 
@@ -77,6 +78,8 @@ export function SignUpForm({ next }: SignUpFormProps) {
         title="Comece seu caderno"
         description="Um cadastro curto para registrar o treino de hoje."
       />
+
+      <GoogleSignIn mode="signup" destination={destination} />
 
       <form className={styles.form} onSubmit={handleSubmit} noValidate>
         <AuthField

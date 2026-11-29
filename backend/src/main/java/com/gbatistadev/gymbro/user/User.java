@@ -21,8 +21,13 @@ public class User extends BaseEntity {
     @Column(nullable = false, length = 30)
     private String username;
 
-    @Column(name = "password_hash", nullable = false)
+    // nulo em conta criada pelo Google: ela só entra pelo Google até definir uma senha
+    @Column(name = "password_hash")
     private String passwordHash;
+
+    // claim `sub` do ID token do Google; estável mesmo se o e-mail da conta Google mudar
+    @Column(name = "google_subject", unique = true)
+    private String googleSubject;
 
     // default do domínio: o app nasce em PT-BR e o usuário troca no perfil se precisar
     @Column(nullable = false)
