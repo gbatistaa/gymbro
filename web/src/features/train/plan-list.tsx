@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
+import { ListToolbar } from "@/components/ui/list-toolbar";
 import { PrimaryButton } from "@/components/ui/primary-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Completion } from "@/contracts/completion";
@@ -75,22 +76,19 @@ export function PlanList() {
   }
 
   return (
-    <div className={styles.screen}>
-      <div className={styles.topRow}>
-        <div className={styles.titleGroup}>
-          <span className={styles.pageKicker}>Fichas de treino</span>
-          <h1 className={styles.screenTitle}>Treinar</h1>
-          <p className={`${styles.screenSubtitle} tabular-nums`}>
-            {data
-              ? `${formatCount(plans.length)} ${plans.length === 1 ? "ficha de treino" : "fichas de treino"}`
-              : "Suas fichas de treino"}
-          </p>
-        </div>
-
-        <PrimaryButton icon={<Plus size={16} strokeWidth={2} />} onClick={() => setIsCreating(true)}>
-          Nova ficha
-        </PrimaryButton>
-      </div>
+    <section className={styles.planSection} aria-label="Fichas de treino">
+      <ListToolbar
+        summary={
+          data
+            ? `${formatCount(plans.length)} ${plans.length === 1 ? "ficha de treino" : "fichas de treino"}`
+            : "Suas fichas de treino"
+        }
+        action={
+          <PrimaryButton icon={<Plus size={16} strokeWidth={2} />} onClick={() => setIsCreating(true)}>
+            Nova ficha
+          </PrimaryButton>
+        }
+      />
 
       {isLoading ? (
         <Skeleton lines={4} label="Carregando fichas…" />
@@ -152,6 +150,6 @@ export function PlanList() {
           onCancel={() => setDeleteTarget(null)}
         />
       ) : null}
-    </div>
+    </section>
   );
 }

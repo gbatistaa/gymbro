@@ -3,13 +3,14 @@ package com.gbatistadev.gymbro.exercise;
 import com.gbatistadev.gymbro.common.dto.PageDto;
 import com.gbatistadev.gymbro.common.mapper.PageMapper;
 import com.gbatistadev.gymbro.common.security.CurrentUser;
-import com.gbatistadev.gymbro.errors.exceptions.ConflictException;
 import com.gbatistadev.gymbro.errors.exceptions.ForbiddenException;
 import com.gbatistadev.gymbro.errors.exceptions.InvalidSortException;
 import com.gbatistadev.gymbro.errors.exceptions.NotFoundException;
 import com.gbatistadev.gymbro.errors.exceptions.ResourceAlreadyExistsException;
 import com.gbatistadev.gymbro.exercise.dto.CreateExerciseDto;
 import com.gbatistadev.gymbro.exercise.dto.ExerciseDto;
+import com.gbatistadev.gymbro.exercise.dto.ExerciseFiltersDto;
+import com.gbatistadev.gymbro.exercise.dto.ExerciseRemoval;
 import com.gbatistadev.gymbro.exercise.dto.UpdateExerciseDto;
 import com.gbatistadev.gymbro.playlist_exercises.PlaylistExerciseRepository;
 import com.gbatistadev.gymbro.workout_logs.WorkoutLogRepository;
@@ -64,7 +65,7 @@ class ExerciseServiceTest {
     @Test
     @DisplayName("create capitalizes the name and assigns the current user as owner")
     void shouldCreateExerciseForCurrentUser() {
-        CreateExerciseDto dto = new CreateExerciseDto("supino RETO", "chest", "triceps", "Barra", 2.5);
+        CreateExerciseDto dto = new CreateExerciseDto("supino RETO", "chest", "triceps", null, "Barra", 2.5);
         Exercise entity = new Exercise();
         ExerciseDto expected = new ExerciseDto();
 
@@ -84,7 +85,7 @@ class ExerciseServiceTest {
     @Test
     @DisplayName("create rejects a name that already exists globally or for the same user")
     void shouldRejectDuplicateName() {
-        CreateExerciseDto dto = new CreateExerciseDto("Supino Reto", "chest", "triceps", null, null);
+        CreateExerciseDto dto = new CreateExerciseDto("Supino Reto", "chest", "triceps", null, null, null);
 
         when(currentUser.id()).thenReturn(userId);
         when(repository.existsExerciseNameDuplicate("Supino Reto", userId)).thenReturn(true);
@@ -103,7 +104,7 @@ class ExerciseServiceTest {
 
         when(currentUser.id()).thenReturn(userId);
         when(repository.searchForUser(
-            eq(userId), eq("supino"), eq("Peito"), eq(false), any(Pageable.class)))
+            eq(userId), eq("supino"), eq("Peito"), eq("Tríceps"), eq("Barra"), eq(false), any(Pageable.class)))
             .thenReturn(page);
         when(mapper.toDto(any(Exercise.class))).thenReturn(new ExerciseDto());
 
@@ -112,34 +113,36 @@ class ExerciseServiceTest {
         when(pageMapper.toDto(ArgumentMatchers.<Page<ExerciseDto>>any()))
             .thenReturn(expected);
 
-        assertSame(expected, service.search(" supino ", " Peito ", false, 0, 20, null));
+        assertSame(expected, service.search(" supino ", " Peito ", " Tríceps ", "Barra", false, 0, 20, null));
 
         ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
         verify(repository).searchForUser(
-            eq(userId), eq("supino"), eq("Peito"), eq(false), captor.capture());
+            eq(userId), eq("supino"), eq("Peito"), eq("Tríceps"), eq("Barra"), eq(false), captor.capture());
         assertEquals(20, captor.getValue().getPageSize());
     }
 
     @Test
-    @DisplayName("search sorts by the whitelisted field, with - prefix for descending")
+    @DisplayName("search sorts by the whitelisted field, with - prefix for descending and name as tiebreaker")
     void shouldSortByWhitelistedField() {
         Page<Exercise> page = new PageImpl<>(List.of(), PageRequest.of(0, 20), 0);
 
         when(currentUser.id()).thenReturn(userId);
         when(repository.searchForUser(
-            eq(userId), eq(""), eq(""), eq(false), any(Pageable.class)))
+            eq(userId), eq(""), eq(""), eq(""), eq(""), eq(false), any(Pageable.class)))
             .thenReturn(page);
         when(pageMapper.toDto(ArgumentMatchers.<Page<ExerciseDto>>any()))
             .thenReturn(new PageDto<>(List.of(), 0, 20, 0, 0));
 
-        service.search(null, null, false, 0, 20, "-createdAt");
+        service.search(null, null, null, null, false, 0, 20, "-createdAt");
 
         ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
         verify(repository).searchForUser(
-            eq(userId), eq(""), eq(""), eq(false), captor.capture());
+            eq(userId), eq(""), eq(""), eq(""), eq(""), eq(false), captor.capture());
+        // o nome desempata, para a ordem não variar entre páginas
         assertEquals(
             org.springframework.data.domain.Sort.by(
-                org.springframework.data.domain.Sort.Order.desc("createdAt")),
+                org.springframework.data.domain.Sort.Order.desc("createdAt"))
+                .and(org.springframework.data.domain.Sort.by("name")),
             captor.getValue().getSort());
     }
 
@@ -149,7 +152,7 @@ class ExerciseServiceTest {
         // parseSort roda antes de qualquer acesso ao banco: nenhum stub é necessário
         InvalidSortException exception = assertThrows(
             InvalidSortException.class,
-            () -> service.search(null, null, false, 0, 20, "bogus"));
+            () -> service.search(null, null, null, null, false, 0, 20, "bogus"));
 
         assertEquals("VALIDATION_FAILED", exception.getCode());
     }
@@ -171,7 +174,7 @@ class ExerciseServiceTest {
         Exercise entity = new Exercise();
         entity.setUserId(userId);
         entity.setName("Old");
-        UpdateExerciseDto dto = new UpdateExerciseDto("New", "chest", "triceps", "Barra", 2.5);
+        UpdateExerciseDto dto = new UpdateExerciseDto("New", "chest", "triceps", null, "Barra", 2.5);
 
         when(currentUser.id()).thenReturn(userId);
         when(repository.findById(id)).thenReturn(Optional.of(entity));
@@ -180,6 +183,26 @@ class ExerciseServiceTest {
         service.update(dto, id);
 
         verify(mapper).updateEntity(dto, entity);
+        assertEquals("New", entity.getName());
+    }
+
+    @Test
+    @DisplayName("update rejects a name already used by another visible exercise")
+    void shouldRejectDuplicateNameOnUpdate() {
+        UUID id = UUID.randomUUID();
+        Exercise entity = new Exercise();
+        entity.setUserId(userId);
+        entity.setName("Old");
+
+        when(currentUser.id()).thenReturn(userId);
+        when(repository.findById(id)).thenReturn(Optional.of(entity));
+        when(repository.existsExerciseNameDuplicateExcluding("Supino Reto", userId, id)).thenReturn(true);
+
+        assertThrows(ResourceAlreadyExistsException.class,
+            () -> service.update(
+                new UpdateExerciseDto("supino reto", "Peito", null, null, null, null), id));
+        verifyNoInteractions(mapper);
+        assertEquals("Old", entity.getName());
     }
 
     @Test
@@ -192,7 +215,7 @@ class ExerciseServiceTest {
 
         assertThrows(ForbiddenException.class,
             () -> service.update(
-                new UpdateExerciseDto("New", "chest", "triceps", null, null), id));
+                new UpdateExerciseDto("New", "chest", "triceps", null, null, null), id));
         verifyNoInteractions(mapper);
     }
 
@@ -208,13 +231,13 @@ class ExerciseServiceTest {
 
         assertThrows(NotFoundException.class,
             () -> service.update(
-                new UpdateExerciseDto("New", "chest", "triceps", null, null), id));
+                new UpdateExerciseDto("New", "chest", "triceps", null, null, null), id));
         verifyNoInteractions(mapper);
     }
 
     @Test
-    @DisplayName("archive soft-deletes an unused custom exercise")
-    void shouldArchiveUnusedExercise() {
+    @DisplayName("remove deletes a custom exercise that no routine or workout uses")
+    void shouldDeleteUnusedExercise() {
         UUID id = UUID.randomUUID();
         Exercise entity = new Exercise();
         entity.setUserId(userId);
@@ -225,30 +248,53 @@ class ExerciseServiceTest {
         when(playlistExercises.existsByExerciseId(id)).thenReturn(false);
         when(workoutLogs.existsByExerciseId(id)).thenReturn(false);
 
-        service.archive(id);
+        assertEquals(ExerciseRemoval.DELETED, service.remove(id));
 
-        assertTrue(entity.getIsArchived());
-        verify(repository).save(entity);
+        verify(repository).delete(entity);
+        verify(repository, never()).save(any());
     }
 
     @Test
-    @DisplayName("archive rejects an exercise used by a routine or workout log")
-    void shouldRejectArchiveOfUsedExercise() {
+    @DisplayName("remove archives an exercise used by a routine, keeping the history")
+    void shouldArchiveExerciseUsedByRoutine() {
         UUID id = UUID.randomUUID();
         Exercise entity = new Exercise();
         entity.setUserId(userId);
+        entity.setIsArchived(false);
 
         when(repository.findById(id)).thenReturn(Optional.of(entity));
         when(currentUser.id()).thenReturn(userId);
         when(playlistExercises.existsByExerciseId(id)).thenReturn(true);
 
-        assertThrows(ConflictException.class, () -> service.archive(id));
-        verify(repository, never()).save(any());
+        assertEquals(ExerciseRemoval.ARCHIVED, service.remove(id));
+
+        assertTrue(entity.getIsArchived());
+        verify(repository).save(entity);
+        verify(repository, never()).delete(any(Exercise.class));
     }
 
     @Test
-    @DisplayName("archive is idempotent")
-    void shouldArchiveIdempotently() {
+    @DisplayName("remove archives an exercise that only appears in workout logs")
+    void shouldArchiveExerciseUsedByWorkoutLog() {
+        UUID id = UUID.randomUUID();
+        Exercise entity = new Exercise();
+        entity.setUserId(userId);
+        entity.setIsArchived(false);
+
+        when(repository.findById(id)).thenReturn(Optional.of(entity));
+        when(currentUser.id()).thenReturn(userId);
+        when(playlistExercises.existsByExerciseId(id)).thenReturn(false);
+        when(workoutLogs.existsByExerciseId(id)).thenReturn(true);
+
+        assertEquals(ExerciseRemoval.ARCHIVED, service.remove(id));
+
+        assertTrue(entity.getIsArchived());
+        verify(repository, never()).delete(any(Exercise.class));
+    }
+
+    @Test
+    @DisplayName("remove is idempotent for an already archived exercise")
+    void shouldRemoveArchivedExerciseIdempotently() {
         UUID id = UUID.randomUUID();
         Exercise entity = new Exercise();
         entity.setUserId(userId);
@@ -257,21 +303,36 @@ class ExerciseServiceTest {
         when(repository.findById(id)).thenReturn(Optional.of(entity));
         when(currentUser.id()).thenReturn(userId);
 
-        service.archive(id);
+        assertEquals(ExerciseRemoval.ARCHIVED, service.remove(id));
 
         verify(repository, never()).save(any());
+        verify(repository, never()).delete(any(Exercise.class));
         verifyNoInteractions(playlistExercises, workoutLogs);
     }
 
     @Test
-    @DisplayName("archive rejects a global exercise")
-    void shouldRejectArchiveOfGlobalExercise() {
+    @DisplayName("remove rejects a global exercise")
+    void shouldRejectRemovalOfGlobalExercise() {
         UUID id = UUID.randomUUID();
         Exercise entity = new Exercise();
 
         when(repository.findById(id)).thenReturn(Optional.of(entity));
 
-        assertThrows(ForbiddenException.class, () -> service.archive(id));
+        assertThrows(ForbiddenException.class, () -> service.remove(id));
         verify(repository, never()).save(any());
+        verify(repository, never()).delete(any(Exercise.class));
+    }
+
+    @Test
+    @DisplayName("filters lists distinct primary, secondary and equipment values without duplicating by case")
+    void shouldListFilterOptions() {
+        when(currentUser.id()).thenReturn(userId);
+        when(repository.findDistinctPrimaryMuscles(userId)).thenReturn(List.of("Peito", "peito", "Costas"));
+        when(repository.findDistinctSecondaryMuscles(userId)).thenReturn(List.of("Tríceps", " tríceps"));
+        when(repository.findDistinctEquipment(userId)).thenReturn(List.of("Máquina", "Barra"));
+
+        assertEquals(
+            new ExerciseFiltersDto(List.of("Costas", "Peito"), List.of("Tríceps"), List.of("Barra", "Máquina")),
+            service.filters());
     }
 }

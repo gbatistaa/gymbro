@@ -117,11 +117,11 @@ SELECT pg_temp.seed_uuid('exercise', lower(trim(v.name))),
        (SELECT user_id FROM seed_ctx)
 FROM (VALUES
     ('Remada baixa',      'Costas', 'Bíceps',   'Cabo',     5.0),
-    ('Stiff',             'Pernas', 'Glúteos',  'Barra',    2.5),
-    ('Panturrilha em pé', 'Pernas', NULL,       'Máquina',  5.0),
+    ('Stiff',             'Quadríceps', 'Glúteos',  'Barra',    2.5),
+    ('Panturrilha em pé', 'Quadríceps', NULL,       'Máquina',  5.0),
     ('Rosca martelo',     'Bíceps', 'Antebraço','Halteres', 2.0),
     ('Tríceps corda',     'Tríceps', NULL,      'Cabo',     2.5),
-    ('Elevação pélvica',  'Glúteos', 'Pernas',  'Barra',    5.0),
+    ('Elevação pélvica',  'Glúteos', 'Quadríceps',  'Barra',    5.0),
     ('Crucifixo máquina', 'Peito',  'Ombro',    'Máquina',  5.0),
     ('Face pull',         'Ombro',  'Costas',   'Cabo',     2.5)
 ) AS v (name, primary_muscle, secondary_muscle, equipment, increment_kg)

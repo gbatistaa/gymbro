@@ -1,12 +1,14 @@
 "use client";
 
-import { ClipboardCheck, Dumbbell, MoreHorizontal, SquarePen } from "lucide-react";
+import { ClipboardCheck, Dumbbell, SquarePen } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { ActionMenu } from "@/components/ui/action-menu";
 import { Badge } from "@/components/ui/badge";
 import { PrimaryButton } from "@/components/ui/primary-button";
 import { SurfaceCard } from "@/components/ui/surface-card";
 import type { PlaylistSummary } from "@/contracts/playlist";
+import { MuscleBadge } from "@/features/exercises/muscle-badge";
+import type { CssVariables } from "@/lib/css-variables";
 import { formatCount, formatKg, formatRelative } from "@/lib/format";
 import { formatPrescription } from "./exercise-entries";
 import styles from "./plans.module.css";
@@ -43,9 +45,16 @@ export function PlanCard({ plan, timezone, onLog, onDuplicate, onDelete }: PlanC
   const preview = plan.exercises.slice(0, PREVIEW_LIMIT);
   const hidden = plan.exercises.length - preview.length;
   const muscles = muscleSummary(plan);
+  const colorStyle: CssVariables | undefined = plan.color ? { "--plan-color": plan.color } : undefined;
 
   return (
-    <SurfaceCard as="article" className={styles.routineCard}>
+    <SurfaceCard
+      as="article"
+      className={[styles.routineCard, plan.color ? styles.routineCardColored : null]
+        .filter(Boolean)
+        .join(" ")}
+      style={colorStyle}
+    >
       <div className={styles.routineTopRow}>
         <div className={styles.routineHeaderLeft}>
           <div className={styles.routineBadgeRow}>
@@ -73,10 +82,12 @@ export function PlanCard({ plan, timezone, onLog, onDuplicate, onDelete }: PlanC
           ) : null}
         </div>
 
-        <PlanMenu
-          planName={plan.name}
-          onDuplicate={() => onDuplicate(plan)}
-          onDelete={() => onDelete(plan)}
+        <ActionMenu
+          label={`Opções de ${plan.name}`}
+          items={[
+            { label: "Duplicar ficha", onSelect: () => onDuplicate(plan) },
+            { label: "Excluir ficha", onSelect: () => onDelete(plan), tone: "danger" },
+          ]}
         />
       </div>
 
@@ -98,9 +109,7 @@ export function PlanCard({ plan, timezone, onLog, onDuplicate, onDelete }: PlanC
             <li key={item.id} className={styles.exerciseRow}>
               <span className={styles.exerciseName}>
                 {item.exerciseName}
-                {item.primaryMuscle ? (
-                  <span className={styles.exerciseMeta}>{item.primaryMuscle}</span>
-                ) : null}
+                {item.primaryMuscle ? <MuscleBadge muscle={item.primaryMuscle} /> : null}
               </span>
               <span className={`${styles.exercisePrescription} tabular-nums`}>
                 {formatPrescription(item, formatKg)}
@@ -135,77 +144,5 @@ export function PlanCard({ plan, timezone, onLog, onDuplicate, onDelete }: PlanC
           </Link>
       </div>
     </SurfaceCard>
-  );
-}
-
-type PlanMenuProps = {
-  planName: string;
-  onDuplicate: () => void;
-  onDelete: () => void;
-};
-
-function PlanMenu({ planName, onDuplicate, onDelete }: PlanMenuProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!isOpen) return;
-
-    function closeOnOutside(event: PointerEvent) {
-      if (event.target instanceof Node && !containerRef.current?.contains(event.target)) {
-        setIsOpen(false);
-      }
-    }
-    function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") setIsOpen(false);
-    }
-
-    document.addEventListener("pointerdown", closeOnOutside);
-    document.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.removeEventListener("pointerdown", closeOnOutside);
-      document.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [isOpen]);
-
-  function choose(action: () => void) {
-    setIsOpen(false);
-    action();
-  }
-
-  return (
-    <div ref={containerRef}>
-      <button
-        type="button"
-        className={styles.optionsButton}
-        aria-label={`Opções de ${planName}`}
-        aria-haspopup="menu"
-        aria-expanded={isOpen}
-        onClick={() => setIsOpen((current) => !current)}
-      >
-        <MoreHorizontal size={18} strokeWidth={1.75} aria-hidden="true" />
-      </button>
-
-      {isOpen ? (
-        <div className={styles.menu} role="menu">
-          <button
-            type="button"
-            role="menuitem"
-            className={styles.menuItem}
-            onClick={() => choose(onDuplicate)}
-          >
-            Duplicar ficha
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            className={`${styles.menuItem} ${styles.menuItemDanger}`}
-            onClick={() => choose(onDelete)}
-          >
-            Excluir ficha
-          </button>
-        </div>
-      ) : null}
-    </div>
   );
 }

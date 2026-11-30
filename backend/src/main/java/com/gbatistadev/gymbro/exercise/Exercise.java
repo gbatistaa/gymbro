@@ -27,6 +27,9 @@ public class Exercise extends BaseEntity {
     @Column(name = "secondary_muscle")
     private String secondaryMuscle;
 
+    @Column(length = 500)
+    private String description;
+
     @Column(length = 50)
     private String equipment;
 

@@ -25,6 +25,7 @@ public interface PlaylistMapper {
             playlist.getId(),
             playlist.getName(),
             playlist.getDescription(),
+            playlist.getColor(),
             exercises);
     }
 

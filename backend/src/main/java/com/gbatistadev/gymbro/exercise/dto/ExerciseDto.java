@@ -22,7 +22,10 @@ public class ExerciseDto implements Serializable {
     private String name;
     private String primaryMuscle;
     private String secondaryMuscle;
+    private String description;
     private String equipment;
     private Double incrementKg;
     private Boolean isArchived;
+    /** {@code true} para exercício criado pelo usuário (editável); {@code false} para o catálogo global. */
+    private Boolean isCustom;
 }

@@ -10,6 +10,7 @@ import { playlistSchema, type PlaylistDetail } from "@/contracts/playlist";
 import { formatCount } from "@/lib/format";
 import { request } from "@/lib/http";
 import { notifyApiError, notifyErrors } from "@/lib/notify";
+import { PlanColorPicker } from "./plan-color-picker";
 import styles from "./train.module.css";
 
 type PlaylistHeaderProps = {
@@ -21,6 +22,7 @@ export function PlaylistHeader({ playlist, onSaved }: PlaylistHeaderProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [name, setName] = useState(playlist.name);
   const [description, setDescription] = useState(playlist.description ?? "");
+  const [color, setColor] = useState<string | null>(playlist.color ?? null);
   const [nameError, setNameError] = useState<string | null>(null);
   const [descriptionError, setDescriptionError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -30,6 +32,7 @@ export function PlaylistHeader({ playlist, onSaved }: PlaylistHeaderProps) {
   function openEditor() {
     setName(playlist.name);
     setDescription(playlist.description ?? "");
+    setColor(playlist.color ?? null);
     setNameError(null);
     setDescriptionError(null);
     setIsEditing(true);
@@ -73,7 +76,7 @@ export function PlaylistHeader({ playlist, onSaved }: PlaylistHeaderProps) {
         {
           method: "PUT",
           url: `/api/playlists/${playlist.id}`,
-          data: { name: trimmedName, description: trimmedDescription },
+          data: { name: trimmedName, description: trimmedDescription, color },
         },
         playlistSchema,
       );
@@ -111,7 +114,7 @@ export function PlaylistHeader({ playlist, onSaved }: PlaylistHeaderProps) {
       {isEditing ? (
         <Modal
           title="Editar ficha"
-          description="Altere o nome ou a descrição desta ficha de treino."
+          description="Altere o nome, a descrição ou a cor da borda desta ficha de treino."
           onClose={() => setIsEditing(false)}
           footer={
             <>
@@ -166,6 +169,8 @@ export function PlaylistHeader({ playlist, onSaved }: PlaylistHeaderProps) {
                 if (descriptionError) setDescriptionError(null);
               }}
             />
+
+            <PlanColorPicker value={color} onChange={setColor} />
           </form>
         </Modal>
       ) : null}

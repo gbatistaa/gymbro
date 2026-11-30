@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { hexColor } from "./primitives";
 
 /**
  * One exercise row typed by the user (weight, sets and reps), shared by the "new plan" and
@@ -29,6 +30,7 @@ export const planFormSchema = z.object({
     .min(1, "Informe o nome da rotina.")
     .max(120, "Use no máximo 120 caracteres."),
   description: z.string().trim().max(500, "Use no máximo 500 caracteres."),
+  color: hexColor.nullable(),
   exercises: z.array(exerciseEntrySchema).max(50, "Use no máximo 50 exercícios."),
 });
 

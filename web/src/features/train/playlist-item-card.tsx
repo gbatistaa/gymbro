@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { SurfaceCard } from "@/components/ui/surface-card";
 import type { NextTarget } from "@/contracts/analytics";
 import type { PlaylistExercise } from "@/contracts/playlist";
+import { MuscleBadge } from "@/features/exercises/muscle-badge";
 import { formatCount, formatKg } from "@/lib/format";
 import styles from "./train.module.css";
 
@@ -97,9 +98,7 @@ export function PlaylistItemCard({
               <h3 className={styles.itemName}>{item.exerciseName}</h3>
               {isArchived ? <Badge tone="neutral">Arquivado</Badge> : null}
             </div>
-            {item.primaryMuscle ? (
-              <span className={styles.itemMuscle}>{item.primaryMuscle}</span>
-            ) : null}
+            {item.primaryMuscle ? <MuscleBadge muscle={item.primaryMuscle} /> : null}
           </div>
 
           <div className={styles.itemActions}>

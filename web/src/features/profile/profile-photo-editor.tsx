@@ -1,9 +1,15 @@
 "use client";
 
-import { useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { PROFILE_PHOTO_TYPES, type ProfilePhoto } from "@/contracts/user";
-import { notifyErrors } from "@/lib/notify";
+import {
+  PROFILE_PHOTO_TYPES,
+  profilePhotoSourceSchema,
+  type ProfilePhoto,
+} from "@/contracts/user";
+import { notifyErrors, notifyValidation } from "@/lib/notify";
+import { cropToSquareFile, type CropArea } from "./crop-image";
+import { PhotoCropper } from "./photo-cropper";
 import { PhotoViewer } from "./photo-viewer";
 import { ProfileAvatar } from "./profile-avatar";
 import styles from "./profile.module.css";
@@ -20,7 +26,8 @@ type ProfilePhotoEditorProps = {
 
 /**
  * Avatar do perfil. Sem foto, tocar abre o seletor de arquivos; com foto, abre a foto grande, de onde
- * se troca ou exclui (a exclusão pede confirmação).
+ * se troca ou exclui (a exclusão pede confirmação). A imagem escolhida abre o recorte quadrado e só é
+ * enviada quando o usuário salva.
  */
 export function ProfilePhotoEditor({ name, initialPhoto, children }: ProfilePhotoEditorProps) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -28,6 +35,14 @@ export function ProfilePhotoEditor({ name, initialPhoto, children }: ProfilePhot
     useProfilePhoto(initialPhoto);
   const [isViewing, setIsViewing] = useState(false);
   const [isConfirmingRemoval, setIsConfirmingRemoval] = useState(false);
+  const [cropSourceUrl, setCropSourceUrl] = useState<string | null>(null);
+  const [isCropping, setIsCropping] = useState(false);
+
+  // libera a imagem escolhida quando o recorte fecha ou o componente sai da tela
+  useEffect(() => {
+    if (!cropSourceUrl) return;
+    return () => URL.revokeObjectURL(cropSourceUrl);
+  }, [cropSourceUrl]);
 
   function openFilePicker() {
     inputRef.current?.click();
@@ -42,15 +57,33 @@ export function ProfilePhotoEditor({ name, initialPhoto, children }: ProfilePhot
     }
   }
 
-  async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
+  function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     const candidate = event.target.files?.[0];
-    // permite escolher o mesmo arquivo de novo depois de uma falha
+    // permite escolher o mesmo arquivo de novo depois de cancelar ou falhar
     event.target.value = "";
     if (!candidate) return;
 
-    const isSaved = await upload(candidate);
-    // falha ao colocar a imagem: o preview fecha e o toast de erro já foi mostrado
-    if (!isSaved) setIsViewing(false);
+    const parsed = profilePhotoSourceSchema.safeParse(candidate);
+    if (!parsed.success) {
+      notifyValidation(parsed.error);
+      return;
+    }
+    setCropSourceUrl(URL.createObjectURL(parsed.data));
+  }
+
+  async function handleCropSave(area: CropArea) {
+    if (!cropSourceUrl || isBusy || isCropping) return;
+
+    setIsCropping(true);
+    const cropped = await cropToSquareFile(cropSourceUrl, area).catch(() => null);
+    setIsCropping(false);
+    if (!cropped) {
+      notifyErrors(["Não foi possível recortar a imagem. Escolha outra."]);
+      return;
+    }
+
+    // em caso de falha o recorte continua aberto para tentar de novo; o toast já foi mostrado
+    if (await upload(cropped)) setCropSourceUrl(null);
   }
 
   function handleViewerImageError() {
@@ -100,6 +133,15 @@ export function ProfilePhotoEditor({ name, initialPhoto, children }: ProfilePhot
           onEdit={openFilePicker}
           onDelete={() => setIsConfirmingRemoval(true)}
           onImageError={handleViewerImageError}
+        />
+      ) : null}
+
+      {cropSourceUrl ? (
+        <PhotoCropper
+          sourceUrl={cropSourceUrl}
+          isSaving={isCropping || pending === "upload"}
+          onCancel={() => setCropSourceUrl(null)}
+          onSave={handleCropSave}
         />
       ) : null}
 

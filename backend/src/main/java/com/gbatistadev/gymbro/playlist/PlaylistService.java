@@ -43,6 +43,7 @@ public class PlaylistService {
                 row.id(),
                 row.name(),
                 row.description(),
+                row.color(),
                 row.exerciseCount(),
                 row.lastPerformedAt(),
                 itemsByPlaylist.getOrDefault(row.id(), List.of())))
@@ -52,6 +53,7 @@ public class PlaylistService {
     @Transactional
     public PlaylistDto create(CreatePlaylistRequest request) {
         Playlist playlist = mapper.toEntity(request);
+        playlist.setColor(PlaylistColors.normalize(request.color()));
         playlist.setUserId(currentUser.id());
         Playlist saved = playlists.save(playlist);
 
@@ -72,6 +74,7 @@ public class PlaylistService {
     public PlaylistDto update(UUID id, UpdatePlaylistRequest request) {
         Playlist playlist = load(id);
         mapper.updateEntity(request, playlist);
+        playlist.setColor(PlaylistColors.normalize(request.color()));
         return mapper.toDto(playlists.save(playlist));
     }
 
