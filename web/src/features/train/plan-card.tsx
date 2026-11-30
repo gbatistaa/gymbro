@@ -7,6 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { PrimaryButton } from "@/components/ui/primary-button";
 import { SurfaceCard } from "@/components/ui/surface-card";
 import type { PlaylistSummary } from "@/contracts/playlist";
+import { MuscleTag } from "@/features/exercises/muscle-tag";
+import type { CssVariables } from "@/lib/css-variables";
 import { formatCount, formatKg, formatRelative } from "@/lib/format";
 import { formatPrescription } from "./exercise-entries";
 import styles from "./plans.module.css";
@@ -43,9 +45,16 @@ export function PlanCard({ plan, timezone, onLog, onDuplicate, onDelete }: PlanC
   const preview = plan.exercises.slice(0, PREVIEW_LIMIT);
   const hidden = plan.exercises.length - preview.length;
   const muscles = muscleSummary(plan);
+  const colorStyle: CssVariables | undefined = plan.color ? { "--plan-color": plan.color } : undefined;
 
   return (
-    <SurfaceCard as="article" className={styles.routineCard}>
+    <SurfaceCard
+      as="article"
+      className={[styles.routineCard, plan.color ? styles.routineCardColored : null]
+        .filter(Boolean)
+        .join(" ")}
+      style={colorStyle}
+    >
       <div className={styles.routineTopRow}>
         <div className={styles.routineHeaderLeft}>
           <div className={styles.routineBadgeRow}>
@@ -98,9 +107,7 @@ export function PlanCard({ plan, timezone, onLog, onDuplicate, onDelete }: PlanC
             <li key={item.id} className={styles.exerciseRow}>
               <span className={styles.exerciseName}>
                 {item.exerciseName}
-                {item.primaryMuscle ? (
-                  <span className={styles.exerciseMeta}>{item.primaryMuscle}</span>
-                ) : null}
+                {item.primaryMuscle ? <MuscleTag muscle={item.primaryMuscle} /> : null}
               </span>
               <span className={`${styles.exercisePrescription} tabular-nums`}>
                 {formatPrescription(item, formatKg)}

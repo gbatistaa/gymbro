@@ -64,7 +64,7 @@ class ExerciseServiceTest {
     @Test
     @DisplayName("create capitalizes the name and assigns the current user as owner")
     void shouldCreateExerciseForCurrentUser() {
-        CreateExerciseDto dto = new CreateExerciseDto("supino RETO", "chest", "triceps", "Barra", 2.5);
+        CreateExerciseDto dto = new CreateExerciseDto("supino RETO", "chest", "triceps", null, "Barra", 2.5);
         Exercise entity = new Exercise();
         ExerciseDto expected = new ExerciseDto();
 
@@ -84,7 +84,7 @@ class ExerciseServiceTest {
     @Test
     @DisplayName("create rejects a name that already exists globally or for the same user")
     void shouldRejectDuplicateName() {
-        CreateExerciseDto dto = new CreateExerciseDto("Supino Reto", "chest", "triceps", null, null);
+        CreateExerciseDto dto = new CreateExerciseDto("Supino Reto", "chest", "triceps", null, null, null);
 
         when(currentUser.id()).thenReturn(userId);
         when(repository.existsExerciseNameDuplicate("Supino Reto", userId)).thenReturn(true);
@@ -171,7 +171,7 @@ class ExerciseServiceTest {
         Exercise entity = new Exercise();
         entity.setUserId(userId);
         entity.setName("Old");
-        UpdateExerciseDto dto = new UpdateExerciseDto("New", "chest", "triceps", "Barra", 2.5);
+        UpdateExerciseDto dto = new UpdateExerciseDto("New", "chest", "triceps", null, "Barra", 2.5);
 
         when(currentUser.id()).thenReturn(userId);
         when(repository.findById(id)).thenReturn(Optional.of(entity));
@@ -192,7 +192,7 @@ class ExerciseServiceTest {
 
         assertThrows(ForbiddenException.class,
             () -> service.update(
-                new UpdateExerciseDto("New", "chest", "triceps", null, null), id));
+                new UpdateExerciseDto("New", "chest", "triceps", null, null, null), id));
         verifyNoInteractions(mapper);
     }
 
@@ -208,7 +208,7 @@ class ExerciseServiceTest {
 
         assertThrows(NotFoundException.class,
             () -> service.update(
-                new UpdateExerciseDto("New", "chest", "triceps", null, null), id));
+                new UpdateExerciseDto("New", "chest", "triceps", null, null, null), id));
         verifyNoInteractions(mapper);
     }
 

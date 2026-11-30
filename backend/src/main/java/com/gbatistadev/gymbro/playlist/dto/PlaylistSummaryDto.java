@@ -9,6 +9,7 @@ public record PlaylistSummaryDto(
     UUID id,
     String name,
     String description,
+    String color,
     long exerciseCount,
     Instant lastPerformedAt,
     List<PlaylistExerciseDto> exercises

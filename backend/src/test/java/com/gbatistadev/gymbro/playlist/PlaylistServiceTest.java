@@ -53,7 +53,7 @@ class PlaylistServiceTest {
     @Test
     @DisplayName("create assigns the current user as owner")
     void shouldCreatePlaylist() {
-        CreatePlaylistRequest request = new CreatePlaylistRequest("Push", "Chest day", null);
+        CreatePlaylistRequest request = new CreatePlaylistRequest("Push", "Chest day", "#4ade80", null);
         Playlist entity = new Playlist();
         PlaylistDto expected = playlistDto();
 
@@ -64,6 +64,7 @@ class PlaylistServiceTest {
 
         assertSame(expected, service.create(request));
         assertEquals(userId, entity.getUserId());
+        assertEquals("#4ADE80", entity.getColor());
     }
 
     @Test
@@ -85,7 +86,7 @@ class PlaylistServiceTest {
         PlaylistExercise item = item(UUID.randomUUID(), 0);
         PlaylistExerciseDto itemDto = itemDto(item.getId());
         PlaylistDetailDto expected = new PlaylistDetailDto(
-            playlistId, "Push", null, List.of(itemDto));
+            playlistId, "Push", null, null, List.of(itemDto));
 
         when(currentUser.id()).thenReturn(userId);
         when(playlists.findByIdAndUserId(playlistId, userId)).thenReturn(Optional.of(playlist));
@@ -245,7 +246,7 @@ class PlaylistServiceTest {
         when(items.findDetailByPlaylistId(playlistId)).thenReturn(List.of(first, second));
         when(mapper.toDto(any(PlaylistExercise.class))).thenReturn(itemDto(first.getId()));
         when(mapper.toDetail(eq(playlist), anyList())).thenReturn(
-            new PlaylistDetailDto(playlistId, "Push", null, List.of()));
+            new PlaylistDetailDto(playlistId, "Push", null, null, List.of()));
 
         service.reorder(playlistId, request);
 
@@ -326,15 +327,15 @@ class PlaylistServiceTest {
     }
 
     private PlaylistDto playlistDto() {
-        return new PlaylistDto(playlistId, "Push", null);
+        return new PlaylistDto(playlistId, "Push", null, null);
     }
 
     private PlaylistSummaryDto playlistSummary(UUID id, long exerciseCount, Instant lastPerformedAt) {
-        return new PlaylistSummaryDto(id, "Push", null, exerciseCount, lastPerformedAt, List.of());
+        return new PlaylistSummaryDto(id, "Push", null, null, exerciseCount, lastPerformedAt, List.of());
     }
 
     private PlaylistSummaryRow playlistRow(UUID id, long exerciseCount, Instant lastPerformedAt) {
-        return new PlaylistSummaryRow(id, "Push", null, exerciseCount, lastPerformedAt);
+        return new PlaylistSummaryRow(id, "Push", null, null, exerciseCount, lastPerformedAt);
     }
 
     private PlaylistExerciseDto itemDto(UUID id) {

@@ -1,0 +1,32 @@
+import { describe, expect, it } from "vitest";
+import type { Exercise } from "@/contracts/exercise";
+import { groupByMuscle } from "./group-by-muscle";
+
+function exercise(name: string, primaryMuscle: string): Exercise {
+  return {
+    id: crypto.randomUUID(),
+    createdAt: "2026-11-30T12:00:00Z",
+    name,
+    primaryMuscle,
+    isArchived: false,
+  };
+}
+
+describe("groupByMuscle", () => {
+  it("follows the catalog order and puts unknown muscles last", () => {
+    const sections = groupByMuscle([
+      exercise("Rosca direta", "Bíceps"),
+      exercise("Agachamento hack", "Quadríceps"),
+      exercise("Supino reto", "Peito"),
+      exercise("Crucifixo", "peito"),
+    ]);
+
+    expect(sections.map((section) => section.muscle)).toEqual(["Peito", "Bíceps", "Quadríceps"]);
+    expect(sections[0].exercises.map((item) => item.name)).toEqual(["Supino reto", "Crucifixo"]);
+    expect(sections[0].color).toBe("#F472B6");
+  });
+
+  it("returns no sections for an empty list", () => {
+    expect(groupByMuscle([])).toEqual([]);
+  });
+});

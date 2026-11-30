@@ -898,3 +898,20 @@
   cursor: progress;
   opacity: 0.4;
 }
+
+/* ---------- List toolbar ---------- */
+
+.listToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.listToolbarSummary {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--color-text-muted);
+}

@@ -17,13 +17,13 @@ public interface PlaylistRepository extends JpaRepository<Playlist, UUID>, JpaSp
 
     @Query("""
         SELECT new com.gbatistadev.gymbro.playlist.PlaylistSummaryRow(
-            p.id, p.name, p.description,
+            p.id, p.name, p.description, p.color,
             COUNT(DISTINCT item.id), MAX(completion.completedAt))
         FROM Playlist p
         LEFT JOIN PlaylistExercise item ON item.playlist = p
         LEFT JOIN WorkoutCompletion completion ON completion.playlist = p
         WHERE p.userId = :userId
-        GROUP BY p.id, p.name, p.description
+        GROUP BY p.id, p.name, p.description, p.color
         ORDER BY p.name
         """)
     List<PlaylistSummaryRow> findSummariesByUserId(@Param("userId") UUID userId);

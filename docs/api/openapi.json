@@ -994,6 +994,34 @@
         }
       }
     },
+    "/api/auth/google" : {
+      "post" : {
+        "tags" : [ "auth-controller" ],
+        "operationId" : "google",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GoogleLoginDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/sessions/{id}" : {
       "get" : {
         "tags" : [ "workout-session-controller" ],
@@ -1883,6 +1911,10 @@
             "type" : "string",
             "maxLength" : 500,
             "minLength" : 0
+          },
+          "color" : {
+            "type" : "string",
+            "pattern" : "^#[0-9A-Fa-f]{6}$"
           }
         },
         "required" : [ "name" ]
@@ -1898,6 +1930,9 @@
             "type" : "string"
           },
           "description" : {
+            "type" : "string"
+          },
+          "color" : {
             "type" : "string"
           }
         }
@@ -1941,6 +1976,9 @@
             "type" : "string"
           },
           "description" : {
+            "type" : "string"
+          },
+          "color" : {
             "type" : "string"
           },
           "exercises" : {
@@ -2015,6 +2053,11 @@
             "maxLength" : 100,
             "minLength" : 0
           },
+          "description" : {
+            "type" : "string",
+            "maxLength" : 500,
+            "minLength" : 0
+          },
           "equipment" : {
             "type" : "string",
             "maxLength" : 50,
@@ -2050,6 +2093,9 @@
             "type" : "string"
           },
           "secondaryMuscle" : {
+            "type" : "string"
+          },
+          "description" : {
             "type" : "string"
           },
           "equipment" : {
@@ -2251,6 +2297,10 @@
             "maxLength" : 500,
             "minLength" : 0
           },
+          "color" : {
+            "type" : "string",
+            "pattern" : "^#[0-9A-Fa-f]{6}$"
+          },
           "exercises" : {
             "type" : "array",
             "items" : {
@@ -2346,6 +2396,11 @@
           "secondaryMuscle" : {
             "type" : "string",
             "maxLength" : 100,
+            "minLength" : 0
+          },
+          "description" : {
+            "type" : "string",
+            "maxLength" : 500,
             "minLength" : 0
           },
           "equipment" : {
@@ -2534,6 +2589,12 @@
           "container" : {
             "type" : "boolean"
           },
+          "number" : {
+            "type" : "boolean"
+          },
+          "object" : {
+            "type" : "boolean"
+          },
           "nodeType" : {
             "type" : "string",
             "enum" : [ "ARRAY", "BINARY", "BOOLEAN", "MISSING", "NULL", "NUMBER", "OBJECT", "POJO", "STRING" ]
@@ -2550,13 +2611,7 @@
           "valueNode" : {
             "type" : "boolean"
           },
-          "object" : {
-            "type" : "boolean"
-          },
           "pojo" : {
-            "type" : "boolean"
-          },
-          "number" : {
             "type" : "boolean"
           },
           "floatingPointNumber" : {
@@ -2692,6 +2747,17 @@
         },
         "required" : [ "identifier", "password" ]
       },
+      "GoogleLoginDto" : {
+        "type" : "object",
+        "properties" : {
+          "credential" : {
+            "type" : "string",
+            "maxLength" : 4096,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "credential" ]
+      },
       "FinishSessionRequest" : {
         "type" : "object",
         "properties" : {
@@ -2814,12 +2880,12 @@
             "type" : "string",
             "format" : "uuid"
           },
-          "email" : {
-            "type" : "string"
-          },
           "createdAt" : {
             "type" : "string",
             "format" : "date-time"
+          },
+          "email" : {
+            "type" : "string"
           },
           "username" : {
             "type" : "string"
@@ -3094,6 +3160,9 @@
             "type" : "string"
           },
           "description" : {
+            "type" : "string"
+          },
+          "color" : {
             "type" : "string"
           },
           "exerciseCount" : {

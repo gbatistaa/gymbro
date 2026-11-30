@@ -1,8 +1,8 @@
 "use client";
 
 import { Trash2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Field } from "@/components/ui/field";
+import { MuscleTag } from "@/features/exercises/muscle-tag";
 import type { EntryErrorMap, EntryField, ExerciseEntry } from "./exercise-entries";
 import styles from "./plans.module.css";
 
@@ -14,7 +14,7 @@ type ExerciseEntryListProps = {
   onRemove: (key: string) => void;
 };
 
-/** Carga, séries e repetições editáveis para cada exercício, com o grupo muscular em badge. */
+/** Carga, séries e repetições editáveis para cada exercício, com a cor do grupo muscular. */
 export function ExerciseEntryList({
   entries,
   errors,
@@ -36,7 +36,7 @@ export function ExerciseEntryList({
             <div className={styles.entryTop}>
               <div className={styles.entryTitle}>
                 <span className={styles.entryName}>{entry.exerciseName}</span>
-                {entry.muscle ? <Badge tone="primary">{entry.muscle}</Badge> : null}
+                {entry.muscle ? <MuscleTag muscle={entry.muscle} /> : null}
               </div>
               <button
                 type="button"

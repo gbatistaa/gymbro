@@ -22,6 +22,10 @@ public class Playlist extends BaseEntity {
     @Column(length = 500)
     private String description;
 
+    /** Cor da borda do card, em {@code #RRGGBB}; nula usa a borda padrão. */
+    @Column(length = 7)
+    private String color;
+
     @Column(name = "user_id", nullable = false)
     private UUID userId;
 

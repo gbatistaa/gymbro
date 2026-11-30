@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PlanList } from "@/features/train/plan-list";
+import { TrainScreen } from "@/features/train/train-screen";
 
 export const metadata: Metadata = {
   title: "Treinar",
@@ -9,5 +9,5 @@ export const metadata: Metadata = {
 export const instant = false;
 
 export default function TrainPage() {
-  return <PlanList />;
+  return <TrainScreen />;
 }

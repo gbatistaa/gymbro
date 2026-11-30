@@ -375,14 +375,6 @@
   overflow-wrap: anywhere;
 }
 
-.itemMuscle {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--color-text-muted);
-}
-
 .itemActions {
   display: flex;
   align-items: center;

@@ -1,9 +1,7 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import type { CssVariables } from "@/lib/css-variables";
 import { Toaster as SonnerToaster } from "sonner";
-
-type CssVariables = CSSProperties & Record<`--${string}`, string>;
 
 const TOP_OFFSET = "calc(var(--safe-area-top) + 12px)";
 

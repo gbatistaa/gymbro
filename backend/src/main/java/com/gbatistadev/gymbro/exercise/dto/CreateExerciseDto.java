@@ -22,6 +22,9 @@ public record CreateExerciseDto (
     @Size(max = 100, message = "Secondary muscle must have at most 100 characters")
     String secondaryMuscle,
 
+    @Size(max = 500, message = "Description must have at most 500 characters")
+    String description,
+
     @Size(max = 50, message = "Equipment must have at most 50 characters")
     String equipment,
 
