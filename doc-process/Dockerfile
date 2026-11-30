@@ -15,12 +15,10 @@ WORKDIR /app
 COPY requirements.txt ./
 RUN pip install -r requirements.txt
 
-COPY app.py openrouter_test.py pdf_to_markdown.py ./
+COPY app.py openrouter_client.py pdf_to_markdown.py ./
 
 # baixa os modelos do docling na imagem: o contêiner sobe pronto e não depende do Hugging Face
-RUN python -c "from docling.datamodel.base_models import InputFormat; \
-import pdf_to_markdown; \
-pdf_to_markdown._converter.initialize_pipeline(InputFormat.PDF)" \
+RUN python -c "import pdf_to_markdown; pdf_to_markdown.warm_up_models()" \
     && chown -R app:app /opt/hf-cache /app
 
 # modelos já estão no cache: nada de download em tempo de execução

@@ -1,0 +1,5 @@
+# dependências só para testes e desenvolvimento; a imagem de produção não instala isto
+-r requirements.txt
+Faker==40.52.0
+polyfactory==3.5.0
+pytest==9.2.0
