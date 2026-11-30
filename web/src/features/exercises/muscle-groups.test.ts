@@ -17,7 +17,7 @@ describe("muscle groups", () => {
   });
 
   it("falls back to a neutral color for muscles outside the catalog", () => {
-    expect(findMuscleGroup("Quadríceps")).toBeUndefined();
-    expect(muscleColor("Quadríceps")).toBe(OTHER_MUSCLE_COLOR);
+    expect(findMuscleGroup("Adutores")).toBeUndefined();
+    expect(muscleColor("Adutores")).toBe(OTHER_MUSCLE_COLOR);
   });
 });

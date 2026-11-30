@@ -17,12 +17,12 @@ describe("groupByMuscle", () => {
   it("follows the catalog order and puts unknown muscles last", () => {
     const sections = groupByMuscle([
       exercise("Rosca direta", "Bíceps"),
-      exercise("Agachamento hack", "Quadríceps"),
+      exercise("Agachamento hack", "Adutores"),
       exercise("Supino reto", "Peito"),
       exercise("Crucifixo", "peito"),
     ]);
 
-    expect(sections.map((section) => section.muscle)).toEqual(["Peito", "Bíceps", "Quadríceps"]);
+    expect(sections.map((section) => section.muscle)).toEqual(["Peito", "Bíceps", "Adutores"]);
     expect(sections[0].exercises.map((item) => item.name)).toEqual(["Supino reto", "Crucifixo"]);
     expect(sections[0].color).toBe("#F472B6");
   });
