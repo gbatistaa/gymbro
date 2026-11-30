@@ -2,36 +2,81 @@
 
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
+import { ChipPicker } from "@/components/ui/chip-picker";
 import { Field } from "@/components/ui/field";
 import { Modal } from "@/components/ui/modal";
-import { exerciseFormSchema, exerciseSchema, type Exercise } from "@/contracts/exercise";
+import {
+  exerciseFormSchema,
+  exerciseSchema,
+  type Exercise,
+  type ExerciseFormInput,
+} from "@/contracts/exercise";
 import { request } from "@/lib/http";
 import { notifyApiError, notifyValidation } from "@/lib/notify";
+import { equipmentChoices } from "./equipment-types";
 import { MusclePicker } from "./muscle-picker";
 import styles from "./exercises.module.css";
 
-const FORM_ID = "create-exercise-form";
+const FORM_ID = "exercise-form";
 
-type ExerciseField = "name" | "primaryMuscle" | "secondaryMuscle" | "description";
+type ExerciseField = keyof ExerciseFormInput;
 type ExerciseFieldErrors = Partial<Record<ExerciseField, string>>;
 
-const FIELDS: readonly ExerciseField[] = ["name", "primaryMuscle", "secondaryMuscle", "description"];
+const FIELDS: readonly ExerciseField[] = [
+  "name",
+  "primaryMuscle",
+  "secondaryMuscle",
+  "equipment",
+  "description",
+];
 
 function isExerciseField(value: unknown): value is ExerciseField {
   return FIELDS.some((field) => field === value);
 }
 
-type CreateExerciseModalProps = {
-  onCreated: (exercise: Exercise) => void;
+function fieldErrors(issues: readonly { path: readonly PropertyKey[]; message: string }[]) {
+  const errors: ExerciseFieldErrors = {};
+  for (const issue of issues) {
+    const field = issue.path[0];
+    if (isExerciseField(field) && !errors[field]) errors[field] = issue.message;
+  }
+  return errors;
+}
+
+/** Envia o formulário: `POST` para um exercício novo, `PUT` para editar um existente. */
+function saveExercise(form: ExerciseFormInput, exerciseId: string | null): Promise<Exercise> {
+  const data = {
+    name: form.name,
+    primaryMuscle: form.primaryMuscle,
+    secondaryMuscle: form.secondaryMuscle,
+    equipment: form.equipment || null,
+    description: form.description || null,
+  };
+  return request(
+    exerciseId
+      ? { method: "PUT", url: `/api/exercises/${exerciseId}`, data }
+      : { method: "POST", url: "/api/exercises", data },
+    exerciseSchema,
+  );
+}
+
+type ExerciseFormModalProps = {
+  /** Exercício em edição; ausente cria um novo. */
+  exercise?: Exercise;
+  onSaved: (exercise: Exercise) => void;
   onClose: () => void;
 };
 
-/** Cria um exercício na biblioteca do usuário. */
-export function CreateExerciseModal({ onCreated, onClose }: CreateExerciseModalProps) {
-  const [name, setName] = useState("");
-  const [primaryMuscle, setPrimaryMuscle] = useState<string | null>(null);
-  const [secondaryMuscle, setSecondaryMuscle] = useState<string | null>(null);
-  const [description, setDescription] = useState("");
+/** Cria ou edita um exercício da biblioteca do usuário. */
+export function ExerciseFormModal({ exercise, onSaved, onClose }: ExerciseFormModalProps) {
+  const isEditing = exercise !== undefined;
+  const [name, setName] = useState(exercise?.name ?? "");
+  const [primaryMuscle, setPrimaryMuscle] = useState<string | null>(exercise?.primaryMuscle ?? null);
+  const [secondaryMuscle, setSecondaryMuscle] = useState<string | null>(
+    exercise?.secondaryMuscle ?? null,
+  );
+  const [equipment, setEquipment] = useState<string | null>(exercise?.equipment ?? null);
+  const [description, setDescription] = useState(exercise?.description ?? "");
   const [errors, setErrors] = useState<ExerciseFieldErrors>({});
   const [isSaving, setIsSaving] = useState(false);
 
@@ -53,16 +98,12 @@ export function CreateExerciseModal({ onCreated, onClose }: CreateExerciseModalP
       name,
       primaryMuscle: primaryMuscle ?? "",
       secondaryMuscle,
+      equipment,
       description,
     });
 
     if (!parsed.success) {
-      const nextErrors: ExerciseFieldErrors = {};
-      for (const issue of parsed.error.issues) {
-        const field = issue.path[0];
-        if (isExerciseField(field) && !nextErrors[field]) nextErrors[field] = issue.message;
-      }
-      setErrors(nextErrors);
+      setErrors(fieldErrors(parsed.error.issues));
       notifyValidation(parsed.error);
       return;
     }
@@ -71,20 +112,7 @@ export function CreateExerciseModal({ onCreated, onClose }: CreateExerciseModalP
     setIsSaving(true);
 
     try {
-      const created = await request(
-        {
-          method: "POST",
-          url: "/api/exercises",
-          data: {
-            name: parsed.data.name,
-            primaryMuscle: parsed.data.primaryMuscle,
-            secondaryMuscle: parsed.data.secondaryMuscle,
-            description: parsed.data.description || null,
-          },
-        },
-        exerciseSchema,
-      );
-      onCreated(created);
+      onSaved(await saveExercise(parsed.data, exercise?.id ?? null));
     } catch (failure) {
       notifyApiError(failure);
     } finally {
@@ -94,8 +122,12 @@ export function CreateExerciseModal({ onCreated, onClose }: CreateExerciseModalP
 
   return (
     <Modal
-      title="Novo exercício"
-      description="O exercício entra na sua biblioteca e pode ser usado em qualquer ficha."
+      title={isEditing ? "Editar exercício" : "Novo exercício"}
+      description={
+        isEditing
+          ? "As mudanças valem para todas as fichas e para o histórico deste exercício."
+          : "O exercício entra na sua biblioteca e pode ser usado em qualquer ficha."
+      }
       size="large"
       onClose={onClose}
       footer={
@@ -104,7 +136,7 @@ export function CreateExerciseModal({ onCreated, onClose }: CreateExerciseModalP
             Cancelar
           </Button>
           <Button type="submit" form={FORM_ID} isLoading={isSaving}>
-            Criar exercício
+            {isEditing ? "Salvar alterações" : "Criar exercício"}
           </Button>
         </>
       }
@@ -140,6 +172,18 @@ export function CreateExerciseModal({ onCreated, onClose }: CreateExerciseModalP
           onChange={(muscle) => {
             setSecondaryMuscle(muscle);
             clearError("secondaryMuscle");
+          }}
+        />
+
+        <ChipPicker
+          legend="Aparelho"
+          noneLabel="Nenhum"
+          options={equipmentChoices(equipment).map((type) => ({ value: type, label: type }))}
+          value={equipment}
+          error={errors.equipment}
+          onChange={(type) => {
+            setEquipment(type);
+            clearError("equipment");
           }}
         />
 

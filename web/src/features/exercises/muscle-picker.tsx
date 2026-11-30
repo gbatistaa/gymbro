@@ -1,9 +1,7 @@
 "use client";
 
-import { useId } from "react";
-import type { CssVariables } from "@/lib/css-variables";
-import { MUSCLE_GROUPS } from "./muscle-groups";
-import styles from "./exercises.module.css";
+import { ChipPicker, type ChipOption } from "@/components/ui/chip-picker";
+import { MUSCLE_GROUPS, OTHER_MUSCLE_COLOR, findMuscleGroup } from "./muscle-groups";
 
 type MusclePickerProps = {
   legend: string;
@@ -16,7 +14,23 @@ type MusclePickerProps = {
   error?: string;
 };
 
-/** Escolha de um grupo muscular do catálogo fixo, em chips com a cor de cada grupo. */
+/**
+ * Grupos do catálogo fixo, cada um com sua cor. Um valor atual fora do catálogo (exercício antigo)
+ * continua disponível, para a edição não perdê-lo.
+ */
+function muscleOptions(value: string | null, disabledMuscle: string | null): ChipOption[] {
+  const options: ChipOption[] = MUSCLE_GROUPS.map((group) => ({
+    value: group.name,
+    label: group.name,
+    color: group.color,
+    disabled: group.name === disabledMuscle,
+  }));
+  if (value && !findMuscleGroup(value)) {
+    options.push({ value, label: value, color: OTHER_MUSCLE_COLOR, disabled: value === disabledMuscle });
+  }
+  return options;
+}
+
 export function MusclePicker({
   legend,
   value,
@@ -25,70 +39,14 @@ export function MusclePicker({
   disabledMuscle = null,
   error,
 }: MusclePickerProps) {
-  const name = useId();
-  const errorId = error ? `${name}-error` : undefined;
-
   return (
-    <fieldset className={styles.picker} aria-describedby={errorId}>
-      <legend className={styles.pickerLegend}>{legend}</legend>
-
-      <div className={styles.chipGrid}>
-        {noneLabel ? (
-          <MuscleChip
-            name={name}
-            label={noneLabel}
-            checked={value === null}
-            onSelect={() => onChange(null)}
-          />
-        ) : null}
-        {MUSCLE_GROUPS.map((group) => (
-          <MuscleChip
-            key={group.name}
-            name={name}
-            label={group.name}
-            color={group.color}
-            checked={value === group.name}
-            disabled={group.name === disabledMuscle}
-            onSelect={() => onChange(group.name)}
-          />
-        ))}
-      </div>
-
-      {error ? (
-        <p id={errorId} className={styles.pickerError} role="alert">
-          {error}
-        </p>
-      ) : null}
-    </fieldset>
-  );
-}
-
-type MuscleChipProps = {
-  name: string;
-  label: string;
-  color?: string;
-  checked: boolean;
-  disabled?: boolean;
-  onSelect: () => void;
-};
-
-function MuscleChip({ name, label, color, checked, disabled = false, onSelect }: MuscleChipProps) {
-  const style: CssVariables | undefined = color ? { "--muscle-color": color } : undefined;
-
-  return (
-    <label className={styles.chip} style={style}>
-      <input
-        type="radio"
-        name={name}
-        className={styles.chipInput}
-        checked={checked}
-        disabled={disabled}
-        onChange={onSelect}
-      />
-      <span className={styles.chipLabel}>
-        {color ? <span className={styles.muscleDot} aria-hidden="true" /> : null}
-        {label}
-      </span>
-    </label>
+    <ChipPicker
+      legend={legend}
+      options={muscleOptions(value, disabledMuscle)}
+      value={value}
+      onChange={onChange}
+      noneLabel={noneLabel}
+      error={error}
+    />
   );
 }

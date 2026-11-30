@@ -915,3 +915,174 @@
   line-height: 1.4;
   color: var(--color-text-muted);
 }
+
+/* ---------- Colored badge ---------- */
+
+/* dupla classe: vence os utilitários globais `bg-surface-2 border-token` aplicados ao badge */
+.badge.badgeColored {
+  width: fit-content;
+  border-color: color-mix(in srgb, var(--badge-color) 45%, transparent);
+  background-color: color-mix(in srgb, var(--badge-color) 14%, transparent);
+  color: var(--badge-color);
+}
+
+/* ---------- Chip picker ---------- */
+
+.chipPicker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.chipLegend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.chipGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  position: relative;
+  display: flex;
+}
+
+.chipInput {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.chipInput:disabled {
+  cursor: not-allowed;
+}
+
+.chipLabel {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-raised);
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  transition:
+    border-color 120ms ease-out,
+    background-color 120ms ease-out,
+    color 120ms ease-out;
+}
+
+.chipColored .chipLabel {
+  border-color: color-mix(in srgb, var(--chip-color) 35%, var(--color-border));
+}
+
+.chip:hover .chipLabel {
+  color: var(--color-text-primary);
+}
+
+.chipInput:checked + .chipLabel {
+  border-color: var(--color-border-strong);
+  background: var(--color-accent-tint);
+  color: var(--color-text-primary);
+}
+
+.chipColored .chipInput:checked + .chipLabel {
+  border-color: var(--chip-color);
+  background: color-mix(in srgb, var(--chip-color) 16%, var(--color-raised));
+  color: var(--chip-color);
+}
+
+.chipInput:disabled + .chipLabel {
+  opacity: 0.4;
+}
+
+.chipInput:focus-visible + .chipLabel {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Action menu ---------- */
+
+.actionMenu {
+  position: relative;
+  flex: none;
+}
+
+.actionMenuTrigger {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-raised);
+  color: var(--color-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 120ms ease-out, color 120ms ease-out;
+}
+
+.actionMenuTrigger:hover {
+  border-color: var(--color-border-strong);
+  color: var(--color-text-primary);
+}
+
+.actionMenuTrigger:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.actionMenuList {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  min-width: 176px;
+  padding: 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.55);
+}
+
+.actionMenuItem {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.actionMenuItem:hover,
+.actionMenuItem:focus-visible {
+  background: var(--color-raised);
+  outline: none;
+}
+
+.actionMenuItemDanger {
+  color: var(--color-danger);
+}

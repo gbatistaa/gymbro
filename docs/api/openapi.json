@@ -346,7 +346,7 @@
       },
       "delete" : {
         "tags" : [ "exercise-controller" ],
-        "operationId" : "archive",
+        "operationId" : "remove_1",
         "parameters" : [ {
           "name" : "id",
           "in" : "path",
@@ -358,7 +358,14 @@
         } ],
         "responses" : {
           "200" : {
-            "description" : "OK"
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExerciseRemovalDto"
+                }
+              }
+            }
           }
         }
       }
@@ -639,6 +646,20 @@
           }
         }, {
           "name" : "muscle",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "secondaryMuscle",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "equipment",
           "in" : "query",
           "required" : false,
           "schema" : {
@@ -1463,6 +1484,24 @@
         }
       }
     },
+    "/api/exercises/filters" : {
+      "get" : {
+        "tags" : [ "exercise-controller" ],
+        "operationId" : "filters",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExerciseFiltersDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/dashboard" : {
       "get" : {
         "tags" : [ "dashboard-controller" ],
@@ -2040,12 +2079,12 @@
         "properties" : {
           "name" : {
             "type" : "string",
-            "maxLength" : 2147483647,
+            "maxLength" : 225,
             "minLength" : 3
           },
           "primaryMuscle" : {
             "type" : "string",
-            "maxLength" : 2147483647,
+            "maxLength" : 100,
             "minLength" : 0
           },
           "secondaryMuscle" : {
@@ -2106,6 +2145,9 @@
             "format" : "double"
           },
           "isArchived" : {
+            "type" : "boolean"
+          },
+          "isCustom" : {
             "type" : "boolean"
           }
         }
@@ -2391,7 +2433,8 @@
           },
           "primaryMuscle" : {
             "type" : "string",
-            "minLength" : 1
+            "maxLength" : 100,
+            "minLength" : 0
           },
           "secondaryMuscle" : {
             "type" : "string",
@@ -3300,6 +3343,29 @@
           }
         }
       },
+      "ExerciseFiltersDto" : {
+        "type" : "object",
+        "properties" : {
+          "primaryMuscles" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "secondaryMuscles" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "equipment" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
       "DashboardDto" : {
         "type" : "object",
         "properties" : {
@@ -3546,6 +3612,15 @@
           "value" : {
             "type" : "number",
             "format" : "double"
+          }
+        }
+      },
+      "ExerciseRemovalDto" : {
+        "type" : "object",
+        "properties" : {
+          "outcome" : {
+            "type" : "string",
+            "enum" : [ "DELETED", "ARCHIVED" ]
           }
         }
       },

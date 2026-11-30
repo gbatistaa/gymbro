@@ -8,7 +8,7 @@ import { Notice } from "@/components/ui/notice";
 import { Skeleton } from "@/components/ui/skeleton";
 import { exerciseSchema, type Exercise } from "@/contracts/exercise";
 import { pageSchema } from "@/contracts/page";
-import { MuscleTag } from "@/features/exercises/muscle-tag";
+import { MuscleBadge } from "@/features/exercises/muscle-badge";
 import { request } from "@/lib/http";
 import { useResource } from "@/lib/use-resource";
 import styles from "./plans.module.css";
@@ -84,7 +84,7 @@ export function ExerciseSearch({ excludedIds, pendingId = null, onSelect }: Exer
             <li key={exercise.id} className={styles.resultRow}>
               <span className={styles.resultInfo}>
                 <span className={styles.resultName}>{exercise.name}</span>
-                <MuscleTag muscle={exercise.primaryMuscle} />
+                <MuscleBadge muscle={exercise.primaryMuscle} />
               </span>
               <Button
                 variant="secondary"

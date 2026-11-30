@@ -2,7 +2,7 @@
 
 import { Trash2 } from "lucide-react";
 import { Field } from "@/components/ui/field";
-import { MuscleTag } from "@/features/exercises/muscle-tag";
+import { MuscleBadge } from "@/features/exercises/muscle-badge";
 import type { EntryErrorMap, EntryField, ExerciseEntry } from "./exercise-entries";
 import styles from "./plans.module.css";
 
@@ -36,7 +36,7 @@ export function ExerciseEntryList({
             <div className={styles.entryTop}>
               <div className={styles.entryTitle}>
                 <span className={styles.entryName}>{entry.exerciseName}</span>
-                {entry.muscle ? <MuscleTag muscle={entry.muscle} /> : null}
+                {entry.muscle ? <MuscleBadge muscle={entry.muscle} /> : null}
               </div>
               <button
                 type="button"
