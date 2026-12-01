@@ -64,5 +64,8 @@ jobs:
 
       # Baixa as Environment Variables do projeto na Vercel: são a única fonte de configuração.
       - run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+      # Client ID do Google: público (vai no HTML do botão), por isso é variável, não secret
       - run: vercel build --prod --token="$VERCEL_TOKEN"
+        env:
+          NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${{ vars.NEXT_PUBLIC_GOOGLE_CLIENT_ID }}
       - run: vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"

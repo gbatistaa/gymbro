@@ -109,7 +109,9 @@ Em **Settings → Environment Variables** (Production), defina:
 | `API_PROXY_TARGET` | `https://api.<seu-domínio>` |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | opcional, o mesmo do backend |
 
-O workflow lê essas variáveis da Vercel (`vercel pull`); não as duplique em secrets do GitHub. O
+O workflow lê essas variáveis da Vercel (`vercel pull`). A exceção é `NEXT_PUBLIC_GOOGLE_CLIENT_ID`:
+ela também é repassada pelo passo `vercel build` a partir da variável de repositório do GitHub
+`NEXT_PUBLIC_GOOGLE_CLIENT_ID` (não é secret, porque o Client ID é público). Mantenha o mesmo valor nas duas (Vercel e GitHub). O
 build falha de propósito com `NEXT_PUBLIC_API_URL=/` sem `API_PROXY_TARGET`, ou com destino sem
 HTTPS. Assim, uma configuração errada não chega ao ar.
 
