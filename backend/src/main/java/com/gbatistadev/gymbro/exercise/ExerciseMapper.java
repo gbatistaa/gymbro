@@ -6,9 +6,11 @@ import com.gbatistadev.gymbro.exercise.dto.UpdateExerciseDto;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
+import org.mapstruct.NullValuePropertyMappingStrategy;
 
 @Mapper(componentModel = "spring")
 public interface ExerciseMapper {
+    @Mapping(target = "isCustom", expression = "java(exercise.getUserId() != null)")
     ExerciseDto toDto(Exercise exercise);
 
     @Mapping(target = "id", ignore = true)
@@ -24,5 +26,7 @@ public interface ExerciseMapper {
     @Mapping(target = "updatedAt", ignore = true)
     @Mapping(target = "userId", ignore = true)
     @Mapping(target = "isArchived", ignore = true)
+    @Mapping(target = "incrementKg",
+        nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     void updateEntity(UpdateExerciseDto dto, @MappingTarget Exercise entity);
 }

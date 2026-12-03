@@ -7,5 +7,6 @@ public record PlaylistDetailDto(
     UUID id,
     String name,
     String description,
+    String color,
     List<PlaylistExerciseDto> exercises
 ) {}

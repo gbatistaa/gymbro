@@ -13,11 +13,27 @@ const publicEnvSchema = z.object({
     .default("http://localhost:8080")
     // "/" vira "": as rotas da API já começam com "/api"
     .transform((value) => value.replace(/\/+$/, "")),
+  // Client ID OAuth do Google: é público por natureza (vai no HTML do botão), não é segredo.
+  // Ausente ou vazio desliga o botão "Continuar com Google".
+  NEXT_PUBLIC_GOOGLE_CLIENT_ID: z
+    .string()
+    .trim()
+    .optional()
+    .transform((value) => value || null)
+    .refine(
+      (value) => value === null || value.endsWith(".apps.googleusercontent.com"),
+      "Use o Client ID do Google no formato <id>.apps.googleusercontent.com.",
+    ),
 });
 
 export type PublicEnv = z.infer<typeof publicEnvSchema>;
 
-export function parsePublicEnv(raw: { NEXT_PUBLIC_API_URL?: string }): PublicEnv {
+type RawPublicEnv = {
+  NEXT_PUBLIC_API_URL?: string;
+  NEXT_PUBLIC_GOOGLE_CLIENT_ID?: string;
+};
+
+export function parsePublicEnv(raw: RawPublicEnv): PublicEnv {
   const parsed = publicEnvSchema.safeParse(raw);
   if (!parsed.success) {
     throw new Error(`Invalid public environment variables:\n${z.prettifyError(parsed.error)}`);
@@ -28,4 +44,5 @@ export function parsePublicEnv(raw: { NEXT_PUBLIC_API_URL?: string }): PublicEnv
 // acesso literal a process.env.NEXT_PUBLIC_*: é o que o Next substitui no build
 export const env = parsePublicEnv({
   NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
+  NEXT_PUBLIC_GOOGLE_CLIENT_ID: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
 });

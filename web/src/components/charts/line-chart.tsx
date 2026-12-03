@@ -38,8 +38,6 @@ type Margin = { top: number; right: number; bottom: number; left: number };
 
 const FULL_MARGIN: Margin = { top: 14, right: 14, bottom: 28, left: 48 };
 const COMPACT_MARGIN: Margin = { top: 10, right: 8, bottom: 8, left: 8 };
-/** Acima disso os marcadores viram ruído; fica só o último ponto marcado. */
-const MAX_MARKED_POINTS = 31;
 const TOOLTIP_HALF_WIDTH = 72;
 
 function xExtent(data: readonly LineChartDatum[], xDomain?: readonly [number, number]): [number, number] {
@@ -82,7 +80,6 @@ export function LineChart({
   const screenXs = screen.map((point) => point.x);
 
   const active = activeIndex !== null && activeIndex < data.length ? activeIndex : null;
-  const showAllMarkers = data.length <= MAX_MARKED_POINTS;
 
   function handlePointer(event: PointerEvent<SVGRectElement>) {
     const bounds = event.currentTarget.ownerSVGElement?.getBoundingClientRect();
@@ -176,12 +173,6 @@ export function LineChart({
               <path className={styles.line} d={monotonePath(screen)} />
             </>
           ) : null}
-
-          {screen.map((point, index) =>
-            showAllMarkers || index === screen.length - 1 ? (
-              <circle key={index} className={styles.marker} cx={point.x} cy={point.y} r={3.5} />
-            ) : null,
-          )}
 
           {active !== null ? (
             <>

@@ -24,4 +24,20 @@ describe("parsePublicEnv", () => {
     expect(() => parsePublicEnv({ NEXT_PUBLIC_API_URL: "javascript:alert(1)" })).toThrow(/NEXT_PUBLIC_API_URL/);
     expect(() => parsePublicEnv({ NEXT_PUBLIC_API_URL: "ftp://api.example.com" })).toThrow(/NEXT_PUBLIC_API_URL/);
   });
+
+  it("leaves Google sign-in off when no client ID is configured", () => {
+    expect(parsePublicEnv({}).NEXT_PUBLIC_GOOGLE_CLIENT_ID).toBeNull();
+    expect(parsePublicEnv({ NEXT_PUBLIC_GOOGLE_CLIENT_ID: "  " }).NEXT_PUBLIC_GOOGLE_CLIENT_ID).toBeNull();
+  });
+
+  it("keeps a Google OAuth client ID", () => {
+    const clientId = "123-abc.apps.googleusercontent.com";
+    expect(parsePublicEnv({ NEXT_PUBLIC_GOOGLE_CLIENT_ID: clientId }).NEXT_PUBLIC_GOOGLE_CLIENT_ID).toBe(clientId);
+  });
+
+  it("rejects a value that is not a Google OAuth client ID", () => {
+    expect(() => parsePublicEnv({ NEXT_PUBLIC_GOOGLE_CLIENT_ID: "GOCSPX-secret" })).toThrow(
+      /NEXT_PUBLIC_GOOGLE_CLIENT_ID/,
+    );
+  });
 });

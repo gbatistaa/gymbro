@@ -11,6 +11,7 @@ import { notifyApiError, notifyErrors } from "@/lib/notify";
 import { entryErrorMessages, validateEntries } from "./exercise-entries";
 import { ExerciseEntryList } from "./exercise-entry-list";
 import { ExerciseSearch } from "./exercise-search";
+import { PlanColorPicker } from "./plan-color-picker";
 import styles from "./plans.module.css";
 import { useExerciseEntries } from "./use-exercise-entries";
 
@@ -26,6 +27,7 @@ type CreatePlanModalProps = {
 export function CreatePlanModal({ onCreated, onClose }: CreatePlanModalProps) {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const [color, setColor] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<PlanFieldErrors>({});
   const [isSaving, setIsSaving] = useState(false);
   const exercises = useExerciseEntries();
@@ -38,6 +40,7 @@ export function CreatePlanModal({ onCreated, onClose }: CreatePlanModalProps) {
     const parsed = planFormSchema.safeParse({
       name,
       description,
+      color,
       exercises: validatedEntries.ok ? validatedEntries.values : [],
     });
 
@@ -73,6 +76,7 @@ export function CreatePlanModal({ onCreated, onClose }: CreatePlanModalProps) {
           data: {
             name: parsed.data.name,
             description: parsed.data.description || null,
+            color: parsed.data.color,
             exercises: parsed.data.exercises.map((entry) => ({
               exerciseId: entry.exerciseId,
               targetSets: entry.sets,
@@ -130,6 +134,7 @@ export function CreatePlanModal({ onCreated, onClose }: CreatePlanModalProps) {
           error={fieldErrors.description}
           onChange={(event) => setDescription(event.target.value)}
         />
+        <PlanColorPicker value={color} onChange={setColor} />
       </form>
 
       <p className={styles.sectionTitle}>Exercícios na rotina · {exercises.entries.length}</p>

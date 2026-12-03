@@ -1,7 +1,7 @@
 from docling.datamodel.base_models import InputFormat
 from docling.datamodel.pipeline_options import PdfPipelineOptions
 from docling.document_converter import DocumentConverter, PdfFormatOption
-from openrouter_test import analyze_markdown, build_prompt
+from openrouter_client import analyze_markdown, build_prompt
 
 PROMPT = build_prompt()
 
@@ -12,6 +12,11 @@ _converter = DocumentConverter(
         )
     }
 )
+
+def warm_up_models() -> None:
+    """Baixa e inicializa os modelos do docling. Chamado no build da imagem para o contêiner subir pronto."""
+    _converter.initialize_pipeline(InputFormat.PDF)
+
 
 def convert_pdf_to_markdown(source="file.pdf", dest="file.md") -> bytes:
     result = _converter.convert(source)

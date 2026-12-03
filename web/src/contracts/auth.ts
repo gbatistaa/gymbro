@@ -33,6 +33,12 @@ export const signUpSchema = z.object({
   password: z.string().min(8, "A senha precisa ter ao menos 8 caracteres."),
 });
 
+/** Resposta do Google Identity Services: `credential` é o ID token (JWT) que o backend verifica. */
+export const googleCredentialSchema = z.object({
+  credential: z.string().min(1, "O Google não devolveu a credencial. Tente novamente."),
+});
+
 export type UserSummary = z.infer<typeof userSummarySchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type SignUpInput = z.infer<typeof signUpSchema>;
+export type GoogleCredential = z.infer<typeof googleCredentialSchema>;

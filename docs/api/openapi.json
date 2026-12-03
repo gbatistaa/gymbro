@@ -346,7 +346,7 @@
       },
       "delete" : {
         "tags" : [ "exercise-controller" ],
-        "operationId" : "archive",
+        "operationId" : "remove_1",
         "parameters" : [ {
           "name" : "id",
           "in" : "path",
@@ -358,7 +358,14 @@
         } ],
         "responses" : {
           "200" : {
-            "description" : "OK"
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExerciseRemovalDto"
+                }
+              }
+            }
           }
         }
       }
@@ -639,6 +646,20 @@
           }
         }, {
           "name" : "muscle",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "secondaryMuscle",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "equipment",
           "in" : "query",
           "required" : false,
           "schema" : {
@@ -975,6 +996,34 @@
             "application/json" : {
               "schema" : {
                 "$ref" : "#/components/schemas/LoginDto"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/google" : {
+      "post" : {
+        "tags" : [ "auth-controller" ],
+        "operationId" : "google",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/GoogleLoginDto"
               }
             }
           },
@@ -1435,6 +1484,24 @@
         }
       }
     },
+    "/api/exercises/filters" : {
+      "get" : {
+        "tags" : [ "exercise-controller" ],
+        "operationId" : "filters",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExerciseFiltersDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/dashboard" : {
       "get" : {
         "tags" : [ "dashboard-controller" ],
@@ -1883,6 +1950,10 @@
             "type" : "string",
             "maxLength" : 500,
             "minLength" : 0
+          },
+          "color" : {
+            "type" : "string",
+            "pattern" : "^#[0-9A-Fa-f]{6}$"
           }
         },
         "required" : [ "name" ]
@@ -1898,6 +1969,9 @@
             "type" : "string"
           },
           "description" : {
+            "type" : "string"
+          },
+          "color" : {
             "type" : "string"
           }
         }
@@ -1941,6 +2015,9 @@
             "type" : "string"
           },
           "description" : {
+            "type" : "string"
+          },
+          "color" : {
             "type" : "string"
           },
           "exercises" : {
@@ -2002,17 +2079,22 @@
         "properties" : {
           "name" : {
             "type" : "string",
-            "maxLength" : 2147483647,
+            "maxLength" : 225,
             "minLength" : 3
           },
           "primaryMuscle" : {
             "type" : "string",
-            "maxLength" : 2147483647,
+            "maxLength" : 100,
             "minLength" : 0
           },
           "secondaryMuscle" : {
             "type" : "string",
             "maxLength" : 100,
+            "minLength" : 0
+          },
+          "description" : {
+            "type" : "string",
+            "maxLength" : 500,
             "minLength" : 0
           },
           "equipment" : {
@@ -2052,6 +2134,9 @@
           "secondaryMuscle" : {
             "type" : "string"
           },
+          "description" : {
+            "type" : "string"
+          },
           "equipment" : {
             "type" : "string"
           },
@@ -2060,6 +2145,9 @@
             "format" : "double"
           },
           "isArchived" : {
+            "type" : "boolean"
+          },
+          "isCustom" : {
             "type" : "boolean"
           }
         }
@@ -2251,6 +2339,10 @@
             "maxLength" : 500,
             "minLength" : 0
           },
+          "color" : {
+            "type" : "string",
+            "pattern" : "^#[0-9A-Fa-f]{6}$"
+          },
           "exercises" : {
             "type" : "array",
             "items" : {
@@ -2341,11 +2433,17 @@
           },
           "primaryMuscle" : {
             "type" : "string",
-            "minLength" : 1
+            "maxLength" : 100,
+            "minLength" : 0
           },
           "secondaryMuscle" : {
             "type" : "string",
             "maxLength" : 100,
+            "minLength" : 0
+          },
+          "description" : {
+            "type" : "string",
+            "maxLength" : 500,
             "minLength" : 0
           },
           "equipment" : {
@@ -2534,6 +2632,12 @@
           "container" : {
             "type" : "boolean"
           },
+          "number" : {
+            "type" : "boolean"
+          },
+          "object" : {
+            "type" : "boolean"
+          },
           "nodeType" : {
             "type" : "string",
             "enum" : [ "ARRAY", "BINARY", "BOOLEAN", "MISSING", "NULL", "NUMBER", "OBJECT", "POJO", "STRING" ]
@@ -2550,13 +2654,7 @@
           "valueNode" : {
             "type" : "boolean"
           },
-          "object" : {
-            "type" : "boolean"
-          },
           "pojo" : {
-            "type" : "boolean"
-          },
-          "number" : {
             "type" : "boolean"
           },
           "floatingPointNumber" : {
@@ -2692,6 +2790,17 @@
         },
         "required" : [ "identifier", "password" ]
       },
+      "GoogleLoginDto" : {
+        "type" : "object",
+        "properties" : {
+          "credential" : {
+            "type" : "string",
+            "maxLength" : 4096,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "credential" ]
+      },
       "FinishSessionRequest" : {
         "type" : "object",
         "properties" : {
@@ -2814,12 +2923,12 @@
             "type" : "string",
             "format" : "uuid"
           },
-          "email" : {
-            "type" : "string"
-          },
           "createdAt" : {
             "type" : "string",
             "format" : "date-time"
+          },
+          "email" : {
+            "type" : "string"
           },
           "username" : {
             "type" : "string"
@@ -3096,6 +3205,9 @@
           "description" : {
             "type" : "string"
           },
+          "color" : {
+            "type" : "string"
+          },
           "exerciseCount" : {
             "type" : "integer",
             "format" : "int64"
@@ -3228,6 +3340,29 @@
           "bestE1rm" : {
             "type" : "number",
             "format" : "double"
+          }
+        }
+      },
+      "ExerciseFiltersDto" : {
+        "type" : "object",
+        "properties" : {
+          "primaryMuscles" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "secondaryMuscles" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "equipment" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
           }
         }
       },
@@ -3477,6 +3612,15 @@
           "value" : {
             "type" : "number",
             "format" : "double"
+          }
+        }
+      },
+      "ExerciseRemovalDto" : {
+        "type" : "object",
+        "properties" : {
+          "outcome" : {
+            "type" : "string",
+            "enum" : [ "DELETED", "ARCHIVED" ]
           }
         }
       },

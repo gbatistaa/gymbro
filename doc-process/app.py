@@ -7,7 +7,7 @@ from docling.exceptions import ConversionError
 from fastapi import Depends, FastAPI, File, Header, HTTPException, UploadFile
 from fastapi.responses import JSONResponse
 
-from openrouter_test import BIOIMPEDANCE_FIELDS, analyze_markdown, extract_bioimpedance
+from openrouter_client import BIOIMPEDANCE_FIELDS, analyze_markdown, extract_bioimpedance
 from pdf_to_markdown import PROMPT, convert_and_save_pdf_bytes, convert_pdf_bytes_to_markdown
 
 def docs_enabled() -> bool:

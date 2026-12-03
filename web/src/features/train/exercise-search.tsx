@@ -2,28 +2,16 @@
 
 import { Plus, Search } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { z } from "zod";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
-import { SelectField } from "@/components/ui/select-field";
 import { Skeleton } from "@/components/ui/skeleton";
 import { exerciseSchema, type Exercise } from "@/contracts/exercise";
 import { pageSchema } from "@/contracts/page";
+import { MuscleBadge } from "@/features/exercises/muscle-badge";
 import { request } from "@/lib/http";
-import { notifyApiError, notifyValidation } from "@/lib/notify";
 import { useResource } from "@/lib/use-resource";
 import styles from "./plans.module.css";
-
-const newExerciseSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(3, "Use ao menos 3 caracteres.")
-    .max(225, "Use no máximo 225 caracteres."),
-  primaryMuscle: z.string().trim().min(1, "Escolha o grupo muscular principal."),
-});
 
 type ExerciseSearchProps = {
   /** Exercícios já escolhidos; ficam ocultos dos resultados. */
@@ -49,11 +37,10 @@ function loadExercises(query: string): Promise<Exercise[]> {
   ).then((page) => page.content);
 }
 
-/** Busca na biblioteca de exercícios ou cria um novo exercício com seu músculo-alvo. */
+/** Busca na biblioteca de exercícios. Novos exercícios são criados na aba Exercícios de Treinar. */
 export function ExerciseSearch({ excludedIds, pendingId = null, onSelect }: ExerciseSearchProps) {
   const [query, setQuery] = useState("");
   const [submittedQuery, setSubmittedQuery] = useState("");
-  const [isCreating, setIsCreating] = useState(false);
 
   const results = useResource(`exercise-search:${submittedQuery}`, () =>
     loadExercises(submittedQuery),
@@ -62,11 +49,6 @@ export function ExerciseSearch({ excludedIds, pendingId = null, onSelect }: Exer
   function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSubmittedQuery(query.trim());
-  }
-
-  function handleCreated(exercise: Exercise) {
-    setIsCreating(false);
-    onSelect(exercise);
   }
 
   const visible = (results.data ?? []).filter((exercise) => !excludedIds.has(exercise.id));
@@ -93,17 +75,16 @@ export function ExerciseSearch({ excludedIds, pendingId = null, onSelect }: Exer
       ) : results.error ? (
         <Notice>{results.error}</Notice>
       ) : visible.length === 0 ? (
-        <p className={styles.emptyHint}>Nenhum exercício encontrado. Crie um novo abaixo.</p>
+        <p className={styles.emptyHint}>
+          Nenhum exercício encontrado. Para cadastrar um novo, use a aba Exercícios em Treinar.
+        </p>
       ) : (
         <ul className={styles.resultList}>
           {visible.map((exercise) => (
             <li key={exercise.id} className={styles.resultRow}>
               <span className={styles.resultInfo}>
                 <span className={styles.resultName}>{exercise.name}</span>
-                <span className={styles.exerciseMeta}>
-                  {exercise.primaryMuscle}
-                  {exercise.equipment ? ` · ${exercise.equipment}` : ""}
-                </span>
+                <MuscleBadge muscle={exercise.primaryMuscle} />
               </span>
               <Button
                 variant="secondary"
@@ -120,127 +101,6 @@ export function ExerciseSearch({ excludedIds, pendingId = null, onSelect }: Exer
           ))}
         </ul>
       )}
-
-      {isCreating ? (
-        <NewExerciseForm
-          initialName={query}
-          onCreated={handleCreated}
-          onCancel={() => setIsCreating(false)}
-        />
-      ) : (
-        <button type="button" className={styles.textButton} onClick={() => setIsCreating(true)}>
-          + Criar novo exercício na biblioteca
-        </button>
-      )}
     </div>
-  );
-}
-
-type NewExerciseFormProps = {
-  initialName: string;
-  onCreated: (exercise: Exercise) => void;
-  onCancel: () => void;
-};
-
-type NewExerciseErrors = Partial<Record<"name" | "primaryMuscle", string>>;
-
-function NewExerciseForm({ initialName, onCreated, onCancel }: NewExerciseFormProps) {
-  const muscles = useResource("exercise-muscles", () =>
-    request({ url: "/api/exercises/muscles" }, z.array(z.string())),
-  );
-  const [name, setName] = useState(initialName);
-  const [muscle, setMuscle] = useState("");
-  const [errors, setErrors] = useState<NewExerciseErrors>({});
-  const [isSaving, setIsSaving] = useState(false);
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (isSaving) return;
-
-    const parsed = newExerciseSchema.safeParse({ name, primaryMuscle: muscle });
-    if (!parsed.success) {
-      const nextErrors: NewExerciseErrors = {};
-      for (const issue of parsed.error.issues) {
-        const field = issue.path[0];
-        if ((field === "name" || field === "primaryMuscle") && nextErrors[field] === undefined) {
-          nextErrors[field] = issue.message;
-        }
-      }
-      setErrors(nextErrors);
-      notifyValidation(parsed.error);
-      return;
-    }
-
-    setErrors({});
-    setIsSaving(true);
-
-    try {
-      const created = await request(
-        { method: "POST", url: "/api/exercises", data: parsed.data },
-        exerciseSchema,
-      );
-      onCreated(created);
-    } catch (failure) {
-      notifyApiError(failure);
-    } finally {
-      setIsSaving(false);
-    }
-  }
-
-  const muscleOptions = muscles.data ?? [];
-
-  return (
-    <form className={styles.createExercise} onSubmit={handleSubmit} noValidate>
-      <p className={styles.sectionTitle}>Novo exercício</p>
-      <Field
-        id="new-exercise-name"
-        label="Nome do exercício"
-        placeholder="Ex.: Supino Inclinado com Halteres"
-        value={name}
-        error={errors.name}
-        onChange={(event) => setName(event.target.value)}
-      />
-
-      {muscleOptions.length > 0 ? (
-        <SelectField
-          id="new-exercise-muscle"
-          label="Grupo muscular principal"
-          value={muscle}
-          error={errors.primaryMuscle}
-          onChange={(event) => setMuscle(event.target.value)}
-        >
-          <option value="">Escolha um músculo</option>
-          {muscleOptions.map((option) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
-          ))}
-        </SelectField>
-      ) : (
-        <Field
-          id="new-exercise-muscle"
-          label="Grupo muscular principal"
-          placeholder="Ex.: Peitoral"
-          value={muscle}
-          error={errors.primaryMuscle}
-          onChange={(event) => setMuscle(event.target.value)}
-        />
-      )}
-
-      {muscle ? (
-        <span>
-          <Badge tone="primary">{muscle}</Badge>
-        </span>
-      ) : null}
-
-      <div className={styles.inlineActions}>
-        <Button type="submit" size="sm" isLoading={isSaving}>
-          Criar e adicionar
-        </Button>
-        <Button variant="ghost" size="sm" onClick={onCancel} disabled={isSaving}>
-          Cancelar
-        </Button>
-      </div>
-    </form>
   );
 }

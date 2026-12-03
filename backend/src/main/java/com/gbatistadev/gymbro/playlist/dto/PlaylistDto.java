@@ -5,5 +5,6 @@ import java.util.UUID;
 public record PlaylistDto(
     UUID id,
     String name,
-    String description
+    String description,
+    String color
 ) {}

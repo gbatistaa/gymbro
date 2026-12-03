@@ -1,6 +1,8 @@
 package com.gbatistadev.gymbro.auth;
 
+import com.gbatistadev.gymbro.auth.dto.GoogleLoginDto;
 import com.gbatistadev.gymbro.auth.dto.LoginDto;
+import com.gbatistadev.gymbro.auth.google.GoogleAuthService;
 import com.gbatistadev.gymbro.errors.exceptions.UnauthorizedException;
 import com.gbatistadev.gymbro.user.dto.CreateUserDto;
 import com.gbatistadev.gymbro.user.dto.UserDto;
@@ -24,6 +26,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class AuthController {
     private final AuthService authService;
+    private final GoogleAuthService googleAuthService;
     private final AuthCookies authCookies;
     private final LoginRateLimiter loginRateLimiter;
 
@@ -48,6 +51,15 @@ public class AuthController {
             loginRateLimiter.recordFailure(rateLimitKey);
             throw e;
         }
+    }
+
+    /**
+     * Entra ou cria a conta com o ID token do Google Identity Services. A mesma rota serve aos
+     * dois fluxos: quem decide se a conta existe é o backend, não a tela de origem.
+     */
+    @PostMapping("/google")
+    public ResponseEntity<UserDto> google(@Valid @RequestBody GoogleLoginDto dto) {
+        return sessionResponse(HttpStatus.OK, googleAuthService.authenticate(dto.credential()));
     }
 
     @PostMapping("/refresh")

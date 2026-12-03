@@ -289,7 +289,7 @@ export function PlaylistEditor({ playlistId }: { playlistId: string }) {
       {isPickerOpen ? (
         <Modal
           title="Adicionar exercício"
-          description="Busque na biblioteca ou crie um novo exercício com seu músculo-alvo."
+          description="Busque na sua biblioteca de exercícios."
           size="large"
           onClose={() => setIsPickerOpen(false)}
           footer={

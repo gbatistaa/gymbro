@@ -83,23 +83,52 @@ O motor Python fica público, mas `/extract` e `/pdf-to-markdown` exigem o `X-Pa
 `/docs` e `/openapi.json` ficam desligados (`PARSER_DOCS_ENABLED=false`). O Swagger do Java também
 fica fechado (`OPENAPI_PUBLIC=false`).
 
-## 4. Frontend na Vercel
+## 4. Frontend na Vercel (deploy pelo GitHub Actions)
 
-1. Em <https://vercel.com/new>, importe o repositório do GitHub e defina **Root Directory = `web`**.
-2. Em **Settings → Environment Variables** (Production e Preview):
+O deploy não usa a integração Git da Vercel: quem publica é o workflow
+`.github/workflows/web-ci-cd.yml`, que roda `lint`, `typecheck` e `test`, e depois
+`vercel pull/build/deploy --prod` a cada push na `main` (inclusive o merge de `dev` para `main`).
+PRs para a `main` e pushes na `dev` rodam só os checks.
 
-   | Variável | Valor |
-   |---|---|
-   | `NEXT_PUBLIC_API_URL` | `/` |
-   | `API_PROXY_TARGET` | `https://api.<seu-domínio>` |
-   | `ENABLE_EXPERIMENTAL_COREPACK` | `1` (usa o pnpm fixado em `web/package.json`) |
+### 4.1. Criar o projeto e as variáveis
 
-3. Deploy. A partir daí, cada push na `main` publica em produção e cada branch ou PR ganha um preview.
+```bash
+cd web
+npx vercel login
+npx vercel link        # cria o projeto "web" (ou use --project gymbro-web)
+```
 
-O build falha de propósito com `NEXT_PUBLIC_API_URL=/` sem `API_PROXY_TARGET`, ou com destino sem
+Não importe o repositório em <https://vercel.com/new>; se ele já estiver conectado, defina
+**Settings → Git → Ignored Build Step** como `exit 0` para não gerar dois deploys por push.
+
+Em **Settings → Environment Variables** (Production), defina:
+
+| Variável | Valor |
+|---|---|
+| `NEXT_PUBLIC_API_URL` | `/` |
+| `API_PROXY_TARGET` | `https://api.<seu-domínio>` |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | opcional, o mesmo do backend |
+
+O workflow lê essas variáveis da Vercel (`vercel pull`). A exceção é `NEXT_PUBLIC_GOOGLE_CLIENT_ID`:
+ela também é repassada pelo passo `vercel build` a partir da variável de repositório do GitHub
+`NEXT_PUBLIC_GOOGLE_CLIENT_ID` (não é secret, porque o Client ID é público). Mantenha o mesmo valor nas duas (Vercel e GitHub). O
+build falha de propósito com `NEXT_PUBLIC_API_URL=/` sem `API_PROXY_TARGET`, ou com destino sem
 HTTPS. Assim, uma configuração errada não chega ao ar.
 
-**Rollback:** no painel da Vercel → **Deployments** → deploy anterior → **Promote to Production**.
+### 4.2. Secrets do GitHub
+
+Crie um token em <https://vercel.com/account/tokens> e cadastre os três secrets:
+
+```bash
+gh secret set VERCEL_TOKEN --body "<token>"
+gh secret set VERCEL_ORG_ID   --body "$(jq -r .orgId web/.vercel/project.json)"
+gh secret set VERCEL_PROJECT_ID --body "$(jq -r .projectId web/.vercel/project.json)"
+```
+
+O primeiro push na `main` depois disso publica em produção; o resultado aparece em **Actions**.
+
+**Rollback:** no painel da Vercel → **Deployments** → deploy anterior → **Promote to Production**
+(ou `cd web && npx vercel rollback`).
 
 ## 5. Agendador (07:00 desliga, 16:20 liga)
 

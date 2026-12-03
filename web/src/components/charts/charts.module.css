@@ -67,12 +67,6 @@
   stroke-linejoin: round;
 }
 
-.marker {
-  fill: var(--color-accent);
-  stroke: var(--color-surface);
-  stroke-width: 2;
-}
-
 .markerActive {
   fill: var(--color-accent);
   stroke: var(--color-text-primary);

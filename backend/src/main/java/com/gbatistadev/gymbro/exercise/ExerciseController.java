@@ -5,6 +5,8 @@ import com.gbatistadev.gymbro.analytics.ExerciseStatsService;
 import com.gbatistadev.gymbro.analytics.dto.ExerciseStatsDto;
 import com.gbatistadev.gymbro.exercise.dto.CreateExerciseDto;
 import com.gbatistadev.gymbro.exercise.dto.ExerciseDto;
+import com.gbatistadev.gymbro.exercise.dto.ExerciseFiltersDto;
+import com.gbatistadev.gymbro.exercise.dto.ExerciseRemovalDto;
 import com.gbatistadev.gymbro.exercise.dto.UpdateExerciseDto;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -42,12 +44,20 @@ public class ExerciseController {
     public ResponseEntity<PageDto<ExerciseDto>> search(
         @RequestParam(required = false) String q,
         @RequestParam(required = false) String muscle,
+        @RequestParam(required = false) String secondaryMuscle,
+        @RequestParam(required = false) String equipment,
         @RequestParam(defaultValue = "false") boolean includeArchived,
         @RequestParam(defaultValue = "0") int page,
         @RequestParam(defaultValue = "20") int size,
         @RequestParam(required = false) String sort
     ) {
-        return ResponseEntity.ok(service.search(q, muscle, includeArchived, page, size, sort));
+        return ResponseEntity.ok(
+            service.search(q, muscle, secondaryMuscle, equipment, includeArchived, page, size, sort));
+    }
+
+    @GetMapping("/filters")
+    public ResponseEntity<ExerciseFiltersDto> filters() {
+        return ResponseEntity.ok(service.filters());
     }
 
     @GetMapping("/muscles")
@@ -82,9 +92,9 @@ public class ExerciseController {
         return ResponseEntity.ok().location(location).body(updated);
     }
 
+    /** Exclui o exercício, ou o arquiva se ele já estiver em fichas ou no histórico. */
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> archive(@PathVariable UUID id) {
-        service.archive(id);
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<ExerciseRemovalDto> remove(@PathVariable UUID id) {
+        return ResponseEntity.ok(new ExerciseRemovalDto(service.remove(id)));
     }
 }

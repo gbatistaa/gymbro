@@ -57,10 +57,18 @@ public class AuthService {
         User user = userRepository.findByIdentifier(dto.identifier())
             .orElseThrow(() -> new UnauthorizedException("Invalid credentials"));
 
-        if (!passwordEncoder.matches(dto.password(), user.getPasswordHash())) {
+        // conta criada pelo Google não tem senha: mesma resposta, para não revelar como ela entra
+        if (user.getPasswordHash() == null
+            || !passwordEncoder.matches(dto.password(), user.getPasswordHash())) {
             throw new UnauthorizedException("Invalid credentials");
         }
 
+        return openSession(user);
+    }
+
+    /** Abre a sessão de um usuário já autenticado por outro meio (ex.: Google). */
+    @Transactional
+    public AuthSession openSession(User user) {
         return issueSession(user, userMapper.toDto(user));
     }
 

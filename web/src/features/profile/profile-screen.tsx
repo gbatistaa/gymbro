@@ -202,7 +202,7 @@ export function ProfileScreen() {
       <section className={styles.section}>
         <SectionLabel>Sessão</SectionLabel>
         <Button
-          variant="secondary"
+          variant="danger"
           fullWidth
           isLoading={isLoggingOut}
           onClick={handleLogout}

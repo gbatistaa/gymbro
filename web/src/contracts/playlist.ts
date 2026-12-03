@@ -1,10 +1,12 @@
 import { z } from "zod";
-import { isoDateTime } from "./primitives";
+import { hexColor, isoDateTime } from "./primitives";
 
 export const playlistSchema = z.object({
   id: z.uuid(),
   name: z.string(),
   description: z.string().nullish(),
+  /** Cor da borda do card; ausente usa a borda padrão. */
+  color: hexColor.nullish(),
 });
 
 export const playlistExerciseSchema = z.object({

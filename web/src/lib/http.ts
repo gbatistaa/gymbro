@@ -45,6 +45,7 @@ function isAuthEndpoint(url: string | undefined) {
   return (
     url === "/api/auth/login" ||
     url === "/api/auth/register" ||
+    url === "/api/auth/google" ||
     url === "/api/auth/refresh"
   );
 }

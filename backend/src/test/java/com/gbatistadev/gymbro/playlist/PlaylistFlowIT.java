@@ -184,6 +184,69 @@ class PlaylistFlowIT {
     }
 
     @Test
+    @DisplayName("plan border color is normalized, listed, cloned and can be cleared")
+    void shouldKeepPlanColor() throws Exception {
+        String auth = bearer(createUser());
+
+        MvcResult created = mockMvc.perform(post("/api/playlists")
+                .header(HttpHeaders.AUTHORIZATION, auth)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"name":"Colored","color":"#4ade80"}
+                    """))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.color").value("#4ADE80"))
+            .andReturn();
+        String playlistId = JsonPath.read(created.getResponse().getContentAsString(), "$.id");
+
+        mockMvc.perform(get("/api/playlists").header(HttpHeaders.AUTHORIZATION, auth))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$[0].color").value("#4ADE80"));
+
+        mockMvc.perform(post("/api/playlists/{id}/clone", playlistId).header(HttpHeaders.AUTHORIZATION, auth))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.color").value("#4ADE80"));
+
+        mockMvc.perform(put("/api/playlists/{id}", playlistId)
+                .header(HttpHeaders.AUTHORIZATION, auth)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"name":"Colored","color":null}
+                    """))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.color").doesNotExist());
+
+        mockMvc.perform(get("/api/playlists/{id}", playlistId).header(HttpHeaders.AUTHORIZATION, auth))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.color").doesNotExist());
+
+        mockMvc.perform(post("/api/playlists")
+                .header(HttpHeaders.AUTHORIZATION, auth)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"name":"Invalid color","color":"red"}
+                    """))
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("a created exercise keeps its secondary muscle and description")
+    void shouldCreateExerciseWithDescription() throws Exception {
+        String auth = bearer(createUser());
+
+        mockMvc.perform(post("/api/exercises")
+                .header(HttpHeaders.AUTHORIZATION, auth)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"name":"Crucifixo inclinado %s","primaryMuscle":"Peito",
+                     "secondaryMuscle":"Ombro","description":"Banco a 30 graus"}
+                    """.formatted(UUID.randomUUID().toString().substring(0, 8))))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.secondaryMuscle").value("Ombro"))
+            .andExpect(jsonPath("$.description").value("Banco a 30 graus"));
+    }
+
+    @Test
     @DisplayName("search finds a seeded global exercise")
     void shouldFindSeededExercise() throws Exception {
         String auth = bearer(createUser());

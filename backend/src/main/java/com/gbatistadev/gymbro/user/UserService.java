@@ -74,7 +74,8 @@ public class UserService {
         User user = repository.findById(id)
             .orElseThrow(() -> new UnauthorizedException("Session is no longer valid"));
 
-        if (!passwordEncoder.matches(dto.currentPassword(), user.getPasswordHash())) {
+        if (user.getPasswordHash() == null
+            || !passwordEncoder.matches(dto.currentPassword(), user.getPasswordHash())) {
             throw new InvalidCurrentPasswordException();
         }
 

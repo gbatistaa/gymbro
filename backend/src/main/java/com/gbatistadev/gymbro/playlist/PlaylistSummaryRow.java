@@ -8,6 +8,7 @@ public record PlaylistSummaryRow(
     UUID id,
     String name,
     String description,
+    String color,
     long exerciseCount,
     Instant lastPerformedAt
 ) {}
