@@ -45,27 +45,9 @@
   padding-bottom: 16px;
 }
 
-.brandGroup {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.brandMark {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background-color: var(--color-accent-tint);
-  border: 1px solid color-mix(in srgb, var(--color-accent) 35%, var(--color-border));
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-accent);
-}
-
 .wordmark {
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--color-text-primary);
 }

@@ -2,7 +2,7 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVertical, Pencil, Sparkles, Trash2 } from "lucide-react";
+import { GripVertical, Pencil, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SurfaceCard } from "@/components/ui/surface-card";
@@ -29,6 +29,38 @@ function formatLoad(
   if (weight == null) return `${formatCount(reps)} reps`;
   if (reps == null) return `${formatKg(weight)} kg`;
   return `${formatKg(weight)} kg × ${formatCount(reps)}`;
+}
+
+type ProgressionProps = {
+  lastLoad: string | null;
+  suggestedLoad: string | null;
+};
+
+/** Assinatura do caderno: o que foi feito e o que vem a seguir, `80 kg × 8 → 82,5 kg × 6`. */
+function Progression({ lastLoad, suggestedLoad }: ProgressionProps) {
+  if (!suggestedLoad) {
+    return (
+      <p className={`${styles.itemProgression} tabular-nums`}>
+        <span className={styles.itemProgressionLabel}>Última carga</span>
+        <span className={styles.itemProgressionValues}>{lastLoad ?? "sem histórico"}</span>
+      </p>
+    );
+  }
+
+  return (
+    <p className={`${styles.itemProgression} tabular-nums`}>
+      <span className={styles.itemProgressionLabel} aria-hidden="true">
+        Última → sugestão
+      </span>
+      <span className={styles.itemProgressionValues}>
+        <span className={styles.srOnly}>Última carga: </span>
+        {lastLoad ?? "—"}
+        <span aria-hidden="true"> → </span>
+        <span className={styles.srOnly}>. Sugestão: </span>
+        <span className={styles.itemProgressionNext}>{suggestedLoad}</span>
+      </span>
+    </p>
+  );
 }
 
 type PlaylistItemCardProps = {
@@ -92,7 +124,7 @@ export function PlaylistItemCard({
 
           <div className={styles.itemInfo}>
             <div className={styles.itemTitleRow}>
-              <span className={styles.itemOrderBadge}>
+              <span className={`${styles.itemOrder} tabular-nums`}>
                 {String(position).padStart(2, "0")}
               </span>
               <h3 className={styles.itemName}>{item.exerciseName}</h3>
@@ -122,44 +154,31 @@ export function PlaylistItemCard({
           </div>
         </div>
 
-        <div className={styles.itemMetricsGrid}>
-          <div className={styles.itemMetricCell}>
-            <span className={styles.itemMetricLabel}>Carga-alvo</span>
-            <strong className={styles.itemMetricValue}>
+        <dl className={`${styles.itemMetrics} tabular-nums`}>
+          <div className={styles.itemMetric}>
+            <dt className={styles.itemMetricLabel}>Carga-alvo</dt>
+            <dd className={styles.itemMetricValue}>
               {item.targetWeightKg != null && item.targetWeightKg > 0
                 ? `${formatKg(item.targetWeightKg)} kg`
                 : "—"}
-            </strong>
+            </dd>
           </div>
-          <div className={styles.itemMetricCell}>
-            <span className={styles.itemMetricLabel}>Séries × Reps</span>
-            <strong className={styles.itemMetricValue}>
+          <div className={styles.itemMetric}>
+            <dt className={styles.itemMetricLabel}>Séries × reps</dt>
+            <dd className={styles.itemMetricValue}>
               {item.targetSets != null ? formatCount(item.targetSets) : "—"} ×{" "}
               {formatRepsRange(item)}
-            </strong>
+            </dd>
           </div>
-          <div className={styles.itemMetricCell}>
-            <span className={styles.itemMetricLabel}>Descanso</span>
-            <strong className={styles.itemMetricValue}>
+          <div className={styles.itemMetric}>
+            <dt className={styles.itemMetricLabel}>Descanso</dt>
+            <dd className={styles.itemMetricValue}>
               {item.restSeconds != null ? `${formatCount(item.restSeconds)} s` : "—"}
-            </strong>
+            </dd>
           </div>
-        </div>
+        </dl>
 
-        <div className={styles.itemProgressionBar}>
-          <div className={styles.itemProgressionItem}>
-            <span className={styles.itemProgressionLabel}>Última carga:</span>
-            <span className={styles.itemProgressionVal}>
-              {lastLoad ?? "Sem histórico"}
-            </span>
-          </div>
-          {suggestedLoad ? (
-            <div className={styles.itemProgressionSuggestion}>
-              <Sparkles size={13} aria-hidden="true" />
-              <span>Sugestão: {suggestedLoad}</span>
-            </div>
-          ) : null}
-        </div>
+        <Progression lastLoad={lastLoad} suggestedLoad={suggestedLoad} />
 
         {item.note ? <p className={styles.itemNote}>{item.note}</p> : null}
       </SurfaceCard>

@@ -1,10 +1,9 @@
 import type { RecentPr } from "@/components/home/recent-prs-card";
 import type { VolumeChart } from "@/components/home/volume-chart-card";
-import type { WeeklyMetric } from "@/components/home/weekly-stats-grid";
+import type { StatItem } from "@/components/ui/stat-strip";
 import type { Dashboard } from "@/contracts/analytics";
 import type { CompletionSummary } from "@/contracts/completion";
 import {
-  formatCompact,
   formatCount,
   formatKg,
   formatRelative,
@@ -12,8 +11,6 @@ import {
   formatVolume,
 } from "@/lib/format";
 
-/** As barras param abaixo do topo para caber a etiqueta da semana atual. */
-const BAR_CEILING = 85;
 const PR_LIMIT = 5;
 
 function signed(value: number): string {
@@ -22,32 +19,25 @@ function signed(value: number): string {
   return formatKg(0);
 }
 
-function volumeMetric(dashboard: Dashboard): WeeklyMetric {
+function volumeStat(dashboard: Dashboard): StatItem {
   const current = dashboard.weeks.at(-1)?.volume ?? 0;
   const previous = dashboard.weeks.at(-2)?.volume ?? 0;
+  const base = { id: "volume", label: "Volume", value: formatCount(current), unit: "kg" };
 
   if (previous <= 0) {
-    return {
-      id: "volume",
-      label: "Volume semanal",
-      value: formatKg(current),
-      unit: "kg",
-      footer: current > 0 ? "Sem volume na semana anterior" : "Sem volume nesta semana",
-    };
+    return { ...base, meta: current > 0 ? "sem treino na sem. anterior" : "sem treino ainda" };
   }
 
-  const change = Math.round(((current - previous) / previous) * 100);
+  const change = current - previous;
   return {
-    id: "volume",
-    label: "Volume semanal",
-    value: formatKg(current),
-    unit: "kg",
-    trend: { text: `${change > 0 ? "+" : ""}${change}%`, direction: change >= 0 ? "up" : "down" },
-    footer: `${signed(current - previous)} kg vs sem. anterior`,
+    ...base,
+    meta: `${signed(Math.round(change))} kg vs sem. anterior`,
+    metaTone: change > 0 ? "positive" : undefined,
   };
 }
 
-export function weeklyMetrics(dashboard: Dashboard, summary: CompletionSummary): WeeklyMetric[] {
+/** Números da semana atual; o peso compara a primeira e a última medição da janela do painel. */
+export function weeklyStats(dashboard: Dashboard, summary: CompletionSummary): StatItem[] {
   const workouts = dashboard.weeks.at(-1)?.sessions ?? summary.thisWeekCount;
   const streak = dashboard.currentStreakWeeks;
   const weightDelta = dashboard.weightDeltaKg;
@@ -57,23 +47,25 @@ export function weeklyMetrics(dashboard: Dashboard, summary: CompletionSummary):
       id: "workouts",
       label: "Treinos",
       value: formatCount(workouts),
-      footer: `${formatCount(summary.totalCount)} registrados no total`,
+      meta: `${formatCount(summary.totalCount)} no total`,
     },
-    volumeMetric(dashboard),
+    volumeStat(dashboard),
     {
       id: "streak",
       label: "Sequência",
       value: formatCount(streak),
-      unit: streak === 1 ? "sem." : "sem.",
-      hasFlameIcon: streak > 0,
-      footer: streak > 0 ? "Semanas seguidas treinando" : "Registre um treino para iniciar",
+      unit: streak === 1 ? "semana" : "semanas",
+      meta: streak > 0 ? "seguidas com treino" : "registre um treino para começar",
     },
     {
       id: "weight",
       label: "Peso corporal",
       value: weightDelta == null ? "—" : signed(weightDelta),
       unit: weightDelta == null ? undefined : "kg",
-      footer: weightDelta == null ? "Sem medições registradas" : "Variação nas medições",
+      meta:
+        weightDelta == null
+          ? "sem medições no período"
+          : `em ${formatCount(dashboard.weeks.length)} semanas`,
     },
   ];
 }
@@ -89,23 +81,21 @@ export function volumeChart(dashboard: Dashboard): VolumeChart {
   const lastIndex = weeks.length - 1;
 
   return {
-    sectionLabel: `VOLUME · ${weeks.length} SEMANAS`,
-    title: "Volume total de treino",
-    averageLabel: "Média:",
-    averageValue: formatKg(average),
-    averageUnit: "kg/sem",
-    averagePosition: max > 0 ? (average / max) * (BAR_CEILING / 100) : 0,
-    benchmarkTag: formatCompact(average),
+    sectionLabel: `Volume · ${formatCount(weeks.length)} semanas`,
+    title: "Volume por semana",
+    averageLabel: "média",
+    averageValue: formatCount(average),
+    averageUnit: "kg",
+    averagePosition: max > 0 ? average / max : 0,
     bars: weeks.map((week, index) => ({
       id: week.weekStart,
       weekLabel: formatShortDate(week.weekStart, timezone),
       volumeLabel: formatVolume(week.volume),
-      heightPercent: max > 0 ? Math.round((week.volume / max) * BAR_CEILING) : 0,
+      heightPercent: max > 0 ? Math.round((week.volume / max) * 100) : 0,
       isCurrent: index === lastIndex,
-      topTag: index === lastIndex && week.volume > 0 ? formatCompact(week.volume) : undefined,
     })),
     startLabel: weeks[0] ? formatShortDate(weeks[0].weekStart, timezone) : "",
-    currentLabel: "Esta semana",
+    currentLabel: "esta semana",
   };
 }
 
@@ -118,4 +108,10 @@ export function recentPrs(dashboard: Dashboard): RecentPr[] {
     weight: pr.weight == null ? "—" : formatKg(pr.weight),
     repsUnit: pr.reps == null ? "kg" : `kg × ${formatCount(pr.reps)}`,
   }));
+}
+
+/** Semana atual do painel, ex.: `Semana de 30 de nov.`. */
+export function currentWeekLabel(dashboard: Dashboard): string | null {
+  const current = dashboard.weeks.at(-1);
+  return current ? `Semana de ${formatShortDate(current.weekStart, dashboard.timezone)}` : null;
 }

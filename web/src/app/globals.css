@@ -16,12 +16,12 @@
   --primary-tint: #10271a;
   --info: #60a5fa;
   --info-tint: #101f32;
-  --warning: #e8b04a;
   --danger: #f87171;
   --on-accent: #07110a;
 
-  --radius-card: 16px;
-  --radius-btn: 10px;
+  /* Raios do guia: 2 tag · 6 controle · 10 painel · 16 modal */
+  --radius-card: 10px;
+  --radius-btn: 6px;
 
   --page-gutter: 20px;
   --space-1: 4px;
@@ -50,10 +50,10 @@
   --color-danger: var(--danger);
   --color-on-accent: var(--on-accent);
 
-  --radius-chip: 6px;
+  --radius-chip: 2px;
   --radius-control: var(--radius-btn);
-  --radius-panel: 14px;
-  --radius-modal: 20px;
+  --radius-panel: 10px;
+  --radius-modal: 16px;
   --content-max: 640px;
   --tap-target-min: 48px;
 
@@ -91,10 +91,6 @@
 
 .text-primary {
   color: var(--primary);
-}
-
-.text-warning {
-  color: var(--warning);
 }
 
 .text-danger {

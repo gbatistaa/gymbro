@@ -16,9 +16,9 @@
 
 .sectionLabelText {
   font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.4;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-text-muted);
@@ -69,7 +69,6 @@
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   line-height: 1.5;
-  letter-spacing: -0.02em;
   color: var(--color-text-primary);
   text-align: right;
   white-space: nowrap;
@@ -89,7 +88,6 @@
   font-size: 15px;
   font-weight: 600;
   line-height: 1.35;
-  letter-spacing: -0.01em;
   text-align: center;
   text-decoration: none;
   white-space: nowrap;
@@ -145,7 +143,6 @@
 .buttonPrimary {
   background: var(--color-accent);
   color: var(--color-on-accent);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25), inset 0 1px 0 rgb(255 255 255 / 0.2);
 }
 
 .buttonPrimary:hover:not(:disabled) {
@@ -156,7 +153,6 @@
   border-color: var(--color-border);
   background: var(--color-raised);
   color: var(--color-text-primary);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
 }
 
 .buttonSecondary:hover:not(:disabled) {
@@ -497,7 +493,6 @@
   font-size: 19px;
   font-weight: 600;
   line-height: 1.3;
-  letter-spacing: -0.01em;
 }
 
 .modalDescription {
@@ -585,7 +580,7 @@
     max-height: calc(100dvh - 16px);
     margin: auto 0 0;
     border-bottom: 0;
-    border-radius: 24px 24px 0 0;
+    border-radius: var(--radius-modal) var(--radius-modal) 0 0;
   }
 
   .modalSheetGrip {
@@ -632,7 +627,6 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
   padding: var(--space-4);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.03);
 }
 
 .sectionHeader {
@@ -648,17 +642,11 @@
   gap: var(--space-2);
 }
 
-.sectionHeaderIcon {
-  color: var(--primary);
-  display: inline-flex;
-  align-items: center;
-}
-
 .sectionHeaderText {
   font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.4;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
@@ -675,15 +663,14 @@
   align-items: center;
   justify-content: center;
   gap: 4px;
-  padding: 4px 10px;
-  border-radius: 999px;
+  padding: 2px 6px;
+  border-radius: var(--radius-chip);
   border: 1px solid var(--border);
   background-color: var(--surface-2);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
-  line-height: 1.35;
-  letter-spacing: 0.02em;
+  line-height: 16px;
   white-space: nowrap;
 }
 
@@ -725,7 +712,6 @@
   line-height: 1.35;
   text-decoration: none;
   cursor: pointer;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25), inset 0 1px 0 rgb(255 255 255 / 0.2);
   transition:
     background-color 140ms ease-out,
     transform 100ms ease-out;
@@ -787,7 +773,7 @@
   place-items: center;
   min-height: 40px;
   padding: 0 14px;
-  border-radius: calc(var(--radius-control) - 3px);
+  border-radius: calc(var(--radius-control) - 2px);
   color: var(--color-text-secondary);
   font-size: 14px;
   font-weight: 600;
@@ -811,9 +797,7 @@
 .segmentInput:checked + .segmentLabel {
   background: var(--color-raised);
   color: var(--color-text-primary);
-  box-shadow:
-    0 0 0 1px var(--color-border),
-    inset 0 1px 0 rgb(255 255 255 / 0.04);
+  box-shadow: 0 0 0 1px var(--color-border);
 }
 
 .segmentInput:focus-visible + .segmentLabel {
@@ -916,14 +900,27 @@
   color: var(--color-text-muted);
 }
 
-/* ---------- Colored badge ---------- */
+/* ---------- Color dot ---------- */
 
-/* dupla classe: vence os utilitários globais `bg-surface-2 border-token` aplicados ao badge */
-.badge.badgeColored {
+/* A cor identifica (grupo muscular, ficha); o texto ao lado sempre nomeia. */
+.colorDot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background-color: var(--dot-color, var(--color-rule));
+}
+
+.dotLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   width: fit-content;
-  border-color: color-mix(in srgb, var(--badge-color) 45%, transparent);
-  background-color: color-mix(in srgb, var(--badge-color) 14%, transparent);
-  color: var(--badge-color);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 18px;
+  color: var(--color-text-muted);
+  white-space: nowrap;
 }
 
 /* ---------- Chip picker ---------- */
@@ -1025,9 +1022,9 @@
 }
 
 .actionMenuTrigger {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-control);
   border: 1px solid var(--color-border);
   background-color: var(--color-raised);
   color: var(--color-text-secondary);
@@ -1056,9 +1053,9 @@
   display: flex;
   flex-direction: column;
   min-width: 176px;
-  padding: 6px;
+  padding: 4px;
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: var(--radius-panel);
   background: var(--color-surface);
   box-shadow: 0 16px 40px rgb(0 0 0 / 0.55);
 }
@@ -1067,7 +1064,7 @@
   min-height: 40px;
   padding: 0 12px;
   border: 0;
-  border-radius: 8px;
+  border-radius: calc(var(--radius-panel) - 4px);
   background: transparent;
   color: var(--color-text-primary);
   font: inherit;
@@ -1085,4 +1082,105 @@
 
 .actionMenuItemDanger {
   color: var(--color-danger);
+}
+
+/* ---------- Page header ---------- */
+
+.pageHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pageTitle {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 32px;
+  letter-spacing: -0.01em;
+  color: var(--color-text-primary);
+  overflow-wrap: anywhere;
+}
+
+.pageMeta {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+  color: var(--color-text-muted);
+}
+
+/* ---------- Stat strip ---------- */
+
+/* Uma faixa de números com régua entre as células, não uma grade de cards iguais. */
+.statStrip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background-color: var(--color-rule);
+}
+
+.statStripThree {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (min-width: 560px) {
+  .statStripFour {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.statCell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 16px;
+  background-color: var(--color-surface);
+}
+
+.statLabel {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-text-secondary);
+}
+
+.statFigure {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.statValue {
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 28px;
+  color: var(--color-text-primary);
+}
+
+.statUnit {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-text-muted);
+}
+
+.statMeta {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+  color: var(--color-text-muted);
+}
+
+.statMetaPositive {
+  color: var(--color-accent);
 }

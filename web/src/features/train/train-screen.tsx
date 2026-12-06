@@ -1,6 +1,7 @@
 "use client";
 
 import { useAtom } from "jotai";
+import { PageHeader } from "@/components/ui/page-header";
 import { SegmentedControl, type SegmentedOption } from "@/components/ui/segmented-control";
 import { ExerciseLibrary } from "@/features/exercises/exercise-library";
 import { trainTabAtom, type TrainTab } from "@/stores/train-tab";
@@ -18,10 +19,7 @@ export function TrainScreen() {
 
   return (
     <div className={styles.screen}>
-      <div className={styles.titleGroup}>
-        <span className={styles.pageKicker}>Fichas e exercícios</span>
-        <h1 className={styles.screenTitle}>Treinar</h1>
-      </div>
+      <PageHeader title="Treinar" />
 
       <SegmentedControl legend="Seção da tela Treinar" options={TABS} value={tab} onChange={setTab} />
 

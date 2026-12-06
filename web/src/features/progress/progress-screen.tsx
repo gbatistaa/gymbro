@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { PageHeader } from "@/components/ui/page-header";
 import { SegmentedControl, type SegmentedOption } from "@/components/ui/segmented-control";
 import { BioProgress } from "./bio/bio-progress";
 import styles from "./progress.module.css";
@@ -19,10 +20,7 @@ export function ProgressScreen() {
 
   return (
     <div className={styles.screen}>
-      <header className={styles.pageHeader}>
-        <span className={styles.pageKicker}>Painel de evolução</span>
-        <h1 className={styles.title}>Progresso</h1>
-      </header>
+      <PageHeader title="Progresso" />
 
       <SegmentedControl legend="Painel" options={TABS} value={tab} onChange={setTab} />
 

@@ -7,6 +7,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { Notice } from "@/components/ui/notice";
+import { PageHeader } from "@/components/ui/page-header";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Bioimpedance, ImportJob } from "@/contracts/bioimpedance";
@@ -108,14 +109,8 @@ export function BioimpedanceScreen() {
 
   return (
     <div className={styles.screen}>
-      <header className={styles.header}>
-        <div className={styles.titleGroup}>
-          <span className={styles.kicker}>Composição corporal</span>
-          <h1 className={styles.title}>Bioimpedância</h1>
-          <p className={`${styles.subtitle} tabular-nums`}>
-            {subtitle(measurements.data, timeZone)}
-          </p>
-        </div>
+      <div className={styles.header}>
+        <PageHeader title="Bioimpedância" meta={subtitle(measurements.data, timeZone)} />
 
         <div className={styles.headerActions}>
           <Button variant="secondary" onClick={() => setImportDialog({ jobId: null })}>
@@ -127,7 +122,7 @@ export function BioimpedanceScreen() {
             Nova medição
           </Button>
         </div>
-      </header>
+      </div>
 
       {imports.error && openImports.length === 0 ? (
         <div className={styles.importsError}>

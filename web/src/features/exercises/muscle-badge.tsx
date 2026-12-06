@@ -1,11 +1,11 @@
-import { Badge } from "@/components/ui/badge";
+import { DotLabel } from "@/components/ui/color-dot";
 import { muscleColor } from "./muscle-groups";
 
 type MuscleBadgeProps = {
   muscle: string;
 };
 
-/** Nome do grupo muscular num badge com a cor fixa do grupo. */
+/** Nome do grupo muscular com o ponto na cor fixa do grupo. */
 export function MuscleBadge({ muscle }: MuscleBadgeProps) {
-  return <Badge color={muscleColor(muscle)}>{muscle}</Badge>;
+  return <DotLabel color={muscleColor(muscle)}>{muscle}</DotLabel>;
 }

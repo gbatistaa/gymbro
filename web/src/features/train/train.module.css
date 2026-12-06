@@ -1,195 +1,3 @@
-.screen {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.headerText {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.pageKicker {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-accent);
-}
-
-.title {
-  margin: 0;
-  font-size: 26px;
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-}
-
-/* ---------- Segmented Filter ---------- */
-
-
-
-
-
-
-/* ---------- Lista de rotinas ---------- */
-
-.routineList {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.routineCard {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 18px;
-  transition: border-color 140ms ease-out;
-}
-
-.routineCard:hover {
-  border-color: color-mix(in srgb, var(--color-border-strong) 55%, var(--color-border));
-}
-
-
-.routineCardTop {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.routineTitleBlock {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-  flex: 1;
-}
-
-.routineMetaRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.lastPerformed {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--color-text-muted);
-}
-
-.routineNameLink {
-  color: var(--color-text-primary);
-  font-size: 19px;
-  font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
-  text-decoration: none;
-  overflow-wrap: anywhere;
-  transition: color 120ms ease-out;
-}
-
-.routineNameLink:hover {
-  color: var(--color-accent);
-}
-
-.routineNameLink:focus-visible {
-  border-radius: 4px;
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-
-.routineDescription {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.45;
-  color: var(--color-text-secondary);
-  overflow-wrap: anywhere;
-}
-
-.exercisePreviewBox {
-  background-color: var(--color-raised);
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  padding: 0 14px;
-  margin: 0;
-  list-style: none;
-}
-
-.exercisePreviewRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 0;
-  font-size: 13px;
-}
-
-.exercisePreviewRow + .exercisePreviewRow {
-  border-top: 1px solid var(--color-rule);
-}
-
-.exercisePreviewName {
-  color: var(--color-text-primary);
-  font-weight: 500;
-  overflow-wrap: anywhere;
-}
-
-.exercisePreviewTarget {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-text-secondary);
-  white-space: nowrap;
-}
-
-.exercisePreviewMore {
-  padding: 8px 0 10px;
-  border-top: 1px solid var(--color-rule);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--color-text-muted);
-  text-align: center;
-}
-
-.routineCardFooter {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding-top: 4px;
-}
-
-.routinePrimaryActions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.routineSecondaryActions {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
 /* ---------- Modal Forms ---------- */
 
 .modalForm {
@@ -203,7 +11,7 @@
 .editorScreen {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 24px;
 }
 
 .backLink {
@@ -212,10 +20,10 @@
   align-items: center;
   gap: 6px;
   color: var(--color-info);
+  min-height: 32px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
-  padding: 4px 0;
 }
 
 .backLink:hover {
@@ -228,22 +36,27 @@
   outline-offset: 2px;
 }
 
-.editorHeroCard {
+.editorHero {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 20px;
+}
+
+.editorActions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .headerBlock {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 4px;
 }
 
 .headerTop {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
@@ -251,24 +64,29 @@
 .headerMain {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
   min-width: 0;
-}
-
-.headerBadges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
 }
 
 .headerName {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
   min-width: 0;
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 32px;
+  letter-spacing: -0.01em;
   overflow-wrap: anywhere;
+}
+
+.headerMeta {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-text-muted);
 }
 
 .headerDescription {
@@ -296,7 +114,7 @@
 .itemList {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -318,8 +136,8 @@
 }
 
 .itemCardDragging {
-  border-color: var(--color-accent);
-  box-shadow: 0 10px 28px color-mix(in srgb, var(--bg) 75%, transparent);
+  border-color: var(--color-border-strong);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.45);
 }
 
 .dragHandle {
@@ -330,7 +148,7 @@
 .itemCard {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   padding: 16px;
 }
 
@@ -356,14 +174,10 @@
   gap: 8px;
 }
 
-.itemOrderBadge {
+.itemOrder {
   font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  padding: 2px 6px;
-  border-radius: 6px;
-  background: var(--color-raised);
-  border: 1px solid var(--color-border);
+  font-size: 12px;
+  line-height: 16px;
   color: var(--color-text-muted);
 }
 
@@ -371,7 +185,7 @@
   margin: 0;
   font-size: 17px;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 24px;
   overflow-wrap: anywhere;
 }
 
@@ -382,86 +196,90 @@
   flex: none;
 }
 
-.itemMetricsGrid {
+/* Alvos em colunas com régua, sem caixinha por número. */
+.itemMetrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  gap: 12px;
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-rule);
 }
 
-.itemMetricCell {
+.itemMetric {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--color-border);
-  background: var(--color-raised);
+  min-width: 0;
 }
 
 .itemMetricLabel {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 12px;
+  line-height: 16px;
   color: var(--color-text-muted);
 }
 
 .itemMetricValue {
+  margin: 0;
   font-family: var(--font-mono);
-  font-size: 16px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 20px;
   color: var(--color-text-primary);
 }
 
-.itemProgressionBar {
+.itemProgression {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 8px;
-  padding-top: 8px;
+  gap: 4px 12px;
+  margin: 0;
+  padding-top: 12px;
   border-top: 1px solid var(--color-rule);
   font-family: var(--font-mono);
-  font-size: 12px;
-}
-
-.itemProgressionItem {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+  font-size: 13px;
+  line-height: 18px;
 }
 
 .itemProgressionLabel {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
   color: var(--color-text-muted);
 }
 
-.itemProgressionVal {
+/* Na quebra de linha os valores continuam na coluna da direita. */
+.itemProgressionValues {
+  margin-left: auto;
   color: var(--color-text-secondary);
-  font-weight: 500;
+  white-space: nowrap;
 }
 
-.itemProgressionSuggestion {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--color-accent-tint);
-  border: 1px solid color-mix(in srgb, var(--color-accent) 32%, var(--color-border));
+.itemProgressionNext {
+  font-weight: 500;
   color: var(--color-accent);
-  font-weight: 600;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .itemNote {
   margin: 0;
-  padding: 10px 12px;
-  border-radius: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius-control);
   background: color-mix(in srgb, var(--color-raised) 60%, transparent);
-  border-left: 2px solid var(--color-border-strong);
   font-size: 13px;
-  line-height: 1.45;
+  line-height: 18px;
   color: var(--color-text-secondary);
 }
 
@@ -477,73 +295,3 @@
   grid-column: 1 / -1;
 }
 
-/* ---------- Seletor de exercícios ---------- */
-
-.pickerForm {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 10px;
-}
-
-.pickerField {
-  flex: 1 1 200px;
-  min-width: 0;
-}
-
-.emptyHint {
-  margin: 0;
-  padding: 24px 16px;
-  border: 1px dashed var(--color-border);
-  border-radius: 12px;
-  font-size: 14px;
-  text-align: center;
-  color: var(--color-text-muted);
-}
-
-.pickerList {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  background: var(--color-raised);
-  overflow: hidden;
-}
-
-.pickerRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--color-rule);
-}
-
-.pickerRow:last-child {
-  border-bottom: 0;
-}
-
-.pickerInfo {
-  display: flex;
-  flex: 1 1 140px;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.pickerName {
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-
-.pickerMeta {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 1.33;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--color-text-muted);
-}
