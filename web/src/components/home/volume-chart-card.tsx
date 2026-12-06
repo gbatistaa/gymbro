@@ -10,7 +10,6 @@ export type VolumeBar = {
   /** 0–100, relative to the tallest week. */
   heightPercent: number;
   isCurrent: boolean;
-  topTag?: string;
 };
 
 export type VolumeChart = {
@@ -21,21 +20,20 @@ export type VolumeChart = {
   averageUnit: string;
   /** 0–1, where the dashed average line sits. */
   averagePosition: number;
-  benchmarkTag: string;
   bars: readonly VolumeBar[];
   startLabel: string;
   currentLabel: string;
 };
 
-type BenchmarkStyle = CSSProperties & { "--benchmark": string };
+type AverageStyle = CSSProperties & { "--average": string };
 
 function barClass(bar: VolumeBar): string {
-  if (bar.heightPercent === 0) return styles.barFillEmpty;
-  return bar.isCurrent ? `${styles.barFillCurrent} bg-primary` : "bg-surface-2";
+  if (bar.heightPercent === 0) return styles.barEmpty;
+  return bar.isCurrent ? styles.barCurrent : styles.barPast;
 }
 
 export function VolumeChartCard({ chart }: { chart: VolumeChart }) {
-  const benchmarkStyle: BenchmarkStyle = { "--benchmark": String(chart.averagePosition) };
+  const averageStyle: AverageStyle = { "--average": String(chart.averagePosition) };
 
   return (
     <section className={styles.section}>
@@ -43,12 +41,15 @@ export function VolumeChartCard({ chart }: { chart: VolumeChart }) {
 
       <SurfaceCard as="div" className={styles.chartCard}>
         <div className={styles.chartTopRow}>
-          <h3 className={`${styles.chartTitle} text-text`}>{chart.title}</h3>
-          <p className={`${styles.chartAverage} tabular-nums text-muted`}>
-            <span>{chart.averageLabel} </span>
-            <span className={`${styles.chartAverageStrong} text-text`}>{chart.averageValue}</span>
-            <span> {chart.averageUnit}</span>
-          </p>
+          <h3 className={styles.chartTitle}>{chart.title}</h3>
+          {chart.averagePosition > 0 ? (
+            <p className={styles.chartAverage}>
+              <span className={styles.averageSwatch} aria-hidden="true" />
+              {chart.averageLabel}{" "}
+              <span className={styles.chartAverageValue}>{chart.averageValue}</span>{" "}
+              {chart.averageUnit}
+            </p>
+          ) : null}
         </div>
 
         <div
@@ -57,36 +58,22 @@ export function VolumeChartCard({ chart }: { chart: VolumeChart }) {
           aria-label={`Volume de treino nas últimas ${chart.bars.length} semanas`}
         >
           {chart.averagePosition > 0 ? (
-            <div className={styles.benchmarkLine} style={benchmarkStyle} aria-hidden="true">
-              <span className={`${styles.benchmarkTag} tabular-nums text-muted`}>
-                {chart.benchmarkTag}
-              </span>
-            </div>
+            <div className={styles.averageLine} style={averageStyle} aria-hidden="true" />
           ) : null}
 
-          <div className={styles.barsRow}>
-            {chart.bars.map((bar) => (
-              <div key={bar.id} className={styles.barColumn}>
-                {bar.topTag ? (
-                  <span className={`${styles.barTopTag} tabular-nums text-primary`}>{bar.topTag}</span>
-                ) : null}
-                <div
-                  className={`${styles.barFill} ${barClass(bar)}`}
-                  style={{ height: `${Math.max(bar.heightPercent, 2)}%` }}
-                  title={`${bar.weekLabel}: ${bar.volumeLabel}`}
-                />
-              </div>
-            ))}
-          </div>
+          {chart.bars.map((bar) => (
+            <div
+              key={bar.id}
+              className={`${styles.bar} ${barClass(bar)}`}
+              style={{ height: `${Math.max(bar.heightPercent, 2)}%` }}
+              title={`${bar.weekLabel}: ${bar.volumeLabel}`}
+            />
+          ))}
         </div>
 
-        <div className={`${styles.chartLegend} tabular-nums text-muted`}>
+        <div className={styles.chartAxis}>
           <span>{chart.startLabel}</span>
-          <span className={styles.legendItem}>
-            <span className={styles.legendDot} aria-hidden="true" />
-            <span>Volume semanal</span>
-          </span>
-          <span className={`${styles.legendCurrent} text-primary`}>{chart.currentLabel}</span>
+          <span className={styles.chartAxisCurrent}>{chart.currentLabel}</span>
         </div>
       </SurfaceCard>
     </section>

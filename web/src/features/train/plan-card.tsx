@@ -1,14 +1,14 @@
 "use client";
 
-import { ClipboardCheck, Dumbbell, SquarePen } from "lucide-react";
+import { ClipboardCheck, SquarePen } from "lucide-react";
 import Link from "next/link";
 import { ActionMenu } from "@/components/ui/action-menu";
-import { Badge } from "@/components/ui/badge";
+import { ButtonLink } from "@/components/ui/button";
+import { ColorDot } from "@/components/ui/color-dot";
 import { PrimaryButton } from "@/components/ui/primary-button";
 import { SurfaceCard } from "@/components/ui/surface-card";
 import type { PlaylistSummary } from "@/contracts/playlist";
 import { MuscleBadge } from "@/features/exercises/muscle-badge";
-import type { CssVariables } from "@/lib/css-variables";
 import { formatCount, formatKg, formatRelative } from "@/lib/format";
 import { formatPrescription } from "./exercise-entries";
 import styles from "./plans.module.css";
@@ -27,84 +27,47 @@ function totalSets(plan: PlaylistSummary): number {
   return plan.exercises.reduce((sum, item) => sum + (item.targetSets ?? 0), 0);
 }
 
-function muscleSummary(plan: PlaylistSummary): string | null {
-  const muscles = [
-    ...new Set(
-      plan.exercises
-        .map((item) => item.primaryMuscle)
-        .filter((muscle): muscle is string => Boolean(muscle)),
-    ),
-  ];
-  if (muscles.length === 0) return null;
-  return muscles.length > 3
-    ? `${muscles.slice(0, 3).join(", ")} +${muscles.length - 3}`
-    : muscles.join(", ");
+/** `5 exercícios · 17 séries · feito há 2 d` */
+function planMeta(plan: PlaylistSummary, timezone: string): string {
+  const exercises = `${formatCount(plan.exerciseCount)} ${plan.exerciseCount === 1 ? "exercício" : "exercícios"}`;
+  const sets = `${formatCount(totalSets(plan))} séries`;
+  const last = plan.lastPerformedAt
+    ? `feito ${formatRelative(plan.lastPerformedAt, timezone)}`
+    : "nunca feito";
+  return [exercises, sets, last].join(" · ");
 }
 
 export function PlanCard({ plan, timezone, onLog, onDuplicate, onDelete }: PlanCardProps) {
   const preview = plan.exercises.slice(0, PREVIEW_LIMIT);
   const hidden = plan.exercises.length - preview.length;
-  const muscles = muscleSummary(plan);
-  const colorStyle: CssVariables | undefined = plan.color ? { "--plan-color": plan.color } : undefined;
 
   return (
-    <SurfaceCard
-      as="article"
-      className={[styles.routineCard, plan.color ? styles.routineCardColored : null]
-        .filter(Boolean)
-        .join(" ")}
-      style={colorStyle}
-    >
-      <div className={styles.routineTopRow}>
-        <div className={styles.routineHeaderLeft}>
-          <div className={styles.routineBadgeRow}>
-            <Badge tone="primary">
-              <Dumbbell size={12} aria-hidden="true" />
-              {formatCount(plan.exerciseCount)}{" "}
-              {plan.exerciseCount === 1 ? "exercício" : "exercícios"}
-            </Badge>
-            <p className={`${styles.lastPerformed} tabular-nums`}>
-              {plan.lastPerformedAt
-                ? `Último: ${formatRelative(plan.lastPerformedAt, timezone)}`
-                : "Nunca feito"}
-            </p>
-          </div>
-
-          <Link
-            href={`/train/playlists/${plan.id}`}
-            className={styles.routineTitleLink}
-          >
+    <SurfaceCard as="article" className={styles.routineCard}>
+      <div className={styles.routineHeader}>
+        <div className={styles.routineTopRow}>
+          <Link href={`/train/playlists/${plan.id}`} className={styles.routineTitleLink}>
+            <ColorDot color={plan.color} />
             <h2 className={styles.routineTitle}>{plan.name}</h2>
           </Link>
 
-          {plan.description ? (
-            <p className={styles.routineDescription}>{plan.description}</p>
-          ) : null}
+          <ActionMenu
+            label={`Opções de ${plan.name}`}
+            items={[
+              { label: "Duplicar ficha", onSelect: () => onDuplicate(plan) },
+              { label: "Excluir ficha", onSelect: () => onDelete(plan), tone: "danger" },
+            ]}
+          />
         </div>
 
-        <ActionMenu
-          label={`Opções de ${plan.name}`}
-          items={[
-            { label: "Duplicar ficha", onSelect: () => onDuplicate(plan) },
-            { label: "Excluir ficha", onSelect: () => onDelete(plan), tone: "danger" },
-          ]}
-        />
-      </div>
-
-      <div className={`${styles.ledgerRow} tabular-nums`}>
-        <span>{formatCount(totalSets(plan))} séries totais</span>
-        {muscles ? (
-          <>
-            <span className={styles.ledgerDot} aria-hidden="true">
-              •
-            </span>
-            <span>{muscles}</span>
-          </>
+        {plan.description ? (
+          <p className={styles.routineDescription}>{plan.description}</p>
         ) : null}
+
+        <p className={`${styles.routineMeta} tabular-nums`}>{planMeta(plan, timezone)}</p>
       </div>
 
       {preview.length > 0 ? (
-        <ul className={styles.exerciseRowsBox}>
+        <ul className={styles.exerciseRows}>
           {preview.map((item) => (
             <li key={item.id} className={styles.exerciseRow}>
               <span className={styles.exerciseName}>
@@ -127,21 +90,23 @@ export function PlanCard({ plan, timezone, onLog, onDuplicate, onDelete }: PlanC
       )}
 
       <div className={styles.routineActionsRow}>
-          <PrimaryButton
-            fullWidth
-            icon={<ClipboardCheck size={16} strokeWidth={2} />}
-            onClick={() => onLog(plan)}
-          >
-            Registrar treino
-          </PrimaryButton>
+        <PrimaryButton
+          fullWidth
+          icon={<ClipboardCheck size={16} strokeWidth={1.75} />}
+          onClick={() => onLog(plan)}
+        >
+          Registrar treino
+        </PrimaryButton>
 
-          <Link
-            href={`/train/playlists/${plan.id}`}
-            className={styles.editRoutineButton}
-            aria-label={`Editar ${plan.name}`}
-          >
-            <SquarePen size={17} strokeWidth={1.75} aria-hidden="true" />
-          </Link>
+        <ButtonLink
+          href={`/train/playlists/${plan.id}`}
+          variant="secondary"
+          size="icon"
+          className={styles.editRoutineButton}
+          aria-label={`Editar ${plan.name}`}
+        >
+          <SquarePen size={18} strokeWidth={1.75} aria-hidden="true" />
+        </ButtonLink>
       </div>
     </SurfaceCard>
   );

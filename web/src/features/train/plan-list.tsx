@@ -2,6 +2,7 @@
 
 import { Plus } from "lucide-react";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
@@ -84,9 +85,10 @@ export function PlanList() {
             : "Suas fichas de treino"
         }
         action={
-          <PrimaryButton icon={<Plus size={16} strokeWidth={2} />} onClick={() => setIsCreating(true)}>
+          <Button variant="secondary" size="sm" onClick={() => setIsCreating(true)}>
+            <Plus size={16} strokeWidth={1.75} aria-hidden="true" />
             Nova ficha
-          </PrimaryButton>
+          </Button>
         }
       />
 

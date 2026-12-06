@@ -12,7 +12,6 @@ import { ErrorState } from "@/components/ui/error-state";
 import { Modal } from "@/components/ui/modal";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Skeleton } from "@/components/ui/skeleton";
-import { SurfaceCard } from "@/components/ui/surface-card";
 import { nextTargetSchema, type NextTarget } from "@/contracts/analytics";
 import type { Completion } from "@/contracts/completion";
 import { exerciseSchema, type Exercise } from "@/contracts/exercise";
@@ -238,26 +237,28 @@ export function PlaylistEditor({ playlistId }: { playlistId: string }) {
         Voltar para fichas
       </Link>
 
-      <SurfaceCard className={styles.editorHeroCard}>
+      <div className={styles.editorHero}>
         <PlaylistHeader playlist={playlist} onSaved={refresh} />
 
-        <Button fullWidth onClick={() => setIsLogging(true)}>
-          <ClipboardCheck size={17} aria-hidden="true" />
-          Registrar treino
-        </Button>
-        <Button fullWidth variant="ghost" onClick={() => setIsDeleting(true)}>
-          <Trash2 size={16} aria-hidden="true" />
-          Excluir ficha
-        </Button>
-      </SurfaceCard>
+        <div className={styles.editorActions}>
+          <Button fullWidth onClick={() => setIsLogging(true)}>
+            <ClipboardCheck size={16} strokeWidth={1.75} aria-hidden="true" />
+            Registrar treino
+          </Button>
+          <Button fullWidth variant="ghost" onClick={() => setIsDeleting(true)}>
+            <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
+            Excluir ficha
+          </Button>
+        </div>
+      </div>
 
       <div className={styles.itemsHeader}>
         <div className={styles.itemsTitle}>
           <SectionLabel>Exercícios da ficha</SectionLabel>
         </div>
         {items.length === 0 ? null : (
-          <Button size="sm" onClick={() => setIsPickerOpen(true)}>
-            <Plus size={15} aria-hidden="true" />
+          <Button size="sm" variant="secondary" onClick={() => setIsPickerOpen(true)}>
+            <Plus size={16} strokeWidth={1.75} aria-hidden="true" />
             Adicionar
           </Button>
         )}

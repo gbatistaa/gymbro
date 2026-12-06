@@ -1,24 +1,15 @@
 "use client";
 
-import {
-  AtSign,
-  CalendarCheck,
-  CalendarDays,
-  ClipboardList,
-  Dumbbell,
-  LogOut,
-  Mail,
-  Pencil,
-  UserRound,
-  type LucideIcon,
-} from "lucide-react";
+import { LogOut, Pencil } from "lucide-react";
 import { useSetAtom } from "jotai";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/error-state";
+import { PageHeader } from "@/components/ui/page-header";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Skeleton } from "@/components/ui/skeleton";
+import { StatStrip } from "@/components/ui/stat-strip";
 import { userSummarySchema, type UserSummary } from "@/contracts/auth";
 import { completionSummarySchema, type CompletionSummary } from "@/contracts/completion";
 import { playlistSummarySchema } from "@/contracts/playlist";
@@ -52,41 +43,19 @@ async function loadProfile(): Promise<ProfileData> {
   return { user, photo, summary, planCount: plans.length };
 }
 
-type StatTileProps = {
-  icon: LucideIcon;
-  value: number;
-  label: string;
-};
-
-function StatTile({ icon: Icon, value, label }: StatTileProps) {
-  return (
-    <div className={styles.stat}>
-      <span className={styles.statIcon} aria-hidden="true">
-        <Icon size={18} strokeWidth={1.75} />
-      </span>
-      <span className={styles.statValue}>{formatCount(value)}</span>
-      <span className={styles.statLabel}>{label}</span>
-    </div>
-  );
-}
+const TITLE = "Perfil";
 
 type DetailRowProps = {
-  icon: LucideIcon;
   label: string;
   value: string;
 };
 
-function DetailRow({ icon: Icon, label, value }: DetailRowProps) {
+function DetailRow({ label, value }: DetailRowProps) {
   return (
-    <li className={styles.detailRow}>
-      <span className={styles.detailIcon} aria-hidden="true">
-        <Icon size={18} strokeWidth={1.75} />
-      </span>
-      <span className={styles.detailText}>
-        <span className={styles.detailLabel}>{label}</span>
-        <span className={styles.detailValue}>{value}</span>
-      </span>
-    </li>
+    <div className={styles.detailRow}>
+      <dt className={styles.detailLabel}>{label}</dt>
+      <dd className={styles.detailValue}>{value}</dd>
+    </div>
   );
 }
 
@@ -100,10 +69,7 @@ export function ProfileScreen() {
   if (isLoading) {
     return (
       <div className={styles.screen}>
-        <header className={styles.pageHeader}>
-          <span className={styles.pageKicker}>Conta e preferências</span>
-          <h1 className={styles.title}>Perfil</h1>
-        </header>
+        <PageHeader title={TITLE} />
         <Skeleton lines={5} label="Carregando seu perfil…" />
       </div>
     );
@@ -112,10 +78,7 @@ export function ProfileScreen() {
   if (error || !data) {
     return (
       <div className={styles.screen}>
-        <header className={styles.pageHeader}>
-          <span className={styles.pageKicker}>Conta e preferências</span>
-          <h1 className={styles.title}>Perfil</h1>
-        </header>
+        <PageHeader title={TITLE} />
         <ErrorState
           message={error ?? "Não foi possível carregar o perfil."}
           onRetry={reload}
@@ -148,10 +111,7 @@ export function ProfileScreen() {
 
   return (
     <div className={styles.screen}>
-      <header className={styles.pageHeader}>
-        <span className={styles.pageKicker}>Conta e preferências</span>
-        <h1 className={styles.title}>Perfil</h1>
-      </header>
+      <PageHeader title={TITLE} />
 
       <section className={styles.hero} aria-label="Seu perfil">
         <ProfilePhotoEditor name={user.name} initialPhoto={photo}>
@@ -161,53 +121,47 @@ export function ProfileScreen() {
           </div>
         </ProfilePhotoEditor>
 
-        <div className={styles.chips}>
-          <span className={styles.chip}>
-            <CalendarDays size={14} strokeWidth={1.75} aria-hidden="true" />
-            Membro desde {memberSince}
-          </span>
-        </div>
-
         <Button
           variant="secondary"
           fullWidth
           onClick={() => setIsEditing(true)}
         >
-          <Pencil size={15} strokeWidth={1.75} aria-hidden="true" />
+          <Pencil size={16} strokeWidth={1.75} aria-hidden="true" />
           Editar informações
         </Button>
       </section>
 
       <section className={styles.section} aria-label="Seus números">
         <SectionLabel>Resumo de atividade</SectionLabel>
-        <div className={styles.stats}>
-          <StatTile icon={Dumbbell} value={summary.totalCount} label="Treinos feitos" />
-          <StatTile icon={CalendarCheck} value={summary.thisWeekCount} label="Esta semana" />
-          <StatTile icon={ClipboardList} value={planCount} label="Fichas ativas" />
-        </div>
+        <StatStrip
+          label="Resumo de atividade"
+          items={[
+            { id: "total", label: "Treinos feitos", value: formatCount(summary.totalCount) },
+            { id: "week", label: "Esta semana", value: formatCount(summary.thisWeekCount) },
+            { id: "plans", label: "Fichas ativas", value: formatCount(planCount) },
+          ]}
+        />
       </section>
 
       <section className={styles.section}>
         <SectionLabel>Dados da conta</SectionLabel>
-        <div className={styles.details}>
-          <ul className={styles.detailList}>
-            <DetailRow icon={UserRound} label="Nome completo" value={user.name} />
-            <DetailRow icon={AtSign} label="Usuário" value={`@${user.username}`} />
-            <DetailRow icon={Mail} label="E-mail" value={user.email} />
-            <DetailRow icon={CalendarDays} label="Membro desde" value={memberSince} />
-          </ul>
-        </div>
+        <dl className={styles.details}>
+          <DetailRow label="Nome completo" value={user.name} />
+          <DetailRow label="Usuário" value={`@${user.username}`} />
+          <DetailRow label="E-mail" value={user.email} />
+          <DetailRow label="Membro desde" value={memberSince} />
+        </dl>
       </section>
 
       <section className={styles.section}>
         <SectionLabel>Sessão</SectionLabel>
         <Button
-          variant="danger"
+          variant="secondary"
           fullWidth
           isLoading={isLoggingOut}
           onClick={handleLogout}
         >
-          <LogOut size={16} aria-hidden="true" />
+          <LogOut size={16} strokeWidth={1.75} aria-hidden="true" />
           Sair da conta
         </Button>
       </section>

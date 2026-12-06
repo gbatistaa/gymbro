@@ -2,8 +2,8 @@
 
 import { Pencil } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ColorDot } from "@/components/ui/color-dot";
 import { Field } from "@/components/ui/field";
 import { Modal } from "@/components/ui/modal";
 import { playlistSchema, type PlaylistDetail } from "@/contracts/playlist";
@@ -93,12 +93,10 @@ export function PlaylistHeader({ playlist, onSaved }: PlaylistHeaderProps) {
     <header className={styles.headerBlock}>
       <div className={styles.headerTop}>
         <div className={styles.headerMain}>
-          <div className={styles.headerBadges}>
-            <Badge tone="primary">
-              {formatCount(count)} {count === 1 ? "exercício" : "exercícios"}
-            </Badge>
-          </div>
-          <h1 className={styles.headerName}>{playlist.name}</h1>
+          <h1 className={styles.headerName}>
+            <ColorDot color={playlist.color} />
+            {playlist.name}
+          </h1>
         </div>
 
         <Button variant="secondary" size="sm" onClick={openEditor}>
@@ -111,10 +109,14 @@ export function PlaylistHeader({ playlist, onSaved }: PlaylistHeaderProps) {
         <p className={styles.headerDescription}>{playlist.description}</p>
       ) : null}
 
+      <p className={`${styles.headerMeta} tabular-nums`}>
+        {formatCount(count)} {count === 1 ? "exercício" : "exercícios"}
+      </p>
+
       {isEditing ? (
         <Modal
           title="Editar ficha"
-          description="Altere o nome, a descrição ou a cor da borda desta ficha de treino."
+          description="Altere o nome, a descrição ou a cor desta ficha de treino."
           onClose={() => setIsEditing(false)}
           footer={
             <>

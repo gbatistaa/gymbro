@@ -1,6 +1,5 @@
 "use client";
 
-import { Dumbbell } from "lucide-react";
 import { useAtomValue } from "jotai";
 import Image from "next/image";
 import Link from "next/link";
@@ -25,9 +24,6 @@ export function TopBar() {
     <header className={styles.topBar}>
       <div className={styles.topBarInner}>
         <Link href="/" className={styles.brandGroup}>
-          <span className={styles.brandMark} aria-hidden="true">
-            <Dumbbell size={18} strokeWidth={2} />
-          </span>
           <span className={styles.brandWordmark}>GYMBRO</span>
         </Link>
 

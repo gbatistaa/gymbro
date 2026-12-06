@@ -54,7 +54,6 @@
 .brandGroup {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
   text-decoration: none;
   color: var(--text);
   min-height: var(--tap-min);
@@ -66,22 +65,10 @@
   border-radius: var(--radius-btn);
 }
 
-.brandMark {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background-color: var(--primary-tint);
-  border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--border));
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--primary);
-}
-
 .brandWordmark {
   font-family: var(--font-sans);
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--text);
 }
@@ -142,12 +129,12 @@
   width: 30px;
   height: 30px;
   border-radius: 999px;
-  background-color: var(--primary-tint);
-  border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--border));
-  color: var(--primary);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
   font-family: var(--font-mono);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -193,9 +180,9 @@
 
 .bottomNavItem {
   min-width: 0;
-  min-height: 54px;
-  padding: 6px 2px;
-  border-radius: 12px;
+  min-height: 56px;
+  padding: 4px 2px;
+  border-radius: var(--radius-panel);
   display: flex;
   flex-direction: column;
   align-items: center;

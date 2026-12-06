@@ -5,7 +5,7 @@ export const playlistSchema = z.object({
   id: z.uuid(),
   name: z.string(),
   description: z.string().nullish(),
-  /** Cor da borda do card; ausente usa a borda padrão. */
+  /** Cor que identifica a ficha (ponto ao lado do nome); ausente usa o tom neutro. */
   color: hexColor.nullish(),
 });
 

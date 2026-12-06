@@ -19,7 +19,7 @@ const PRESET_COLORS = [
 const CUSTOM_FALLBACK = "#4ADE80";
 
 type PlanColorPickerProps = {
-  /** `null` usa a borda padrão da ficha. */
+  /** `null` usa o ponto neutro padrão. */
   value: string | null;
   onChange: (color: string | null) => void;
 };
@@ -28,7 +28,7 @@ function isPreset(color: string | null): boolean {
   return PRESET_COLORS.some((preset) => preset === color);
 }
 
-/** Cor da borda da ficha: padrão, uma das sugestões ou qualquer cor em hexadecimal. */
+/** Cor que identifica a ficha: padrão, uma das sugestões ou qualquer cor em hexadecimal. */
 export function PlanColorPicker({ value, onChange }: PlanColorPickerProps) {
   const name = useId();
   const customId = useId();
@@ -38,7 +38,7 @@ export function PlanColorPicker({ value, onChange }: PlanColorPickerProps) {
   return (
     <fieldset className={styles.colorPicker}>
       <legend className={styles.colorLegend}>
-        Cor da borda
+        Cor da ficha
         <span className={`${styles.colorValue} tabular-nums`}>{value ?? "Padrão"}</span>
       </legend>
 
