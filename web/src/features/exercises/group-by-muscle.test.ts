@@ -9,7 +9,6 @@ function exercise(name: string, primaryMuscle: string): Exercise {
     name,
     primaryMuscle,
     isArchived: false,
-    isCustom: true,
   };
 }
 

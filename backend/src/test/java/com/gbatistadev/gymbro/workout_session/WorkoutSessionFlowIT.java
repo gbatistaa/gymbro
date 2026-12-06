@@ -51,7 +51,7 @@ class WorkoutSessionFlowIT {
     void shouldRunFullLifecycle() throws Exception {
         UserDto user = createUser();
         String auth = bearer(user);
-        Exercise exercise = createExercise();
+        Exercise exercise = createExercise(user);
 
         String sessionId = startSessionAndGetId(auth);
 
@@ -107,7 +107,7 @@ class WorkoutSessionFlowIT {
     void shouldDetectPrAcrossSessions() throws Exception {
         UserDto user = createUser();
         String auth = bearer(user);
-        Exercise exercise = createExercise();
+        Exercise exercise = createExercise(user);
 
         String firstSession = startSessionAndGetId(auth);
         addLog(firstSession, auth, UUID.randomUUID(), exercise.getId(), 100, 5)
@@ -130,7 +130,7 @@ class WorkoutSessionFlowIT {
     void shouldEnforceOpenSessionAndSetRules() throws Exception {
         UserDto user = createUser();
         String auth = bearer(user);
-        Exercise exercise = createExercise();
+        Exercise exercise = createExercise(user);
 
         String sessionId = startSessionAndGetId(auth);
         startSession(auth, "{}")
@@ -163,7 +163,7 @@ class WorkoutSessionFlowIT {
         UserDto other = createUser();
         String ownerAuth = bearer(owner);
         String otherAuth = bearer(other);
-        Exercise exercise = createExercise();
+        Exercise exercise = createExercise(owner);
 
         String sessionId = startSessionAndGetId(ownerAuth);
 
@@ -256,8 +256,9 @@ class WorkoutSessionFlowIT {
         ));
     }
 
-    private Exercise createExercise() {
+    private Exercise createExercise(UserDto owner) {
         Exercise exercise = new Exercise();
+        exercise.setUserId(owner.getId());
         exercise.setName("Exercise-" + UUID.randomUUID());
         exercise.setPrimaryMuscle("chest");
         exercise.setSecondaryMuscle("triceps");

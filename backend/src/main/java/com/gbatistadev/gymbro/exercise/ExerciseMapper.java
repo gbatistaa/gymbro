@@ -10,7 +10,6 @@ import org.mapstruct.NullValuePropertyMappingStrategy;
 
 @Mapper(componentModel = "spring")
 public interface ExerciseMapper {
-    @Mapping(target = "isCustom", expression = "java(exercise.getUserId() != null)")
     ExerciseDto toDto(Exercise exercise);
 
     @Mapping(target = "id", ignore = true)

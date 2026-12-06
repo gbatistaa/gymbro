@@ -14,7 +14,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @Table(name = "exercises")
 public class Exercise extends BaseEntity {
-    /** Null means a global catalog exercise; non-null means owned by that user. */
+    /** Owner of the exercise. */
     @Column(name = "user_id")
     private UUID userId;
 

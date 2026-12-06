@@ -48,10 +48,11 @@ class PlaylistFlowIT {
     @Test
     @DisplayName("create, add, reorder, update, clone and delete a routine")
     void shouldRunRoutineLifecycle() throws Exception {
-        String auth = bearer(createUser());
-        Exercise supino = createExercise("Supino");
-        Exercise agachamento = createExercise("Agachamento");
-        Exercise remada = createExercise("Remada");
+        UserDto user = createUser();
+        String auth = bearer(user);
+        Exercise supino = createExercise(user, "Supino");
+        Exercise agachamento = createExercise(user, "Agachamento");
+        Exercise remada = createExercise(user, "Remada");
 
         String playlistId = createPlaylist(auth, "Push");
 
@@ -118,10 +119,11 @@ class PlaylistFlowIT {
     @Test
     @DisplayName("playlist list summarizes exercise count and latest finished session")
     void shouldSummarizePlaylists() throws Exception {
-        String auth = bearer(createUser());
+        UserDto user = createUser();
+        String auth = bearer(user);
         String otherUserAuth = bearer(createUser());
-        Exercise first = createExercise("Summary first");
-        Exercise second = createExercise("Summary second");
+        Exercise first = createExercise(user, "Summary first");
+        Exercise second = createExercise(user, "Summary second");
         String playlistId = createPlaylist(auth, "Summary routine");
         String emptyPlaylistId = createPlaylist(auth, "Empty routine");
         createPlaylist(otherUserAuth, "Other user's routine");
@@ -147,9 +149,10 @@ class PlaylistFlowIT {
     @Test
     @DisplayName("a routine is invisible to other users")
     void shouldIsolatePlaylistsBetweenUsers() throws Exception {
-        String owner = bearer(createUser());
+        UserDto ownerUser = createUser();
+        String owner = bearer(ownerUser);
         String other = bearer(createUser());
-        Exercise exercise = createExercise("Supino");
+        Exercise exercise = createExercise(ownerUser, "Supino");
         String playlistId = createPlaylist(owner, "Push");
 
         mockMvc.perform(get("/api/playlists/{id}", playlistId).header(HttpHeaders.AUTHORIZATION, other))
@@ -167,8 +170,9 @@ class PlaylistFlowIT {
     @Test
     @DisplayName("a workout session can start from a routine")
     void shouldStartSessionFromPlaylist() throws Exception {
-        String auth = bearer(createUser());
-        Exercise exercise = createExercise("Supino");
+        UserDto user = createUser();
+        String auth = bearer(user);
+        Exercise exercise = createExercise(user, "Supino");
         String playlistId = createPlaylist(auth, "Push");
         addExercise(auth, playlistId, exercise, 3);
 
@@ -246,20 +250,6 @@ class PlaylistFlowIT {
             .andExpect(jsonPath("$.description").value("Banco a 30 graus"));
     }
 
-    @Test
-    @DisplayName("search finds a seeded global exercise")
-    void shouldFindSeededExercise() throws Exception {
-        String auth = bearer(createUser());
-
-        mockMvc.perform(get("/api/exercises")
-                .param("q", "Supino reto")
-                .param("muscle", "Peito")
-                .header(HttpHeaders.AUTHORIZATION, auth))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.totalElements").value(1))
-            .andExpect(jsonPath("$.content[0].name").value("Supino reto"));
-    }
-
     private String bearer(UserDto user) {
         return "Bearer " + jwtService.createAccessToken(user.getId(), user.getEmail());
     }
@@ -273,8 +263,9 @@ class PlaylistFlowIT {
         ));
     }
 
-    private Exercise createExercise(String prefix) {
+    private Exercise createExercise(UserDto owner, String prefix) {
         Exercise exercise = new Exercise();
+        exercise.setUserId(owner.getId());
         exercise.setName(prefix + "-" + UUID.randomUUID());
         exercise.setPrimaryMuscle("Peito");
         exercise.setSecondaryMuscle("Tríceps");

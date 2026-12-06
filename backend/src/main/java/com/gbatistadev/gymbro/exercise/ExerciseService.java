@@ -4,7 +4,6 @@ import com.gbatistadev.gymbro.common.aspect.Logging;
 import com.gbatistadev.gymbro.common.dto.PageDto;
 import com.gbatistadev.gymbro.common.mapper.PageMapper;
 import com.gbatistadev.gymbro.common.security.CurrentUser;
-import com.gbatistadev.gymbro.errors.exceptions.ForbiddenException;
 import com.gbatistadev.gymbro.errors.exceptions.InvalidSortException;
 import com.gbatistadev.gymbro.errors.exceptions.NotFoundException;
 import com.gbatistadev.gymbro.errors.exceptions.ResourceAlreadyExistsException;
@@ -156,9 +155,6 @@ public class ExerciseService {
         Exercise entity = repository.findById(id)
             .orElseThrow(() -> new NotFoundException("Exercício não encontrado."));
 
-        if (entity.getUserId() == null) {
-            throw new ForbiddenException("Exercícios do catálogo não podem ser alterados.");
-        }
         if (!entity.getUserId().equals(currentUser.id())) {
             throw new NotFoundException("Exercício não encontrado.");
         }

@@ -24,17 +24,14 @@ export function ExerciseRow({ exercise, onEdit, onDelete }: ExerciseRowProps) {
       <div className={styles.exerciseHeading}>
         <div className={styles.exerciseTitle}>
           <span className={styles.exerciseName}>{exercise.name}</span>
-          {exercise.isCustom ? null : <Badge tone="neutral">Catálogo</Badge>}
         </div>
-        {exercise.isCustom ? (
-          <ActionMenu
-            label={`Opções de ${exercise.name}`}
-            items={[
-              { label: "Editar exercício", onSelect: () => onEdit(exercise) },
-              { label: "Excluir exercício", onSelect: () => onDelete(exercise), tone: "danger" },
-            ]}
-          />
-        ) : null}
+        <ActionMenu
+          label={`Opções de ${exercise.name}`}
+          items={[
+            { label: "Editar exercício", onSelect: () => onEdit(exercise) },
+            { label: "Excluir exercício", onSelect: () => onDelete(exercise), tone: "danger" },
+          ]}
+        />
       </div>
 
       <dl className={styles.facts}>
