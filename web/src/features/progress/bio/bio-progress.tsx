@@ -1,5 +1,6 @@
 "use client";
 
+import { Scale } from "lucide-react";
 import { useState } from "react";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -50,7 +51,13 @@ export function BioProgress() {
 
   return (
     <div className={styles.tabPanel}>
-      <SegmentedControl legend="Período" options={PRESETS} value={preset} onChange={setPreset} size="sm" />
+      <div className={styles.bioToolbar}>
+        <SegmentedControl legend="Período" options={PRESETS} value={preset} onChange={setPreset} size="sm" />
+        <ButtonLink href="/bioimpedance" variant="secondary" size="sm">
+          <Scale size={16} strokeWidth={1.75} aria-hidden="true" />
+          Medições
+        </ButtonLink>
+      </div>
 
       {evolution.error ? (
         <ErrorState message={evolution.error} onRetry={evolution.reload} />

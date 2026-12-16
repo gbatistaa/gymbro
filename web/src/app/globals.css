@@ -34,6 +34,10 @@
   --space-6: 32px;
 
   --content-max: 640px;
+  --content-max-desktop: 1040px;
+  --sidebar-width: 232px;
+  --topbar-height: 60px;
+  --bottomnav-height: 64px;
   --tap-target-min: 48px;
 
   --safe-area-top: env(safe-area-inset-top, 0px);

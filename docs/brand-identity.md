@@ -28,7 +28,7 @@ compita com os dados.
 | Plataforma | PWA web, mobile-first, escuro no MVP. Tema claro futuro terá paleta própria. |
 | Marca | Gymbro, wordmark tipográfico. |
 | Idioma e unidade | PT-BR, kg, decimal com vírgula (`42,5 kg`). |
-| Navegação autenticada | Início, Treinar, Corpo, Progresso, Perfil. Barra inferior no mobile. |
+| Navegação autenticada | Início, Treinar, Progresso, Perfil. Barra inferior no mobile; sidebar fixa a partir de 960px. |
 
 ### Contexto de uso
 
@@ -256,7 +256,8 @@ de 2px em `accent`, sem halo difuso nem sombra interna.
 
 Projetar primeiro para 320–430px, sem rolagem horizontal. Em telas maiores, limitar a coluna de
 conteúdo e usar o espaço adicional sem esticar formulários ou dados. Respeitar safe areas do
-navegador e reservar espaço para a barra inferior fixa. Conferir pelo menos 320, 375, 768 e 1024px.
+navegador e reservar espaço para a barra inferior fixa. Conferir pelo menos 320, 390, 768, 960 e
+1440px.
 
 ---
 
@@ -289,12 +290,20 @@ confiar apenas no guard de frontend para proteger dados.
 ### Navegação autenticada
 
 - Quatro destinos: **Início**, **Treinar**, **Progresso**, **Perfil**.
-- Mobile: barra inferior fixa, considerando safe area, com ícone e rótulo visível em cada aba; aba
-  ativa indicada por cor e forma/peso além da cor. Cada destino tem alvo de pelo menos 48×48px.
+- Mobile (< 960px): TopBar compacta (wordmark + `@usuário` e avatar) e barra inferior fixa de 4 colunas,
+  considerando safe area, com ícone e rótulo visível em cada aba. Aba ativa: traço superior de 2px em
+  `accent`, ícone em `accent` e rótulo em `textPrimary` com peso 600 — nunca pílula atrás do ícone.
+  Cada destino tem alvo de pelo menos 48×48px.
+- Barras e sidebar são superfícies `surface` opacas separadas por régua de 1px; sem `backdrop-filter`
+  nem transparência.
+- Composição corporal (bioimpedância) vive dentro de **Progresso**: a rota `/bioimpedance` acende a
+  aba Progresso e é acessada pelo atalho "Medições" da aba Bioimpedância.
 - Ícones sem rótulo acessível não são permitidos. A navegação funciona por teclado e leitor de tela;
   estado ativo é exposto semanticamente.
-- Em telas largas, a navegação pode se adaptar a uma barra lateral ou cabeçalho, mantendo destinos,
-  rótulos e hierarquia. A navegação não pode ocupar área de conteúdo do treino.
+- Desktop (>= 960px): TopBar e barra inferior somem; sidebar fixa de 232px à esquerda com wordmark,
+  os 4 destinos (ícone + rótulo, ativo com traço lateral esquerdo de 2px em `accent`) e o usuário no
+  rodapé. O conteúdo ganha até 1040px (`--content-max-desktop`); formulários e leitura linear seguem
+  limitados a 640px. A navegação não pode ocupar área de conteúdo do treino.
 - Cada rota autenticada suporta deep link e recarregamento sem perder o destino; o guard continua
   sendo aplicado.
 
@@ -368,6 +377,8 @@ Valores de cor e geometria em propriedades CSS reutilizáveis (ou tokens equival
   --radius-panel: 10px;
   --radius-modal: 16px;
   --content-max: 640px;
+  --content-max-desktop: 1040px;
+  --sidebar-width: 232px;
   --tap-target-min: 48px;
   --text-xs: 12px;      --leading-xs: 16px;
   --text-sm: 13px;      --leading-sm: 18px;
