@@ -27,16 +27,16 @@
 }
 
 .nextLabel {
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
   color: var(--color-text-secondary);
 }
 
 .nextTitle {
   margin: 0;
-  font-size: 23px;
+  font-size: var(--text-lg);
   font-weight: 600;
-  line-height: 30px;
+  line-height: var(--leading-lg);
   color: var(--color-text-primary);
   overflow-wrap: anywhere;
 }

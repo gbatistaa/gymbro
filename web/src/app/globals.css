@@ -41,7 +41,24 @@
 
   --font-sans: var(--font-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", monospace;
-  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+
+  /* Escala tipográfica de 7 degraus (tamanho / linha) */
+  --text-xs: 12px;
+  --leading-xs: 16px;
+  --text-sm: 13px;
+  --leading-sm: 18px;
+  --text-base: 15px;
+  --leading-base: 22px;
+  --text-md: 18px;
+  --leading-md: 24px;
+  --text-lg: 22px;
+  --leading-lg: 28px;
+  --text-xl: 28px;
+  --leading-xl: 32px;
+  --text-numeral: 56px;
+  --leading-numeral: 56px;
+  /* Campos de formulário: 16px evita o auto-zoom do iOS Safari */
+  --text-input: 16px;
 }
 
 /* Classes utilitárias de token */
@@ -109,13 +126,6 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-}
-
-h1,
-h2,
-h3,
-[data-font-display] {
-  font-family: var(--font-display);
 }
 
 button,

@@ -156,30 +156,41 @@ revalidar contraste e estados antes de disponibilizar.
 
 ## 5. Tipografia
 
-**Famílias:** Plus Jakarta Sans para interface e texto; Space Grotesk para títulos e números em
-destaque; IBM Plex Mono para labels técnicos e anotações compactas. Se não estiverem disponíveis
-localmente, usar fallback sans-serif/monospace equivalente.
+**Exatamente dois motores tipográficos** (`--font-sans` e `--font-mono`), servidos via `next/font`
+com pesos `400`, `500` e `600`. Nenhuma terceira família — fontes "display" de template tech
+(Space Grotesk e afins) estão fora.
 
-| Token | Família | Tamanho / linha | Peso | Uso |
-| --- | --- | --- | --- | --- |
-| `label` | Mono | 12 / 16 | 500 | Seções, chips e notas; caixa alta, tracking `0.08em`. |
-| `caption` | Sans | 13 / 18 | 400 | Ajuda, metadados e dicas. |
-| `body` | Sans | 16 / 24 | 400 | Texto padrão e nomes de exercício. |
-| `bodyStrong` | Sans | 16 / 24 | 600 | Valor ou exercício ativo. |
-| `title3` | Sans | 19 / 26 | 600 | Seção e diálogo. |
-| `title2` | Sans | 23 / 30 | 600 | Título de tela. |
-| `title1` | Sans | 28 / 32 | 600 | Título principal. |
-| `display` | Sans | 34 / 38 | 600 | Métrica de destaque fora do treino ao vivo. |
-| `numeral` | Space Grotesk | 56 / 56 | 500 | Edição de carga ou reps. |
-| `numeralXL` | Space Grotesk | 88 / 84 | 500 | Um valor ativo na tela de treino. |
+- **UI & editorial — Plus Jakarta Sans:** títulos, nomes de exercício, navegação, labels de
+  formulário, botões e mensagens.
+- **Telemetria & caderno — IBM Plex Mono:** todo número que muda (carga, reps, séries, volume,
+  percentuais, datas relativas, contadores) e os labels de seção. Sempre com
+  `font-variant-numeric: tabular-nums`.
 
-Tracking dos numerais: `-0.02em`; corpo: `0`. Peso máximo `600`, sem itálico. Alinhar número e
+### Escala de 7 degraus
+
+Todo `font-size` usa um token `--text-*`; nenhum tamanho avulso em px nos CSS modules. Linhas fixas
+usam o `--leading-*` do mesmo degrau.
+
+| Token | Tamanho / linha | Uso |
+| --- | --- | --- |
+| `--text-xs` | 12 / 16 | Labels mono em caixa alta, timestamps, badges, eixos de gráfico. Menor tamanho permitido. |
+| `--text-sm` | 13 / 18 | Metadados secundários, legendas de ajuda, unidades auxiliares. |
+| `--text-base` | 15 / 22 | Texto padrão, nomes de exercício, botões. |
+| `--text-md` | 18 / 24 | Títulos de ficha, modais e seções internas. |
+| `--text-lg` | 22 / 28 | Métricas de destaque em strips/KPIs e próxima ficha. |
+| `--text-xl` | 28 / 32 | Título principal da página (`PageHeader`). |
+| `--text-numeral` | 56 / 56 | Numeral de edição ativa no treino ao vivo. |
+
+Exceção: `--text-input` (`16px`) é obrigatório em `<input>`, `<select>` e `<textarea>` para evitar o
+auto-zoom do iOS Safari.
+
+Tracking dos numerais: `-0.02em`; corpo: `0`. Peso máximo `600` (`650`/`700` proibidos), sem itálico. Alinhar número e
 unidade pela linha de base (`42,5` + `kg`). Decimal com vírgula; milhar com ponto (`12.480 kg`).
 Texto corrido deve ter medida confortável, idealmente até 68 caracteres por linha.
 
 ### Marca
 
-`GYMBRO` em Plex Sans SemiBold, caixa alta, tracking `-0.02em`, cor `textPrimary`; sem mascote ou
+`GYMBRO` em Plus Jakarta Sans SemiBold, caixa alta, tracking `-0.02em`, cor `textPrimary`; sem mascote ou
 ponto final. Ícone PWA: letra `G` tipográfica em `accent` sobre `canvas`, com respiro amplo. Não
 reintroduzir o âmbar.
 
@@ -323,11 +334,19 @@ Valores de cor e geometria em propriedades CSS reutilizáveis (ou tokens equival
   --radius-modal: 16px;
   --content-max: 640px;
   --tap-target-min: 48px;
+  --text-xs: 12px;      --leading-xs: 16px;
+  --text-sm: 13px;      --leading-sm: 18px;
+  --text-base: 15px;    --leading-base: 22px;
+  --text-md: 18px;      --leading-md: 24px;
+  --text-lg: 22px;      --leading-lg: 28px;
+  --text-xl: 28px;      --leading-xl: 32px;
+  --text-numeral: 56px; --leading-numeral: 56px;
+  --text-input: 16px;
 }
 ```
 
-Fontes IBM Plex devem ser servidas de forma compatível com o PWA (preferir arquivos locais/otimizados
-para evitar dependência de rede durante o treino). Números devem usar `font-variant-numeric: tabular-nums`
+As duas famílias (Plus Jakarta Sans e IBM Plex Mono) são servidas pelo `next/font`, que as hospeda
+junto do app — sem dependência de rede externa durante o treino. Números devem usar `font-variant-numeric: tabular-nums`
 como reforço, mesmo com fonte mono.
 
 ---
@@ -351,7 +370,7 @@ como reforço, mesmo com fonte mono.
 
 ## 12. Sequência de implementação visual
 
-1. Implementar tokens CSS e carregar IBM Plex Sans/Mono.
+1. Implementar tokens CSS e carregar Plus Jakarta Sans + IBM Plex Mono.
 2. Criar primitivos reutilizáveis: texto por escala, régua, linha de dado, label, botão e numeral.
 3. Construir signin/signup e estados de formulário; aplicar o guard de rotas privadas e o contrato
    de sessão com a API.

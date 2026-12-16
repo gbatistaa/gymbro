@@ -21,7 +21,7 @@
   gap: 6px;
   color: var(--color-info);
   min-height: 32px;
-  font-size: 14px;
+  font-size: var(--text-base);
   font-weight: 500;
   text-decoration: none;
 }
@@ -74,10 +74,9 @@
   gap: 8px;
   margin: 0;
   min-width: 0;
-  font-family: var(--font-display);
-  font-size: 28px;
+  font-size: var(--text-xl);
   font-weight: 600;
-  line-height: 32px;
+  line-height: var(--leading-xl);
   letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
@@ -85,15 +84,16 @@
 .headerMeta {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
   color: var(--color-text-muted);
 }
 
 .headerDescription {
   margin: 0;
   max-width: 62ch;
-  font-size: 15px;
+  font-size: var(--text-base);
   line-height: 1.5;
   color: var(--color-text-secondary);
   overflow-wrap: anywhere;
@@ -177,16 +177,17 @@
 
 .itemOrder {
   font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
   color: var(--color-text-muted);
 }
 
 .itemName {
   margin: 0;
-  font-size: 17px;
+  font-size: var(--text-md);
   font-weight: 600;
-  line-height: 24px;
+  line-height: var(--leading-md);
   overflow-wrap: anywhere;
 }
 
@@ -215,17 +216,18 @@
 }
 
 .itemMetricLabel {
-  font-size: 12px;
-  line-height: 16px;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
   color: var(--color-text-muted);
 }
 
 .itemMetricValue {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: 15px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-base);
   font-weight: 500;
-  line-height: 20px;
+  line-height: var(--leading-base);
   color: var(--color-text-primary);
 }
 
@@ -239,14 +241,15 @@
   padding-top: 12px;
   border-top: 1px solid var(--color-rule);
   font-family: var(--font-mono);
-  font-size: 13px;
-  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
 }
 
 .itemProgressionLabel {
   font-family: var(--font-sans);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
   color: var(--color-text-muted);
 }
 
@@ -279,8 +282,8 @@
   padding: 8px 12px;
   border-radius: var(--radius-control);
   background: color-mix(in srgb, var(--color-raised) 60%, transparent);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
   color: var(--color-text-secondary);
 }
 

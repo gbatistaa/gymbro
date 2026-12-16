@@ -44,7 +44,8 @@
   border: 1px solid var(--color-border);
   color: var(--color-text-secondary);
   font-family: var(--font-mono);
-  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-lg);
   font-weight: 500;
 }
 
@@ -138,9 +139,9 @@
 
 .name {
   margin: 0;
-  font-size: 19px;
+  font-size: var(--text-md);
   font-weight: 600;
-  line-height: 26px;
+  line-height: var(--leading-md);
   color: var(--color-text-primary);
   overflow-wrap: anywhere;
 }
@@ -148,7 +149,8 @@
 .username {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-sm);
   color: var(--color-text-muted);
   overflow-wrap: anywhere;
 }
@@ -175,15 +177,15 @@
 }
 
 .detailLabel {
-  font-size: 13px;
-  line-height: 18px;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
   color: var(--color-text-muted);
 }
 
 .detailValue {
   margin: 0;
-  font-size: 15px;
-  line-height: 20px;
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
   color: var(--color-text-primary);
   overflow-wrap: anywhere;
 }
@@ -302,7 +304,8 @@
 
 .cropZoomLabel {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-xs);
   color: var(--color-text-secondary);
 }
 

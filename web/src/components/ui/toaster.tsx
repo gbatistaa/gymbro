@@ -6,7 +6,7 @@ import { Toaster as SonnerToaster } from "sonner";
 const TOP_OFFSET = "calc(var(--safe-area-top) + 12px)";
 
 const toasterStyle: CssVariables = {
-  fontFamily: "var(--font-plex-sans), system-ui, sans-serif",
+  fontFamily: "var(--font-sans)",
   "--normal-bg": "var(--color-surface)",
   "--normal-text": "var(--color-text-primary)",
   "--normal-border": "var(--color-border)",
