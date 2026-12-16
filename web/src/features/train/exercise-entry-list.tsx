@@ -1,9 +1,16 @@
 "use client";
 
-import { Trash2 } from "lucide-react";
-import { Field } from "@/components/ui/field";
+import { ChevronDown, Trash2 } from "lucide-react";
+import { useState } from "react";
 import { MuscleBadge } from "@/features/exercises/muscle-badge";
-import type { EntryErrorMap, EntryField, ExerciseEntry } from "./exercise-entries";
+import { EntryStepper } from "./entry-stepper";
+import {
+  stepEntryValue,
+  type EntryErrorMap,
+  type EntryField,
+  type ExerciseEntry,
+  type StepDirection,
+} from "./exercise-entries";
 import styles from "./plans.module.css";
 
 type ExerciseEntryListProps = {
@@ -14,30 +21,56 @@ type ExerciseEntryListProps = {
   onRemove: (key: string) => void;
 };
 
-/** Carga, séries e repetições editáveis para cada exercício, com a cor do grupo muscular. */
-export function ExerciseEntryList({
-  entries,
-  errors,
-  emptyText,
-  onChange,
-  onRemove,
-}: ExerciseEntryListProps) {
+/** `3 × 10 · 80 kg`, ou `3 × 10 · peso corporal` sem carga. */
+function prescriptionOf(entry: ExerciseEntry): string {
+  const load = entry.weightKg.trim() === "" ? "peso corporal" : `${entry.weightKg} kg`;
+  return `${entry.sets || "—"} × ${entry.reps || "—"} · ${load}`;
+}
+
+function hasErrors(errors: EntryErrorMap, key: string): boolean {
+  return Object.values(errors[key] ?? {}).some((message) => message !== undefined);
+}
+
+/**
+ * Caderno do treino: uma linha por exercício (`01 Supino — 3 × 10 · 80 kg`). Tocar na linha foca o
+ * exercício e abre os ajustes com `-` / `+`; linhas com erro abrem sozinhas.
+ */
+export function ExerciseEntryList({ entries, errors, emptyText, onChange, onRemove }: ExerciseEntryListProps) {
+  const [focusedKey, setFocusedKey] = useState<string | null>(entries[0]?.key ?? null);
+
   if (entries.length === 0) {
     return <p className={styles.emptyHint}>{emptyText}</p>;
   }
 
   return (
-    <ul className={styles.entryList}>
-      {entries.map((entry) => {
+    <ol className={styles.entryList}>
+      {entries.map((entry, index) => {
+        const isOpen = entry.key === focusedKey || hasErrors(errors, entry.key);
+        const panelId = `entry-panel-${entry.key}`;
         const entryErrors = errors[entry.key] ?? {};
+        const step = (field: EntryField) => (direction: StepDirection) =>
+          onChange(entry.key, field, stepEntryValue(entry[field], field, direction));
 
         return (
-          <li key={entry.key} className={styles.entryCard}>
+          <li key={entry.key} className={[styles.entryRow, isOpen ? styles.entryRowOpen : null].filter(Boolean).join(" ")}>
             <div className={styles.entryTop}>
-              <div className={styles.entryTitle}>
-                <span className={styles.entryName}>{entry.exerciseName}</span>
-                {entry.muscle ? <MuscleBadge muscle={entry.muscle} /> : null}
-              </div>
+              <button
+                type="button"
+                className={styles.entrySummary}
+                aria-expanded={isOpen}
+                aria-controls={panelId}
+                onClick={() => setFocusedKey(isOpen ? null : entry.key)}
+              >
+                <span className={`${styles.entryOrder} tabular-nums`}>{String(index + 1).padStart(2, "0")}</span>
+                <span className={styles.entryTitle}>
+                  <span className={styles.entryName}>{entry.exerciseName}</span>
+                  <span className={styles.entryMeta}>
+                    {entry.muscle ? <MuscleBadge muscle={entry.muscle} /> : null}
+                    <span className={`${styles.entryPrescription} tabular-nums`}>{prescriptionOf(entry)}</span>
+                  </span>
+                </span>
+                <ChevronDown size={18} strokeWidth={1.75} className={styles.entryChevron} aria-hidden="true" />
+              </button>
               <button
                 type="button"
                 className={styles.entryRemove}
@@ -48,45 +81,44 @@ export function ExerciseEntryList({
               </button>
             </div>
 
-            <div className={styles.entryFields}>
-              <Field
-                id={`weight-${entry.key}`}
-                label="Carga (kg)"
-                type="number"
-                inputMode="decimal"
-                min={0}
-                step="0.5"
-                placeholder="0"
-                value={entry.weightKg}
-                error={entryErrors.weightKg}
-                onChange={(event) => onChange(entry.key, "weightKg", event.target.value)}
-              />
-              <Field
-                id={`sets-${entry.key}`}
-                label="Séries"
-                type="number"
-                inputMode="numeric"
-                min={1}
-                max={20}
-                value={entry.sets}
-                error={entryErrors.sets}
-                onChange={(event) => onChange(entry.key, "sets", event.target.value)}
-              />
-              <Field
-                id={`reps-${entry.key}`}
-                label="Reps"
-                type="number"
-                inputMode="numeric"
-                min={1}
-                max={100}
-                value={entry.reps}
-                error={entryErrors.reps}
-                onChange={(event) => onChange(entry.key, "reps", event.target.value)}
-              />
-            </div>
+            {isOpen ? (
+              <div id={panelId} className={styles.entryPanel}>
+                <EntryStepper
+                  id={`weight-${entry.key}`}
+                  label="Carga"
+                  unit="kg"
+                  inputMode="decimal"
+                  isProminent
+                  value={entry.weightKg}
+                  error={entryErrors.weightKg}
+                  onChange={(value) => onChange(entry.key, "weightKg", value)}
+                  onStep={step("weightKg")}
+                />
+                <div className={styles.entryPanelPair}>
+                  <EntryStepper
+                    id={`sets-${entry.key}`}
+                    label="Séries"
+                    inputMode="numeric"
+                    value={entry.sets}
+                    error={entryErrors.sets}
+                    onChange={(value) => onChange(entry.key, "sets", value)}
+                    onStep={step("sets")}
+                  />
+                  <EntryStepper
+                    id={`reps-${entry.key}`}
+                    label="Reps"
+                    inputMode="numeric"
+                    value={entry.reps}
+                    error={entryErrors.reps}
+                    onChange={(value) => onChange(entry.key, "reps", value)}
+                    onStep={step("reps")}
+                  />
+                </div>
+              </div>
+            ) : null}
           </li>
         );
       })}
-    </ul>
+    </ol>
   );
 }

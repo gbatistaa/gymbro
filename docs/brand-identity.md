@@ -214,6 +214,10 @@ usam o `--leading-*` do mesmo degrau.
 Exceção: `--text-input` (`16px`) é obrigatório em `<input>`, `<select>` e `<textarea>` para evitar o
 auto-zoom do iOS Safari.
 
+No registro de treino, o numeral dominante é a carga do exercício em foco (`--text-numeral`, que
+encolhe até `--text-xl` em 320px), entre botões `-` / `+` de 48×48px; séries e reps usam
+`--text-xl`. Todos aceitam digitação direta, com vírgula decimal (`42,5`).
+
 Tracking dos numerais: `-0.02em`; corpo: `0`. Peso máximo `600` (`650`/`700` proibidos), sem itálico. Alinhar número e
 unidade pela linha de base (`42,5` + `kg`). Decimal com vírgula; milhar com ponto (`12.480 kg`).
 Texto corrido deve ter medida confortável, idealmente até 68 caracteres por linha.

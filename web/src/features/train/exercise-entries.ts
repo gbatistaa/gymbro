@@ -19,6 +19,67 @@ export type EntryErrorMap = Record<string, EntryErrors>;
 
 const ENTRY_FIELDS: readonly EntryField[] = ["weightKg", "sets", "reps"];
 
+/** Passo e limites de cada campo nos botões `-` / `+`; os limites repetem o contrato da API. */
+const STEPS: Record<EntryField, { step: number; min: number; max: number }> = {
+  weightKg: { step: 2.5, min: 0, max: 1000 },
+  sets: { step: 1, min: 1, max: 20 },
+  reps: { step: 1, min: 1, max: 100 },
+};
+
+export type StepDirection = -1 | 1;
+
+/** Lê número digitado em PT-BR (`42,5`) ou com ponto (`42.5`); `null` se não for um número. */
+export function parseDecimal(text: string): number | null {
+  const normalized = text.trim().replace(",", ".");
+  if (normalized === "" || !/^\d*\.?\d+$|^\d+\.$/.test(normalized)) return null;
+  const value = Number(normalized);
+  return Number.isFinite(value) ? value : null;
+}
+
+/** Número pronto para o campo de texto, com vírgula decimal e sem separador de milhar: `82,5`. */
+export function formatDecimalInput(value: number): string {
+  return String(Math.round(value * 100) / 100).replace(".", ",");
+}
+
+/** Próximo valor do campo ao tocar `-` ou `+`, preso aos limites. Campo vazio parte do mínimo. */
+export function stepEntryValue(text: string, field: EntryField, direction: StepDirection): string {
+  const { step, min, max } = STEPS[field];
+  const current = parseDecimal(text);
+  const base = current === null ? min : current;
+  // a carga volta ao múltiplo do passo: 81 kg com `+` vira 82,5, não 83,5
+  const next =
+    field === "weightKg"
+      ? direction === 1
+        ? Math.floor(base / step) * step + step
+        : Math.ceil(base / step) * step - step
+      : base + direction * step;
+  return formatDecimalInput(Math.min(max, Math.max(min, next)));
+}
+
+export type EntrySummary = {
+  exercises: number;
+  sets: number;
+  /** Séries × repetições × carga, somando só as linhas com números válidos. */
+  volumeKg: number;
+};
+
+/** Resumo ao vivo do que está sendo registrado. */
+export function summarizeEntries(entries: readonly ExerciseEntry[]): EntrySummary {
+  return entries.reduce<EntrySummary>(
+    (summary, entry) => {
+      const sets = parseDecimal(entry.sets) ?? 0;
+      const reps = parseDecimal(entry.reps) ?? 0;
+      const weight = parseDecimal(entry.weightKg) ?? 0;
+      return {
+        exercises: summary.exercises + 1,
+        sets: summary.sets + sets,
+        volumeKg: summary.volumeKg + sets * reps * weight,
+      };
+    },
+    { exercises: 0, sets: 0, volumeKg: 0 },
+  );
+}
+
 function isEntryField(value: PropertyKey | undefined): value is EntryField {
   return ENTRY_FIELDS.some((field) => field === value);
 }
@@ -43,7 +104,7 @@ export function entryFromPlanItem(item: PlaylistExercise): ExerciseEntry {
     exerciseId: item.exerciseId,
     exerciseName: item.exerciseName,
     muscle: item.primaryMuscle ?? null,
-    weightKg: item.targetWeightKg == null ? "" : String(item.targetWeightKg),
+    weightKg: item.targetWeightKg == null ? "" : formatDecimalInput(item.targetWeightKg),
     sets: String(item.targetSets ?? 3),
     reps: String(reps),
   };
@@ -61,7 +122,8 @@ export function validateEntries(entries: readonly ExerciseEntry[]): ValidatedEnt
   for (const entry of entries) {
     const parsed = exerciseEntrySchema.safeParse({
       exerciseId: entry.exerciseId,
-      weightKg: entry.weightKg.trim() === "" ? "0" : entry.weightKg,
+      // vírgula decimal (`42,5`) vira ponto antes da coerção; o payload segue numérico
+      weightKg: entry.weightKg.trim() === "" ? "0" : entry.weightKg.trim().replace(",", "."),
       sets: entry.sets,
       reps: entry.reps,
     });

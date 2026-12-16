@@ -88,7 +88,6 @@ export function ExerciseSearch({ excludedIds, pendingId = null, onSelect }: Exer
               </span>
               <Button
                 variant="secondary"
-                size="sm"
                 aria-label={`Adicionar ${exercise.name}`}
                 isLoading={pendingId === exercise.id}
                 disabled={pendingId !== null && pendingId !== exercise.id}
