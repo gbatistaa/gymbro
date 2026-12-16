@@ -5,6 +5,7 @@ import { useSetAtom } from "jotai";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { DataRow } from "@/components/ui/data-row";
 import { ErrorState } from "@/components/ui/error-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { SectionLabel } from "@/components/ui/section-label";
@@ -44,20 +45,6 @@ async function loadProfile(): Promise<ProfileData> {
 }
 
 const TITLE = "Perfil";
-
-type DetailRowProps = {
-  label: string;
-  value: string;
-};
-
-function DetailRow({ label, value }: DetailRowProps) {
-  return (
-    <div className={styles.detailRow}>
-      <dt className={styles.detailLabel}>{label}</dt>
-      <dd className={styles.detailValue}>{value}</dd>
-    </div>
-  );
-}
 
 export function ProfileScreen() {
   const router = useRouter();
@@ -119,16 +106,17 @@ export function ProfileScreen() {
             <p className={styles.name}>{user.name}</p>
             <p className={styles.username}>@{user.username}</p>
           </div>
+          <Button
+            variant="secondary"
+            size="sm"
+            className={styles.editButton}
+            aria-label="Editar informações"
+            onClick={() => setIsEditing(true)}
+          >
+            <Pencil size={16} strokeWidth={1.75} aria-hidden="true" />
+            Editar
+          </Button>
         </ProfilePhotoEditor>
-
-        <Button
-          variant="secondary"
-          fullWidth
-          onClick={() => setIsEditing(true)}
-        >
-          <Pencil size={16} strokeWidth={1.75} aria-hidden="true" />
-          Editar informações
-        </Button>
       </section>
 
       <section className={styles.section} aria-label="Seus números">
@@ -145,12 +133,12 @@ export function ProfileScreen() {
 
       <section className={styles.section}>
         <SectionLabel>Dados da conta</SectionLabel>
-        <dl className={styles.details}>
-          <DetailRow label="Nome completo" value={user.name} />
-          <DetailRow label="Usuário" value={`@${user.username}`} />
-          <DetailRow label="E-mail" value={user.email} />
-          <DetailRow label="Membro desde" value={memberSince} />
-        </dl>
+        <div className={styles.details}>
+          <DataRow variant="text" label="Nome completo" value={user.name} />
+          <DataRow variant="text" label="Usuário" value={`@${user.username}`} />
+          <DataRow variant="text" label="E-mail" value={user.email} />
+          <DataRow variant="text" label="Membro desde" value={memberSince} />
+        </div>
       </section>
 
       <section className={styles.section}>

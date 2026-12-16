@@ -1,6 +1,5 @@
 "use client";
 
-import { FileText, PenLine } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DataRow } from "@/components/ui/data-row";
@@ -58,9 +57,6 @@ export function MeasurementDetailModal({
       }
     >
       <div className={styles.origin}>
-        <span className={styles.originIcon} aria-hidden="true">
-          {manual ? <PenLine size={18} strokeWidth={1.75} /> : <FileText size={18} strokeWidth={1.75} />}
-        </span>
         <div className={styles.originText}>
           <span className={styles.originTitle}>
             {originDescription(measurement)}

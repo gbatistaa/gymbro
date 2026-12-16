@@ -12,22 +12,24 @@
 
 /* ---------- Hero ---------- */
 
+/* Editorial, direto no canvas: avatar, nome e a ação de editar numa linha só. */
 .hero {
-  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  padding: 20px;
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-panel);
-  background: var(--color-surface);
 }
 
 .heroTop {
   display: flex;
   align-items: center;
   gap: 16px;
+}
+
+.heroTop .identity {
+  flex: 1;
+}
+
+.editButton {
+  flex: none;
 }
 
 .avatar {
@@ -91,7 +93,7 @@
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  border: 2px solid var(--color-surface);
+  border: 2px solid var(--color-canvas);
   background: var(--color-text-primary);
   color: var(--color-canvas);
 }
@@ -157,37 +159,10 @@
 
 /* ---------- Details ---------- */
 
+/* Livro-razão: rótulo à esquerda, valor à direita, régua de ponta a ponta. */
 .details {
-  margin: 0;
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-panel);
-  background: var(--color-surface);
-}
-
-.detailRow {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 12px 16px;
-}
-
-.detailRow + .detailRow {
   border-top: 1px solid var(--color-rule);
-}
-
-.detailLabel {
-  font-size: var(--text-sm);
-  line-height: var(--leading-sm);
-  color: var(--color-text-muted);
-}
-
-.detailValue {
-  margin: 0;
-  font-size: var(--text-base);
-  line-height: var(--leading-base);
-  color: var(--color-text-primary);
-  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--color-rule);
 }
 
 /* ---------- Edit form ---------- */
@@ -215,8 +190,7 @@
 }
 
 .viewer::backdrop {
-  background: rgb(9 9 11 / 0.86);
-  backdrop-filter: blur(6px);
+  background: rgb(9 9 11 / 0.92);
 }
 
 .viewerFrame {
@@ -251,22 +225,22 @@
   gap: 8px;
 }
 
+/* Superfície opaca e seca sobre a foto: sem vidro, alvo de 48×48px. */
 .viewerFab {
   display: inline-grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid rgb(255 255 255 / 0.18);
-  border-radius: 999px;
-  background: rgb(9 9 11 / 0.62);
+  width: var(--tap-target-min);
+  height: var(--tap-target-min);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-control);
+  background: var(--color-raised);
   color: var(--color-text-primary);
-  backdrop-filter: blur(8px);
   cursor: pointer;
-  transition: background-color 120ms ease-out;
+  transition: border-color 120ms ease-out;
 }
 
 .viewerFab:hover:not(:disabled) {
-  background: rgb(9 9 11 / 0.85);
+  border-color: var(--color-text-secondary);
 }
 
 .viewerFab:disabled {

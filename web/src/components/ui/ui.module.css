@@ -36,12 +36,22 @@
   grid-template-columns: minmax(0, 1fr) minmax(5.5rem, auto);
   align-items: baseline;
   gap: 12px;
-  padding: 14px 16px;
+  padding: 14px 0;
   border-bottom: 1px solid var(--color-rule);
 }
 
 .dataRow:last-child {
   border-bottom: 0;
+}
+
+.dataRowText {
+  grid-template-columns: minmax(7rem, auto) minmax(0, 1fr);
+}
+
+.dataRowText .dataRowValue {
+  font-family: var(--font-sans);
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .dataRowWithAnnotation {
