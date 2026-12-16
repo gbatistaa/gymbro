@@ -147,6 +147,37 @@ precisam funcionar como texto. Não declarar contraste aprovado sem medir o par 
 | `accent` sobre `accentTint` | 5,59 | AA para texto normal |
 | `info` sobre `infoTint` | 6,32 | AA para texto normal |
 
+### Cores de identificação (músculos e fichas)
+
+Cores de identificação são índices rápidos, nunca estado: aparecem como ponto de 8px, borda de chip
+ou régua curta, sempre ao lado do nome. Nada de paleta arco-íris (linha `-400` do Tailwind).
+
+**Grupos musculares — 4 famílias biomecânicas** (`web/src/features/exercises/muscle-groups.ts`). A cor
+indica o padrão de movimento, não o músculo; tons contidos e afastados do acento, do erro e do azul
+de link (ΔE ≥ 27 de cada um).
+
+| Família | Hex | Grupos | Contraste `canvas` / `raised` |
+| --- | --- | --- | --- |
+| Empurrar (cobre) | `#C98A4B` | Peito, Ombro, Tríceps | 6,84 / 5,96 |
+| Puxar (aço) | `#6F93C0` | Costas, Bíceps, Antebraço | 6,26 / 5,46 |
+| Inferiores (terracota) | `#C4685C` | Quadríceps, Posterior, Glúteos, Panturrilha | 5,19 / 4,52 |
+| Core e outros (titânio) | `#9494A1` | Abdômen e músculos fora do catálogo | 6,64 / 5,79 |
+
+**Fichas — presets de anilhas calibradas** (`web/src/features/train/plan-color-picker.tsx`), em
+swatches de 44×44px com raio `6px`. Qualquer outra cor pode ser escolhida no seletor personalizado.
+
+| Preset | Hex | Contraste `canvas` / `raised` |
+| --- | --- | --- |
+| Laranja industrial | `#FF5500` | 6,21 / 5,41 |
+| Vermelho 25 kg | `#E5484D` | 5,08 / 4,43 |
+| Azul 20 kg | `#3B82F6` | 5,41 / 4,71 |
+| Amarelo 15 kg | `#EAB308` | 10,37 / 9,04 |
+| Branco giz | `#E4E4E7` | 15,68 / 13,66 |
+| Grafite aço | `#71717A` | 4,12 / 3,59 |
+
+Como gráfico (ponto, borda) todas passam de 3:1. Quando a cor também pinta texto (chip de músculo
+selecionado), o par fica acima de 4,5:1 sobre `canvas`.
+
 ### Tema claro (futuro)
 
 Será uma paleta própria, com fundo de papel e tinta escura. Não inverter os tokens da paleta escura;
