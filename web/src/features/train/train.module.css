@@ -112,13 +112,12 @@
   min-width: 0;
 }
 
+/* Caderno técnico: linhas numeradas separadas por régua, sem pilha de cards. */
 .itemList {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
+  border-bottom: 1px solid var(--color-rule);
 }
 
 .itemSortable {
@@ -132,13 +131,14 @@
   cursor: grabbing;
 }
 
+/* A linha arrastada sobe como uma superfície, para não se perder entre as réguas. */
 .itemDragging {
   z-index: 1;
-}
-
-.itemCardDragging {
-  border-color: var(--color-border-strong);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.45);
+  border-radius: var(--radius-control);
+  background: var(--color-raised);
+  box-shadow:
+    0 0 0 1px var(--color-border-strong),
+    0 8px 24px rgb(0 0 0 / 0.45);
 }
 
 .dragHandle {
@@ -150,7 +150,13 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--color-rule);
+}
+
+.itemDragging .itemCard {
+  padding-inline: 12px;
+  border-top-color: transparent;
 }
 
 .itemTop {
@@ -171,30 +177,35 @@
 .itemTitleRow {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
+  align-items: baseline;
+  gap: 4px 8px;
+  min-width: 0;
 }
 
+/* Número em linha dentro do título: quebra junto com o nome, entre palavras. */
 .itemOrder {
+  margin-right: 4px;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-size: var(--text-xs);
-  line-height: var(--leading-xs);
-  color: var(--color-text-muted);
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: var(--leading-base);
+  color: var(--color-text-secondary);
 }
 
 .itemName {
   margin: 0;
+  min-width: 0;
   font-size: var(--text-md);
   font-weight: 600;
   line-height: var(--leading-md);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .itemActions {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
   flex: none;
 }
 
@@ -216,6 +227,8 @@
 }
 
 .itemMetricLabel {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-xs);
   line-height: var(--leading-xs);
   color: var(--color-text-muted);
@@ -247,7 +260,7 @@
 }
 
 .itemProgressionLabel {
-  font-family: var(--font-sans);
+  font-family: var(--font-mono);
   font-size: var(--text-xs);
   line-height: var(--leading-xs);
   color: var(--color-text-muted);
@@ -277,11 +290,11 @@
   border: 0;
 }
 
+/* Anotação na margem: filete neutro à esquerda, sem caixa aninhada. */
 .itemNote {
   margin: 0;
-  padding: 8px 12px;
-  border-radius: var(--radius-control);
-  background: color-mix(in srgb, var(--color-raised) 60%, transparent);
+  padding-left: 10px;
+  border-left: 2px solid var(--color-border-strong);
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
   color: var(--color-text-secondary);

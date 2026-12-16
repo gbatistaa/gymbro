@@ -98,20 +98,24 @@
   color: var(--color-text-muted);
 }
 
+/* Livro-razão direto no canvas: a régua do cabeçalho abre, a do fim fecha. */
 .exerciseList {
   margin: 0;
-  padding: 0 14px;
+  padding: 0;
   list-style: none;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-panel);
-  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-rule);
+}
+
+/* Sem agrupamento não há cabeçalho de seção: a lista abre com a própria régua. */
+.exerciseListFlat {
+  border-top: 1px solid var(--color-rule);
 }
 
 .exerciseRow {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px 0;
+  gap: 6px;
+  padding: 12px 0;
 }
 
 .exerciseRow + .exerciseRow {
@@ -141,45 +145,25 @@
   overflow-wrap: anywhere;
 }
 
-/* ---------- Exercise facts (primário, secundário, aparelho, progressão) ---------- */
+/* ---------- Metadados numa linha: [•] Peito · Secundário: Tríceps · Barra ---------- */
 
-.facts {
+.factsLine {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 18px;
+  align-items: center;
+  gap: 2px 0;
   margin: 0;
-}
-
-.fact {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.factLabel {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-size: var(--text-xs);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  line-height: var(--leading-xs);
   color: var(--color-text-muted);
 }
 
-.factBody {
-  display: flex;
-  min-height: 24px;
-  align-items: center;
-  margin: 0;
-}
-
-.factValue {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-xs);
-  font-weight: 500;
-  color: var(--color-text-secondary);
+.fact::before {
+  content: "·";
+  padding: 0 8px;
+  color: var(--color-border-strong);
 }
 
 .exerciseDescription {

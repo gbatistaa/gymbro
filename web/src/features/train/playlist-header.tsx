@@ -3,13 +3,13 @@
 import { Pencil } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
-import { ColorDot } from "@/components/ui/color-dot";
 import { Field } from "@/components/ui/field";
 import { Modal } from "@/components/ui/modal";
 import { playlistSchema, type PlaylistDetail } from "@/contracts/playlist";
 import { formatCount } from "@/lib/format";
 import { request } from "@/lib/http";
 import { notifyApiError, notifyErrors } from "@/lib/notify";
+import { PlanColorMark } from "./plan-color-mark";
 import { PlanColorPicker } from "./plan-color-picker";
 import styles from "./train.module.css";
 
@@ -94,7 +94,7 @@ export function PlaylistHeader({ playlist, onSaved }: PlaylistHeaderProps) {
       <div className={styles.headerTop}>
         <div className={styles.headerMain}>
           <h1 className={styles.headerName}>
-            <ColorDot color={playlist.color} />
+            <PlanColorMark color={playlist.color} />
             {playlist.name}
           </h1>
         </div>

@@ -18,7 +18,7 @@ type ExerciseResultsProps = ExerciseActions & {
 export function ExerciseResults({ exercises, grouped, onEdit, onDelete }: ExerciseResultsProps) {
   if (!grouped) {
     return (
-      <ul className={styles.exerciseList}>
+      <ul className={`${styles.exerciseList} ${styles.exerciseListFlat}`}>
         {exercises.map((exercise) => (
           <ExerciseRow key={exercise.id} exercise={exercise} onEdit={onEdit} onDelete={onDelete} />
         ))}

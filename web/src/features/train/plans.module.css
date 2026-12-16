@@ -15,20 +15,44 @@
 /* ---------- Plan cards ---------- */
 
 .routineList {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* Desktop: fichas lado a lado, com a mesma altura por linha. */
+@media (min-width: 960px) {
+  .routineList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+.routineList > li {
+  display: flex;
+  min-width: 0;
+}
+
 .routineCard {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
   padding: 20px;
   transition: border-color 120ms ease-out;
+}
+
+/* Índice geométrico da cor da ficha, colado ao nome. */
+.planColorMark {
+  flex: none;
+  width: 4px;
+  height: 20px;
+  border-radius: var(--radius-chip);
+  background-color: var(--plan-color, var(--color-border-strong));
 }
 
 .routineCard:hover {
@@ -147,6 +171,7 @@
 }
 
 .routineActionsRow {
+  margin-top: auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px;
@@ -243,14 +268,14 @@
   color: var(--color-text-muted);
 }
 
+/* Linha editorial simples entre réguas, sem caixa tracejada. */
 .emptyHint {
   margin: 0;
-  padding: 20px 16px;
-  border: 1px dashed var(--color-border);
-  border-radius: var(--radius-panel);
+  padding: 12px 0;
+  border-top: 1px solid var(--color-rule);
+  border-bottom: 1px solid var(--color-rule);
   font-size: var(--text-sm);
   line-height: 1.5;
-  text-align: center;
   color: var(--color-text-muted);
 }
 
@@ -422,11 +447,7 @@
   outline-offset: 4px;
 }
 
-.customSwatch {
-  border-style: dashed;
-}
-
+/* Swatch personalizado: o ícone de conta-gotas o distingue dos presets. */
 .customSwatch.swatchChecked {
-  border-style: solid;
   color: var(--color-canvas);
 }

@@ -4,11 +4,11 @@ import { ClipboardCheck, SquarePen } from "lucide-react";
 import Link from "next/link";
 import { ActionMenu } from "@/components/ui/action-menu";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { ColorDot } from "@/components/ui/color-dot";
 import { SurfaceCard } from "@/components/ui/surface-card";
 import type { PlaylistSummary } from "@/contracts/playlist";
 import { MuscleBadge } from "@/features/exercises/muscle-badge";
 import { formatCount, formatKg, formatRelative } from "@/lib/format";
+import { PlanColorMark } from "./plan-color-mark";
 import { formatPrescription } from "./exercise-entries";
 import styles from "./plans.module.css";
 
@@ -45,7 +45,7 @@ export function PlanCard({ plan, timezone, onLog, onDuplicate, onDelete }: PlanC
       <div className={styles.routineHeader}>
         <div className={styles.routineTopRow}>
           <Link href={`/train/playlists/${plan.id}`} className={styles.routineTitleLink}>
-            <ColorDot color={plan.color} />
+            <PlanColorMark color={plan.color} />
             <h2 className={styles.routineTitle}>{plan.name}</h2>
           </Link>
 
