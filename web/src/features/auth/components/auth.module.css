@@ -325,7 +325,7 @@
   height: 44px;
   place-items: center;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--radius-control);
   background: transparent;
   color: var(--color-text-secondary);
   transform: translateY(-50%);
@@ -447,7 +447,7 @@
 }
 
 .switchLink:focus-visible {
-  border-radius: 2px;
+  border-radius: var(--radius-chip);
   outline: 2px solid var(--color-info);
   outline-offset: 2px;
 }

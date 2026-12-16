@@ -215,8 +215,11 @@ toque com pelo menos 48×48px e espaçamento suficiente para evitar toques acide
 
 ### Raios e elevação
 
-`2px` chip/tag · `6px` campo/botão · `10px` painel pequeno · `16px` modal · `999px` apenas pílula
-ou indicador. Sem sombra em superfície comum; elevar apenas menus, diálogos e overlays.
+`2px` chip/tag/badge · `6px` campo/botão · `10px` painel pequeno · `16px` modal, sempre pelos tokens
+`--radius-*` (nenhum raio em px avulso). `999px`/`50%` só para avatar, dot de cor de 8px, spinner e
+swatch de cor — nunca em chip, badge, botão de fechar ou CTA. Sem sombra em superfície comum; elevar
+apenas menus, diálogos e overlays. Nada de highlight `inset` de vidro. Foco de campo é contorno seco
+de 2px em `accent`, sem halo difuso nem sombra interna.
 
 ### Responsividade
 
@@ -270,7 +273,8 @@ confiar apenas no guard de frontend para proteger dados.
 
 Use uma família consistente de ícones SVG, tamanhos de 16, 20 ou 24px e cor herdada do token. Ícone
 decorativo é oculto de tecnologias assistivas; ícone de ação tem nome acessível. Nunca usar emoji.
-Estados vazios são texto curto mais uma ação útil, sem ilustração obrigatória.
+Estados vazios são texto curto mais uma ação útil, sem ilustração obrigatória: bloco alinhado à
+esquerda entre réguas de 1px, nunca caixa tracejada centralizada.
 
 | Estado | Regra |
 | --- | --- |

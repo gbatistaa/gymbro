@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { SectionHeader } from "@/components/ui/section-header";
+import { SectionLabel } from "@/components/ui/section-label";
 import { SurfaceCard } from "@/components/ui/surface-card";
 import styles from "./home.module.css";
 
@@ -37,7 +37,7 @@ export function VolumeChartCard({ chart }: { chart: VolumeChart }) {
 
   return (
     <section className={styles.section}>
-      <SectionHeader>{chart.sectionLabel}</SectionHeader>
+      <SectionLabel>{chart.sectionLabel}</SectionLabel>
 
       <SurfaceCard as="div" className={styles.chartCard}>
         <div className={styles.chartTopRow}>

@@ -280,7 +280,7 @@
   max-width: 100%;
   padding: 4px 4px 4px 6px;
   border: 1px solid var(--color-border);
-  border-radius: 999px;
+  border-radius: var(--radius-chip);
   background: var(--color-raised);
   font-size: var(--text-sm);
 }
@@ -308,13 +308,21 @@
 .pinChipRemove {
   display: grid;
   place-items: center;
+  position: relative;
   width: 28px;
   height: 28px;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--radius-chip);
   background: transparent;
   color: var(--color-text-muted);
   cursor: pointer;
+}
+
+/* Ícone compacto de 28px; a área de toque se estende para 44×44px. */
+.pinChipRemove::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
 }
 
 .pinChipRemove:hover {
@@ -376,7 +384,7 @@
   width: 22px;
   height: 22px;
   border: 1.5px solid var(--color-border-strong);
-  border-radius: 6px;
+  border-radius: var(--radius-control);
   color: var(--color-on-accent);
 }
 

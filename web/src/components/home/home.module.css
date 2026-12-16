@@ -4,22 +4,10 @@
   gap: 12px;
 }
 
-.sectionHeaderRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.sectionHeaderLabel {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
 .sectionLink {
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
+  min-height: var(--tap-target-min);
   font-size: var(--text-sm);
   font-weight: 500;
   color: var(--color-info);

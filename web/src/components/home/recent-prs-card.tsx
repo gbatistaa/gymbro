@@ -1,4 +1,4 @@
-import { SectionHeader } from "@/components/ui/section-header";
+import { SectionLabel } from "@/components/ui/section-label";
 import { SurfaceCard } from "@/components/ui/surface-card";
 import styles from "./home.module.css";
 
@@ -19,7 +19,7 @@ type RecentPrsCardProps = {
 export function RecentPrsCard({ sectionLabel, items }: RecentPrsCardProps) {
   return (
     <section className={styles.section}>
-      <SectionHeader>{sectionLabel}</SectionHeader>
+      <SectionLabel>{sectionLabel}</SectionLabel>
 
       <SurfaceCard as="div" className={styles.listCard}>
         {items.length === 0 ? (

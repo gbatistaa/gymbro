@@ -21,12 +21,15 @@ function summaryOf(completion: Completion): string {
 export function RecentWorkoutsCard({ items, timezone }: RecentWorkoutsCardProps) {
   return (
     <section className={styles.section}>
-      <div className={styles.sectionHeaderRow}>
-        <SectionLabel className={styles.sectionHeaderLabel}>Últimos treinos</SectionLabel>
-        <Link href="/treinar" className={styles.sectionLink}>
-          Ver fichas
-        </Link>
-      </div>
+      <SectionLabel
+        action={
+          <Link href="/treinar" className={styles.sectionLink}>
+            Ver fichas
+          </Link>
+        }
+      >
+        Últimos treinos
+      </SectionLabel>
 
       {items.length === 0 ? (
         <EmptyState

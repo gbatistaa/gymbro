@@ -3,9 +3,8 @@
 import { ClipboardCheck, SquarePen } from "lucide-react";
 import Link from "next/link";
 import { ActionMenu } from "@/components/ui/action-menu";
-import { ButtonLink } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { ColorDot } from "@/components/ui/color-dot";
-import { PrimaryButton } from "@/components/ui/primary-button";
 import { SurfaceCard } from "@/components/ui/surface-card";
 import type { PlaylistSummary } from "@/contracts/playlist";
 import { MuscleBadge } from "@/features/exercises/muscle-badge";
@@ -90,13 +89,10 @@ export function PlanCard({ plan, timezone, onLog, onDuplicate, onDelete }: PlanC
       )}
 
       <div className={styles.routineActionsRow}>
-        <PrimaryButton
-          fullWidth
-          icon={<ClipboardCheck size={16} strokeWidth={1.75} />}
-          onClick={() => onLog(plan)}
-        >
+        <Button fullWidth onClick={() => onLog(plan)}>
+          <ClipboardCheck size={16} strokeWidth={1.75} aria-hidden="true" />
           Registrar treino
-        </PrimaryButton>
+        </Button>
 
         <ButtonLink
           href={`/train/playlists/${plan.id}`}

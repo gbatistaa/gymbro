@@ -74,10 +74,6 @@
   background-color: var(--color-raised);
 }
 
-.bg-accent {
-  background-color: var(--color-accent);
-}
-
 .text-strong {
   color: var(--color-text-primary);
 }
@@ -100,10 +96,6 @@
 
 .radius-panel {
   border-radius: var(--radius-panel);
-}
-
-.radius-control {
-  border-radius: var(--radius-control);
 }
 
 .tabular-nums {

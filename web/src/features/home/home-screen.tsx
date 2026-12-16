@@ -7,7 +7,7 @@ import { VolumeChartCard } from "@/components/home/volume-chart-card";
 import { ButtonLink } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/error-state";
 import { PageHeader } from "@/components/ui/page-header";
-import { SectionHeader } from "@/components/ui/section-header";
+import { SectionLabel } from "@/components/ui/section-label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatStrip } from "@/components/ui/stat-strip";
 import { SurfaceCard } from "@/components/ui/surface-card";
@@ -88,7 +88,7 @@ export function HomeScreen() {
       ) : null}
 
       <section className={styles.section}>
-        <SectionHeader>Esta semana</SectionHeader>
+        <SectionLabel>Esta semana</SectionLabel>
         <StatStrip label="Números da semana" items={weeklyStats(dashboard, summary)} />
       </section>
 

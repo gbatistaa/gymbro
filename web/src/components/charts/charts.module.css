@@ -147,7 +147,7 @@
   gap: 3px;
   padding: 3px 8px 3px 6px;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--radius-chip);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   font-weight: 600;
