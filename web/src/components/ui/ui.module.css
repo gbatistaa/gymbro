@@ -280,6 +280,22 @@
   cursor: not-allowed;
 }
 
+.inputShell {
+  position: relative;
+}
+
+.inputWithAction {
+  padding-right: calc(var(--tap-target-min) + 4px);
+}
+
+.inputAction {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  height: var(--tap-target-min);
+}
+
 .selectShell {
   position: relative;
   display: flex;

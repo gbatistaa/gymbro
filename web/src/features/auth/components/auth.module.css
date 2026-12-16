@@ -1,48 +1,29 @@
+/*
+ * Telas de entrada: editorial e plano sobre `canvas`. Sem glow, sem vidro e sem card flutuante;
+ * o único elemento em `accent` por tela é o botão de envio do formulário.
+ */
+
 .page {
-  position: relative;
-  isolation: isolate;
   display: grid;
   min-height: calc(100svh - var(--safe-area-top));
-  overflow: hidden;
-  padding: 20px;
-}
-
-.glow {
-  position: absolute;
-  z-index: -1;
-  inset: -18% -35% auto;
-  height: 62vh;
-  background:
-    radial-gradient(
-      ellipse at 18% 8%,
-      color-mix(in srgb, var(--color-accent) 20%, transparent),
-      transparent 56%
-    ),
-    radial-gradient(
-      ellipse at 82% 12%,
-      color-mix(in srgb, var(--color-info) 16%, transparent),
-      transparent 60%
-    );
-  filter: blur(48px);
-  opacity: 0.55;
-  pointer-events: none;
+  padding: var(--space-5) var(--page-gutter);
 }
 
 .frame {
   display: grid;
-  gap: 20px;
+  gap: var(--space-6);
   width: 100%;
-  max-width: 1040px;
+  max-width: 420px;
   margin: auto;
 }
+
+/* ---------- Coluna institucional ---------- */
 
 .brandRail {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  padding-bottom: var(--space-4);
   border-bottom: 1px solid var(--color-rule);
-  padding-bottom: 16px;
 }
 
 .wordmark {
@@ -52,33 +33,9 @@
   color: var(--color-text-primary);
 }
 
-.brandCopy {
-  display: none;
-}
-
-.kicker {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0;
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-xs);
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-accent);
-}
-
-.kicker::after {
-  content: "";
-  width: 64px;
-  height: 1px;
-  background: var(--color-rule);
-}
-
 .statement {
-  margin: 20px 0 0;
+  display: none;
+  margin: 0;
   max-width: 12ch;
   font-size: var(--text-numeral);
   font-weight: 600;
@@ -93,59 +50,34 @@
 
 .railMeta {
   display: none;
-  gap: 20px;
+  gap: var(--space-5);
   margin: 0;
-  padding-top: 16px;
+  padding-top: var(--space-4);
   border-top: 1px solid var(--color-rule);
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-size: var(--text-xs);
   letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--color-text-muted);
 }
 
+/* ---------- Formulário ---------- */
+
 .panel {
   width: 100%;
-  padding: 24px 20px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-panel);
-  background: var(--color-surface);
-  box-shadow:
-    0 20px 56px rgb(0 0 0 / 0.45),
-    inset 0 1px 0 rgb(255 255 255 / 0.05);
-}
-
-.eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0 0 12px;
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-xs);
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-accent);
-}
-
-.eyebrow::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: var(--color-rule);
 }
 
 .title {
   margin: 0;
   font-size: var(--text-xl);
   font-weight: 600;
-  line-height: 1.14;
+  line-height: var(--leading-xl);
   letter-spacing: -0.02em;
 }
 
 .description {
-  margin: 8px 0 0;
+  margin: var(--space-2) 0 0;
   font-size: var(--text-base);
   line-height: 1.5;
   color: var(--color-text-secondary);
@@ -158,20 +90,44 @@
   margin-top: 28px;
 }
 
+/* Mostrar/ocultar senha: alvo de 48×48px dentro do campo. */
+.reveal {
+  display: grid;
+  place-items: center;
+  width: var(--tap-target-min);
+  height: var(--tap-target-min);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.reveal:hover {
+  color: var(--color-text-primary);
+}
+
+.reveal:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -4px;
+}
+
+/* ---------- Login com Google (secundário neutro) ---------- */
+
 .google {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
   margin-top: 28px;
 }
 
 /*
- * O botão visível é nosso (mesmo padrão do .submit); o do Google é um iframe transparente por cima,
- * para o clique seguir pelo fluxo oficial e devolver o ID token.
+ * O botão visível é nosso; o do Google é um iframe transparente por cima, para o clique seguir pelo
+ * fluxo oficial e devolver o ID token.
  */
 .googleButton {
   position: relative;
-  min-height: 48px;
+  min-height: var(--tap-target-min);
   border-radius: var(--radius-control);
   overflow: hidden;
 }
@@ -181,16 +137,16 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-height: 48px;
-  border: 1px solid transparent;
+  min-height: var(--tap-target-min);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-control);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
+  background: var(--color-raised);
+  color: var(--color-text-primary);
   font-family: inherit;
   font-size: var(--text-base);
   font-weight: 600;
   transition:
-    background-color 120ms ease-out,
+    border-color 120ms ease-out,
     transform 120ms ease-out;
 }
 
@@ -200,7 +156,7 @@
 }
 
 .googleButton[data-ready]:hover .googleFace {
-  background: var(--color-accent-pressed);
+  border-color: var(--color-text-secondary);
 }
 
 .googleButton[data-ready]:active .googleFace {
@@ -208,7 +164,7 @@
 }
 
 .googleButton:focus-within {
-  outline: 2px solid var(--color-text-primary);
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 
@@ -230,15 +186,17 @@
   font-size: var(--text-sm);
   line-height: 1.4;
   color: var(--color-text-muted);
-  text-align: center;
 }
 
 .divider {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 24px 0 -8px;
-  font-size: var(--text-sm);
+  margin: var(--space-5) 0 -8px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--color-text-muted);
 }
 
@@ -249,105 +207,7 @@
   border-top: 1px solid var(--color-rule);
 }
 
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.labelRow {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.label {
-  font-size: var(--text-base);
-  font-weight: 500;
-  color: var(--color-text-primary);
-}
-
-.hint {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-}
-
-.inputShell {
-  position: relative;
-}
-
-.input {
-  width: 100%;
-  min-height: 48px;
-  padding: 12px 14px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  background: var(--color-raised);
-  color: var(--color-text-primary);
-  font-size: var(--text-input);
-  line-height: 1.5;
-  outline: none;
-  transition:
-    border-color 120ms ease-out,
-    box-shadow 120ms ease-out;
-}
-
-.input:hover {
-  border-color: var(--color-border-strong);
-}
-
-.input:focus {
-  border-color: var(--color-accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 22%, transparent);
-}
-
-.input[aria-invalid="true"] {
-  border-color: var(--color-danger);
-}
-
-.input[aria-invalid="true"]:focus {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-danger) 22%, transparent);
-}
-
-.inputWithAction {
-  padding-right: 52px;
-}
-
-.reveal {
-  position: absolute;
-  top: 50%;
-  right: 4px;
-  display: grid;
-  width: 44px;
-  height: 44px;
-  place-items: center;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: transparent;
-  color: var(--color-text-secondary);
-  transform: translateY(-50%);
-  cursor: pointer;
-}
-
-.reveal:hover {
-  background: var(--color-border);
-  color: var(--color-text-primary);
-}
-
-.reveal:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 1px;
-}
-
-.error {
-  margin: 0;
-  font-size: var(--text-sm);
-  line-height: 1.4;
-  color: var(--color-danger);
-}
+/* ---------- Envio (único CTA em accent) ---------- */
 
 .submit {
   display: flex;
@@ -355,7 +215,7 @@
   justify-content: center;
   gap: 10px;
   width: 100%;
-  min-height: 48px;
+  min-height: var(--tap-target-min);
   border: 1px solid transparent;
   border-radius: var(--radius-control);
   background: var(--color-accent);
@@ -398,7 +258,7 @@
 .bars span {
   width: 3px;
   height: 10px;
-  border-radius: 1px;
+  border-radius: var(--radius-chip);
   background: currentColor;
   animation: bars 900ms ease-in-out infinite;
 }
@@ -427,7 +287,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin: 24px 0 0;
+  margin: var(--space-5) 0 0;
   padding-top: 20px;
   border-top: 1px solid var(--color-rule);
   font-size: var(--text-base);
@@ -452,11 +312,7 @@
   outline-offset: 2px;
 }
 
-@media (min-width: 480px) {
-  .panel {
-    padding: 32px 28px;
-  }
-}
+/* ---------- Desktop: manifesto | régua vertical | formulário ---------- */
 
 @media (min-width: 900px) {
   .page {
@@ -464,26 +320,33 @@
   }
 
   .frame {
-    grid-template-columns: minmax(0, 1fr) 420px;
-    gap: 72px;
-    align-items: center;
+    max-width: 1040px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+    gap: 0;
+    align-items: stretch;
   }
 
   .brandRail {
     flex-direction: column;
     align-items: flex-start;
-    justify-content: flex-start;
+    justify-content: space-between;
     gap: 40px;
+    padding: var(--space-2) 72px var(--space-2) 0;
+    border-right: 1px solid var(--color-rule);
     border-bottom: 0;
-    padding-bottom: 0;
   }
 
-  .brandCopy,
-  .railMeta {
+  .statement {
     display: block;
   }
 
   .railMeta {
     display: flex;
+    align-self: stretch;
+  }
+
+  .panel {
+    align-self: center;
+    padding: var(--space-6) 0 var(--space-6) 72px;
   }
 }

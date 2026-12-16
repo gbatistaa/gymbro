@@ -62,9 +62,8 @@ ou efeitos espalhados por todas as telas.
   sobreposição que realmente precise de elevação.
 - **Destaque:** uma ação primária evidente por contexto. Na tela de treino, o dado ativo pode ganhar
   escala; nas demais telas, a hierarquia vem de tipografia e espaçamento.
-- **Textura de marca:** linhas de registro, pequenas etiquetas mono e um brilho radial laranja/azul
-  muito sutil somente em fundos de autenticação. Não usar como fundo de conteúdo ou como gradiente
-  de botão.
+- **Textura de marca:** linhas de registro e pequenas etiquetas mono. Sem brilho radial, aurora,
+  blur ou gradiente decorativo em nenhuma tela — inclusive na autenticação.
 - **Forma:** cantos firmes e raio pequeno. Evitar o aspecto de dashboard montado com cards idênticos.
 - **Ícones:** uma família consistente de ícones SVG (por exemplo, Lucide), traço simples; sempre
   acompanhados por rótulos quando a função não for universalmente óbvia.
@@ -269,6 +268,11 @@ navegador e reservar espaço para a barra inferior fixa. Conferir pelo menos 320
 - `/signup` permite criar conta e oferece retorno claro para signin.
 - Login e cadastro são páginas simples, focadas na tarefa, com labels persistentes, erros junto ao
   campo, estado de envio e feedback para sucesso/falha. Nunca usar placeholder como único label.
+- Layout editorial sobre `canvas`, sem card flutuante: no desktop (>= 900px), manifesto à esquerda e
+  formulário à direita divididos por régua vertical de 1px; no mobile, wordmark e formulário direto.
+  Sem eyebrow acima do título — o `<h1>` já nomeia a tela.
+- Um único CTA em `accent` por tela: o envio do formulário. "Continuar com Google" é secundário
+  neutro (`raised` + borda `borderStrong`), seguido do divisor "ou com e-mail".
 - Uma rota privada sem sessão não pode renderizar dados ou controles privados. O guard do cliente
   encaminha para `/signin` e pode preservar o destino pretendido para depois do login.
 - Ao abrir uma rota privada diretamente ou atualizar a página, validar a sessão antes de mostrar
