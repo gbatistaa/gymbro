@@ -7,7 +7,7 @@ export type StatItem = {
   unit?: string;
   /** Contexto do número, como a comparação com o período anterior. */
   meta?: string;
-  /** `positive` pinta a meta de verde: progresso, nunca decoração. */
+  /** `positive` pinta a meta em `accent`: progresso, nunca decoração. */
   metaTone?: "positive";
 };
 

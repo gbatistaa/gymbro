@@ -4,6 +4,24 @@
   gap: 32px;
 }
 
+.columns,
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  min-width: 0;
+}
+
+/* Desktop: grid assimétrico — ação e ritmo à esquerda, registro à direita. */
+@media (min-width: 960px) {
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr);
+    align-items: start;
+    gap: 48px;
+  }
+}
+
 .section {
   display: flex;
   flex-direction: column;

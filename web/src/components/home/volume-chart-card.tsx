@@ -1,6 +1,5 @@
 import type { CSSProperties } from "react";
 import { SectionLabel } from "@/components/ui/section-label";
-import { SurfaceCard } from "@/components/ui/surface-card";
 import styles from "./home.module.css";
 
 export type VolumeBar = {
@@ -39,7 +38,7 @@ export function VolumeChartCard({ chart }: { chart: VolumeChart }) {
     <section className={styles.section}>
       <SectionLabel>{chart.sectionLabel}</SectionLabel>
 
-      <SurfaceCard as="div" className={styles.chartCard}>
+      <div className={styles.chartCard}>
         <div className={styles.chartTopRow}>
           <h3 className={styles.chartTitle}>{chart.title}</h3>
           {chart.averagePosition > 0 ? (
@@ -75,7 +74,7 @@ export function VolumeChartCard({ chart }: { chart: VolumeChart }) {
           <span>{chart.startLabel}</span>
           <span className={styles.chartAxisCurrent}>{chart.currentLabel}</span>
         </div>
-      </SurfaceCard>
+      </div>
     </section>
   );
 }

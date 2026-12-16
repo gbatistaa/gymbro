@@ -72,31 +72,38 @@ export function HomeScreen() {
     <div className={styles.screen}>
       <PageHeader title={TITLE} meta={currentWeekLabel(dashboard)} />
 
-      {dashboard.nextPlaylistId && dashboard.nextPlaylistName ? (
-        <SurfaceCard className={styles.nextCard} aria-labelledby="next-plan-title">
-          <div className={styles.nextCopy}>
-            <span className={styles.nextLabel}>Próxima ficha sugerida</span>
-            <h2 id="next-plan-title" className={styles.nextTitle}>
-              {dashboard.nextPlaylistName}
-            </h2>
-          </div>
-          <ButtonLink href={`/train/playlists/${dashboard.nextPlaylistId}`} fullWidth>
-            Abrir ficha
-            <ArrowRight size={16} aria-hidden="true" />
-          </ButtonLink>
-        </SurfaceCard>
-      ) : null}
+      <div className={styles.columns}>
+        {/* Coluna principal: o que fazer agora e o ritmo da semana. */}
+        <div className={styles.column}>
+          {dashboard.nextPlaylistId && dashboard.nextPlaylistName ? (
+            <SurfaceCard className={styles.nextCard} aria-labelledby="next-plan-title">
+              <div className={styles.nextCopy}>
+                <span className={styles.nextLabel}>Próxima ficha sugerida</span>
+                <h2 id="next-plan-title" className={styles.nextTitle}>
+                  {dashboard.nextPlaylistName}
+                </h2>
+              </div>
+              <ButtonLink href={`/train/playlists/${dashboard.nextPlaylistId}`} fullWidth>
+                Abrir ficha
+                <ArrowRight size={16} aria-hidden="true" />
+              </ButtonLink>
+            </SurfaceCard>
+          ) : null}
 
-      <section className={styles.section}>
-        <SectionLabel>Esta semana</SectionLabel>
-        <StatStrip label="Números da semana" items={weeklyStats(dashboard, summary)} />
-      </section>
+          <section className={styles.section}>
+            <SectionLabel>Esta semana</SectionLabel>
+            <StatStrip label="Números da semana" items={weeklyStats(dashboard, summary)} />
+          </section>
 
-      <VolumeChartCard chart={volumeChart(dashboard)} />
+          <VolumeChartCard chart={volumeChart(dashboard)} />
+        </div>
 
-      <RecentPrsCard sectionLabel="Recordes recentes" items={recentPrs(dashboard)} />
-
-      <RecentWorkoutsCard items={recent} timezone={dashboard.timezone} />
+        {/* Coluna de registro: recordes e histórico. */}
+        <div className={styles.column}>
+          <RecentPrsCard sectionLabel="Recordes recentes" items={recentPrs(dashboard)} />
+          <RecentWorkoutsCard items={recent} timezone={dashboard.timezone} />
+        </div>
+      </div>
     </div>
   );
 }

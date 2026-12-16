@@ -28,11 +28,11 @@
 
 /* ---------- Volume por semana ---------- */
 
+/* Sem caixa: cabeçalho e barras ancorados na régua de base, direto sobre o canvas. */
 .chartCard {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 20px;
 }
 
 .chartTopRow {
@@ -127,17 +127,14 @@
   color: var(--color-accent);
 }
 
-/* ---------- Listas com régua ---------- */
-
-.listCard {
-  padding: 0;
-  overflow: hidden;
-}
+/* ---------- Livro-razão: linhas com régua de ponta a ponta ---------- */
 
 .rowList {
   margin: 0;
   padding: 0;
   list-style: none;
+  border-top: 1px solid var(--color-rule);
+  border-bottom: 1px solid var(--color-rule);
 }
 
 .row {
@@ -146,7 +143,7 @@
   justify-content: space-between;
   gap: 12px;
   min-height: 64px;
-  padding: 12px 16px;
+  padding: 14px 0;
 }
 
 .row + .row {
@@ -219,7 +216,9 @@
 
 .emptyText {
   margin: 0;
-  padding: 16px;
+  padding: 20px 0;
+  border-top: 1px solid var(--color-rule);
+  border-bottom: 1px solid var(--color-rule);
   font-size: var(--text-base);
   line-height: var(--leading-base);
   color: var(--color-text-secondary);
