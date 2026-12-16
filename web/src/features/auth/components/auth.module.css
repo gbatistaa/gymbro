@@ -106,7 +106,7 @@
   width: 100%;
   padding: 24px 20px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-panel);
   background: var(--color-surface);
   box-shadow:
     0 20px 56px rgb(0 0 0 / 0.45),

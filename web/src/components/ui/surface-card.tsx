@@ -14,7 +14,7 @@ export function SurfaceCard({
 }: SurfaceCardProps) {
   return (
     <Component
-      className={[styles.surfaceCard, "bg-surface border-token radius-card", className]
+      className={[styles.surfaceCard, "bg-surface border-token radius-panel", className]
         .filter(Boolean)
         .join(" ")}
       {...props}

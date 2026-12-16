@@ -7,7 +7,7 @@ import styles from "./plans.module.css";
 
 /** Sugestões de cor; qualquer outra pode ser escolhida no seletor personalizado. */
 const PRESET_COLORS = [
-  "#4ADE80",
+  "#FF5500",
   "#60A5FA",
   "#A78BFA",
   "#F472B6",
@@ -16,7 +16,7 @@ const PRESET_COLORS = [
   "#22D3EE",
 ] as const;
 
-const CUSTOM_FALLBACK = "#4ADE80";
+const CUSTOM_FALLBACK = "#FF5500";
 
 type PlanColorPickerProps = {
   /** `null` usa o ponto neutro padrão. */

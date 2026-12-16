@@ -19,7 +19,7 @@ export function PrimaryButton({
       type="button"
       className={[
         styles.primaryButton,
-        "bg-primary radius-btn",
+        "bg-accent radius-control",
         fullWidth ? styles.primaryButtonFull : null,
         className,
       ]
@@ -53,7 +53,7 @@ export function PrimaryLinkButton({
       href={href}
       className={[
         styles.primaryButton,
-        "bg-primary radius-btn",
+        "bg-accent radius-control",
         fullWidth ? styles.primaryButtonFull : null,
         className,
       ]

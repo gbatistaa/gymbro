@@ -11,7 +11,7 @@ type AppFrameProps = {
 export function AppFrame({ children }: AppFrameProps) {
   return (
     <SessionGuard>
-      <div className={`${styles.shell} bg-bg text-text`}>
+      <div className={`${styles.shell} bg-canvas text-strong`}>
         <a className={styles.skipLink} href="#conteudo">
           Pular para o conteúdo
         </a>

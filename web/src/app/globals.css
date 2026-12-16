@@ -1,27 +1,29 @@
 :root {
   color-scheme: dark;
 
-  /* Brand Identity Tokens (docs/brand-identity.md) */
-  --bg: #080b0a;
-  --surface: #101715;
-  --surface-2: #18221d;
-  --border: #29352e;
-  --rule: #35443b;
-  --border-strong: #8aa99a;
-  --text: #f1f7f3;
-  --text-secondary: #c6d2cc;
-  --muted: #a6b5ac;
-  --primary: #4ade80;
-  --primary-pressed: #22c55e;
-  --primary-tint: #10271a;
-  --info: #60a5fa;
-  --info-tint: #101f32;
-  --danger: #f87171;
-  --on-accent: #07110a;
+  /* Paleta "Ferro & Giz" + Laranja Industrial (docs/brand-identity.md) */
+  --color-canvas: #09090b;
+  --color-surface: #121215;
+  --color-raised: #1a1a1f;
+  --color-border: #24242b;
+  --color-rule: #2e2e36;
+  --color-border-strong: #71717a;
+  --color-text-primary: #f4f4f5;
+  --color-text-secondary: #c8c8d0;
+  --color-text-muted: #8e8e99;
+  --color-accent: #ff5500;
+  --color-accent-pressed: #e04800;
+  --color-accent-tint: #261208;
+  --color-info: #529dff;
+  --color-info-tint: #0e1a2e;
+  --color-danger: #ef4444;
+  --color-on-accent: #09090b;
 
   /* Raios do guia: 2 tag · 6 controle · 10 painel · 16 modal */
-  --radius-card: 10px;
-  --radius-btn: 6px;
+  --radius-chip: 2px;
+  --radius-control: 6px;
+  --radius-panel: 10px;
+  --radius-modal: 16px;
 
   --page-gutter: 20px;
   --space-1: 4px;
@@ -30,30 +32,7 @@
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 32px;
-  --tap-min: 48px;
 
-  /* Semantic tokens */
-  --color-canvas: var(--bg);
-  --color-surface: var(--surface);
-  --color-raised: var(--surface-2);
-  --color-border: var(--border);
-  --color-rule: var(--rule);
-  --color-border-strong: var(--border-strong);
-  --color-text-muted: var(--muted);
-  --color-text-secondary: var(--text-secondary);
-  --color-text-primary: var(--text);
-  --color-accent: var(--primary);
-  --color-accent-pressed: var(--primary-pressed);
-  --color-accent-tint: var(--primary-tint);
-  --color-info: var(--info);
-  --color-info-tint: var(--info-tint);
-  --color-danger: var(--danger);
-  --color-on-accent: var(--on-accent);
-
-  --radius-chip: 2px;
-  --radius-control: var(--radius-btn);
-  --radius-panel: 10px;
-  --radius-modal: 16px;
   --content-max: 640px;
   --tap-target-min: 48px;
 
@@ -66,48 +45,48 @@
 }
 
 /* Classes utilitárias de token */
-.bg-bg {
-  background-color: var(--bg);
+.bg-canvas {
+  background-color: var(--color-canvas);
 }
 
 .bg-surface {
-  background-color: var(--surface);
+  background-color: var(--color-surface);
 }
 
-.bg-surface-2 {
-  background-color: var(--surface-2);
+.bg-raised {
+  background-color: var(--color-raised);
 }
 
-.bg-primary {
-  background-color: var(--primary);
+.bg-accent {
+  background-color: var(--color-accent);
 }
 
-.text-text {
-  color: var(--text);
+.text-strong {
+  color: var(--color-text-primary);
 }
 
 .text-muted {
-  color: var(--muted);
+  color: var(--color-text-muted);
 }
 
-.text-primary {
-  color: var(--primary);
+.text-accent {
+  color: var(--color-accent);
 }
 
 .text-danger {
-  color: var(--danger);
+  color: var(--color-danger);
 }
 
 .border-token {
-  border-color: var(--border);
+  border-color: var(--color-border);
 }
 
-.radius-card {
-  border-radius: var(--radius-card);
+.radius-panel {
+  border-radius: var(--radius-panel);
 }
 
-.radius-btn {
-  border-radius: var(--radius-btn);
+.radius-control {
+  border-radius: var(--radius-control);
 }
 
 .tabular-nums {
@@ -125,8 +104,8 @@ body {
 
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--text);
+  background: var(--color-canvas);
+  color: var(--color-text-primary);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -147,8 +126,8 @@ textarea {
 }
 
 ::selection {
-  background: var(--primary);
-  color: var(--bg);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
 }
 
 @media (prefers-reduced-motion: reduce) {

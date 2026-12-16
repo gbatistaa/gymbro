@@ -20,7 +20,7 @@ export const MUSCLE_GROUPS = [
 export type MuscleGroup = (typeof MUSCLE_GROUPS)[number];
 
 /** Cor dos músculos fora do catálogo (exercícios antigos com nome livre). */
-export const OTHER_MUSCLE_COLOR = "#8AA99A";
+export const OTHER_MUSCLE_COLOR = "#71717A";
 
 function normalize(name: string): string {
   return name

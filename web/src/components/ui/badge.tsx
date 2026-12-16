@@ -11,15 +11,15 @@ type BadgeProps = {
 
 const TONE_CLASS: Record<BadgeTone, string> = {
   neutral: `${styles.badgeNeutral} text-muted`,
-  primary: `${styles.badgePrimary} text-primary`,
+  primary: `${styles.badgePrimary} text-accent`,
   info: styles.badgeInfo,
-  strong: `${styles.badgeTextStrong} text-text`,
+  strong: `${styles.badgeTextStrong} text-strong`,
 };
 
 export function Badge({ children, tone = "neutral", className }: BadgeProps) {
   return (
     <span
-      className={[styles.badge, "bg-surface-2 border-token", TONE_CLASS[tone], className]
+      className={[styles.badge, "bg-raised border-token", TONE_CLASS[tone], className]
         .filter(Boolean)
         .join(" ")}
     >

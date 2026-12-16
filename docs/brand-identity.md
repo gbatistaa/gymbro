@@ -3,7 +3,8 @@
 Fonte de verdade visual e de experiência para o PWA Gymbro. Independente de framework: cores,
 tipografia, comportamento e navegação devem ser implementados com os recursos do stack web escolhido.
 
-Última atualização: direção visual PWA — escuro, verde e azul.
+Última atualização: paleta "Ferro & Giz" + Laranja Industrial (`#FF5500`) — neutros sem matiz,
+um único acento físico e azul técnico para informação.
 
 ---
 
@@ -37,11 +38,13 @@ deve ser legível, responsiva, tolerante a conexão instável e rápida de opera
 
 ### Não fazer
 
-- Âmbar como acento, gradiente roxo, glassmorphism como superfície padrão ou cards com borda lateral colorida.
+- Âmbar/amarelo pastel como acento (o acento é laranja industrial saturado), verde `emerald`/`green-400`
+  do Tailwind, gradiente roxo, glassmorphism como superfície padrão ou cards com borda lateral colorida.
+- Cinzas com matiz (esverdeado, azulado): os neutros são grafite/ferro, sem tint.
 - Copy motivacional (“supere seus limites”, “desbloqueie”, “transforme-se”).
 - Gamificação, confete ou ilustração de atleta como recompensa ou conteúdo principal.
 - Emoji como ícone; ícone sem rótulo em ação destrutiva; formulários sem labels visíveis.
-- Usar verde e azul de forma intercambiável para comunicar o mesmo estado.
+- Usar laranja e azul de forma intercambiável para comunicar o mesmo estado.
 
 ---
 
@@ -51,15 +54,15 @@ deve ser legível, responsiva, tolerante a conexão instável e rápida de opera
 
 O sistema combina a estrutura editorial de um registro de treino com uma presença mais viva. O
 “caderno” continua sendo a assinatura: linhas, colunas numéricas alinhadas e anotações compactas.
-O caráter mais vivo vem do contraste entre preto profundo, verde elétrico nas ações e azul limpo
-em informação, além de uma camada gráfica discreta nas telas de entrada — não de cartões coloridos
+O caráter mais vivo vem do contraste entre preto de ferro fundido, branco giz, laranja industrial
+nas ações (referência a instrumentação mecânica e painéis de máquina) e azul técnico em informação, além de uma camada gráfica discreta nas telas de entrada — não de cartões coloridos
 ou efeitos espalhados por todas as telas.
 
 - **Superfícies:** planas, escuras e organizadas por níveis de fundo e linhas finas; sombras só para
   sobreposição que realmente precise de elevação.
 - **Destaque:** uma ação primária evidente por contexto. Na tela de treino, o dado ativo pode ganhar
   escala; nas demais telas, a hierarquia vem de tipografia e espaçamento.
-- **Textura de marca:** linhas de registro, pequenas etiquetas mono e um brilho radial verde/azul
+- **Textura de marca:** linhas de registro, pequenas etiquetas mono e um brilho radial laranja/azul
   muito sutil somente em fundos de autenticação. Não usar como fundo de conteúdo ou como gradiente
   de botão.
 - **Forma:** cantos firmes e raio pequeno. Evitar o aspecto de dashboard montado com cards idênticos.
@@ -98,30 +101,51 @@ Essa assinatura é disciplina de composição, não textura: deve continuar reco
 
 | Token | Hex | Uso |
 | --- | --- | --- |
-| `canvas` | `#080B0A` | Fundo principal, preto com leve matiz verde. |
-| `surface` | `#101715` | Navegação inferior, grupos e superfícies discretas. |
-| `raised` | `#18221D` | Campos, botão secundário e estado pressionado neutro. |
-| `border` | `#29352E` | Contornos decorativos de superfície. |
-| `rule` | `#35443B` | Separadores de dados. |
-| `borderStrong` | `#8AA99A` | Foco visível e contorno funcional. |
-| `textMuted` | `#A6B5AC` | Anotações e texto auxiliar; não usar para texto essencial sem conferir contraste. |
-| `textSecondary` | `#C6D2CC` | Corpo secundário e unidades. |
-| `textPrimary` | `#F1F7F3` | Texto principal. |
-| `accent` | `#4ADE80` | Verde: ação primária, série concluída, progresso positivo. |
-| `accentPressed` | `#22C55E` | Verde em estado pressionado. |
-| `accentTint` | `#10271A` | Realce de seleção ou linha em progresso. |
-| `info` | `#60A5FA` | Azul: links, informação, navegação contextual e dados informativos. |
-| `infoTint` | `#101F32` | Fundo discreto para conteúdo informativo azul. |
-| `danger` | `#F87171` | Erro, exclusão e ação destrutiva; nunca decorativo. |
-| `onAccent` | `#07110A` | Texto/ícone escuro sobre botão verde. |
+| `canvas` | `#09090B` | Fundo principal: preto anilha/borracha vulcanizada, neutro e sem matiz. |
+| `surface` | `#121215` | Superfície estrutural opaca: barras fixas, navegação e painéis ativos. |
+| `raised` | `#1A1A1F` | Campos, botão secundário e estado pressionado neutro. |
+| `border` | `#24242B` | Contorno estrutural discreto (`1px`). |
+| `rule` | `#2E2E36` | Régua horizontal/vertical do caderno de dados. |
+| `borderStrong` | `#71717A` | Foco visível, hover e contorno funcional. |
+| `textMuted` | `#8E8E99` | Metadados, timestamps e labels mono. |
+| `textSecondary` | `#C8C8D0` | Unidades (`kg`, `reps`) e corpo secundário. |
+| `textPrimary` | `#F4F4F5` | Branco giz: texto e números principais. |
+| `accent` | `#FF5500` | Laranja industrial: CTA primário, série concluída, semana atual, indicador ativo. |
+| `accentPressed` | `#E04800` | Acento em `:hover` / `:active`. |
+| `accentTint` | `#261208` | Realce sutil de superfície ativa ou linha em progresso. |
+| `info` | `#529DFF` | Azul técnico: links, deltas informativos, telemetria e navegação contextual. |
+| `infoTint` | `#0E1A2E` | Fundo discreto para conteúdo informativo. |
+| `danger` | `#EF4444` | Erro, exclusão e ação destrutiva; nunca decorativo, sempre com ícone/texto. |
+| `onAccent` | `#09090B` | Texto/ícone escuro sobre o acento laranja. |
 
-Papéis são semânticos: verde significa ação/progresso; azul significa informação/link. O azul não
-substitui o verde em botões primários ou séries concluídas. Vermelho é reservado para erro ou
-destruição. Não depender só da cor para comunicar estados: incluir texto, ícone ou forma.
+Papéis são semânticos: laranja significa ação/progresso; azul significa informação/link. O azul não
+substitui o laranja em botões primários ou séries concluídas. Vermelho é reservado para erro ou
+destruição. Laranja (`#FF5500`) e vermelho (`#EF4444`) são próximos em matiz: estados de erro nunca
+dependem só da cor — sempre levam ícone e texto. Não depender só da cor para comunicar estados.
 
 Contraste deve ser verificado para cada par real de texto/fundo conforme WCAG AA: 4,5:1 para texto
 normal e 3:1 para texto grande e elementos gráficos relevantes. `rule` e bordas decorativas não
 precisam funcionar como texto. Não declarar contraste aprovado sem medir o par em uso.
+
+#### Pares de contraste medidos (WCAG 2.x, luminância relativa)
+
+| Primeiro plano | `canvas` | `surface` | `raised` | Uso permitido |
+| --- | --- | --- | --- | --- |
+| `textPrimary` `#F4F4F5` | 18,10 | 17,01 | 15,77 | Qualquer texto |
+| `textSecondary` `#C8C8D0` | 11,96 | 11,24 | 10,42 | Qualquer texto |
+| `textMuted` `#8E8E99` | 6,14 | 5,77 | 5,35 | Texto normal (AA) |
+| `accent` `#FF5500` | 6,21 | 5,83 | 5,41 | Texto normal, ícones e controles (AA) |
+| `accentPressed` `#E04800` | 4,83 | 4,54 | 4,21 | Estado transitório; texto só sobre `canvas`/`surface` |
+| `info` `#529DFF` | 7,22 | 6,79 | 6,29 | Texto normal (AA) |
+| `danger` `#EF4444` | 5,29 | 4,97 | 4,61 | Texto normal (AA) |
+| `borderStrong` `#71717A` | 4,12 | 3,87 | 3,59 | Contorno de controle/foco (≥ 3:1); não usar como texto |
+
+| Par | Razão | Observação |
+| --- | --- | --- |
+| `onAccent` `#09090B` sobre `accent` | 6,21 | Escolhido: maior contraste que branco (3,21) |
+| `onAccent` sobre `accentPressed` | 4,83 | AA para texto normal |
+| `accent` sobre `accentTint` | 5,59 | AA para texto normal |
+| `info` sobre `infoTint` | 6,32 | AA para texto normal |
 
 ### Tema claro (futuro)
 
@@ -248,7 +272,7 @@ Estados vazios são texto curto mais uma ação útil, sem ilustração obrigat�
 | Vazio | Uma frase clara e uma ação em `accent` ou link `info`. |
 | Erro | Mensagem junto ao campo, instrução acionável e contorno `danger`; associar ao campo. |
 
-Botão primário: verde, texto `onAccent`, largura total em formulário e altura mínima 48px, raio 6px.
+Botão primário: laranja (`accent`), texto `onAccent`, largura total em formulário e altura mínima 48px, raio 6px.
 Secundário: superfície `raised` e texto principal. Destrutivo: `danger`, confirmação quando houver
 perda de dados. Erros e sucesso devem ter texto/ícone além da cor.
 
@@ -277,22 +301,22 @@ Valores de cor e geometria em propriedades CSS reutilizáveis (ou tokens equival
 ```css
 :root {
   color-scheme: dark;
-  --color-canvas: #080B0A;
-  --color-surface: #101715;
-  --color-raised: #18221D;
-  --color-border: #29352E;
-  --color-rule: #35443B;
-  --color-border-strong: #8AA99A;
-  --color-text-muted: #A6B5AC;
-  --color-text-secondary: #C6D2CC;
-  --color-text-primary: #F1F7F3;
-  --color-accent: #4ADE80;
-  --color-accent-pressed: #22C55E;
-  --color-accent-tint: #10271A;
-  --color-info: #60A5FA;
-  --color-info-tint: #101F32;
-  --color-danger: #F87171;
-  --color-on-accent: #07110A;
+  --color-canvas: #09090B;
+  --color-surface: #121215;
+  --color-raised: #1A1A1F;
+  --color-border: #24242B;
+  --color-rule: #2E2E36;
+  --color-border-strong: #71717A;
+  --color-text-muted: #8E8E99;
+  --color-text-secondary: #C8C8D0;
+  --color-text-primary: #F4F4F5;
+  --color-accent: #FF5500;
+  --color-accent-pressed: #E04800;
+  --color-accent-tint: #261208;
+  --color-info: #529DFF;
+  --color-info-tint: #0E1A2E;
+  --color-danger: #EF4444;
+  --color-on-accent: #09090B;
   --radius-chip: 2px;
   --radius-control: 6px;
   --radius-panel: 10px;
@@ -319,7 +343,7 @@ como reforço, mesmo com fonte mono.
 - [ ] A tela funciona com teclado, leitor de tela e `prefers-reduced-motion`.
 - [ ] Em 320px não há overflow; alvos de toque têm pelo menos 48×48px.
 - [ ] A barra inferior respeita safe area e não encobre conteúdo.
-- [ ] Estados e navegação não dependem apenas de verde/azul ou apenas de ícones.
+- [ ] Estados e navegação não dependem apenas de laranja/azul ou apenas de ícones.
 - [ ] Nenhuma tela privada aparece antes de a sessão ser validada.
 - [ ] Nenhum emoji, copy motivacional, âmbar ou gamificação decorativa.
 
