@@ -62,12 +62,13 @@ ter, o que cada tela consome, estados obrigatórios, lacunas do backend e a orde
 
 ## 2. Navegação
 
-Cinco abas, conforme `docs/brand-identity.md`: **Início · Treinar · Corpo · Progresso · Perfil**.
+Quatro abas, conforme `docs/brand-identity.md`: **Início · Treinar · Progresso · Perfil**. A
+bioimpedância vive dentro de **Progresso** (aba Bioimpedância, com atalhos para `/bioimpedance`).
 
-- Mobile: barra inferior fixa, respeitando `--safe-area-top` no topo e a safe area inferior na barra.
-- Ícone + rótulo visível em cada aba; estado ativo indicado por cor **e** forma/peso.
+- Mobile (< 960px): TopBar compacta + barra inferior fixa e opaca, respeitando as safe areas.
+- Ícone + rótulo visível em cada aba; ativo indicado por traço de 2px em `accent`, cor **e** peso.
 - Alvo de toque mínimo de 48×48px.
-- Em telas largas a navegação pode virar barra lateral, mantendo destinos, rótulos e hierarquia.
+- Desktop (>= 960px): sidebar fixa de 232px com os mesmos destinos; conteúdo de até 1040px.
 - Cada destino é deep link e sobrevive a recarregamento; o guard continua sendo aplicado.
 
 Sub-rotas previstas:
@@ -81,7 +82,7 @@ Sub-rotas previstas:
 /train/exercises         Biblioteca de exercícios
 /progress                Progresso
 /progress/exercises/[id] Estatísticas de um exercício
-/bioimpedance            Corpo / bioimpedância (entrada manual e importação em modais)
+/bioimpedance            Bioimpedância (acende Progresso; `?acao=nova|importar` abre o modal)
 /profile                 Perfil e configurações
 ```
 
@@ -96,7 +97,7 @@ Sub-rotas previstas:
 Blocos, na ordem de prioridade:
 
 1. **Sessão em andamento** — se `GET /api/sessions/active` devolver `200`: nome da rotina, tempo
-   decorrido, volume parcial, botão *Continuar*. É o único bloco com destaque verde da tela.
+   decorrido, volume parcial, botão *Continuar*. É o único bloco com destaque em `accent` da tela.
 2. **Próximo treino** — `DashboardDto.nextPlaylistName` mais o alvo do primeiro exercício
    (`next-targets`): "Supino · 60 kg × 8". CTA *Iniciar*.
 3. **Faixa de números da semana** — sessões, volume, streak (`currentStreakWeeks`) e delta de peso
@@ -146,12 +147,12 @@ validação (`targetSets` 1–20, `restSeconds` 0–600, nome ≤ 120).
 
 **Objetivo:** registrar série sem atrito. Tela-assinatura do produto; uma tela, uma ação.
 
-- Um único `numeralXL` por tela: a carga atual. Ao lado, as reps; unidade alinhada pela linha de base.
+- Um único numeral dominante (`--text-numeral`, IBM Plex Mono) por tela: a carga atual. Ao lado, as reps; unidade alinhada pela linha de base.
 - Stepper de carga respeitando o `incrementKg` do exercício, com botões `±` e entrada numérica.
 - Reps com `±1` e entrada numérica.
 - `clientLogId` gerado no cliente **antes** do `POST` → retry de rede não duplica série.
 - Lista das séries já feitas do exercício ativo em linhas separadas por régua; série concluída em
-  verde; badge `PR` com texto (não apenas cor).
+  `accent`; badge `PR` com texto (não apenas cor).
 - Navegação entre exercícios da rotina, com o alvo ao lado (`60 kg × 8`, vindo de `next-targets`).
 - Timer de descanso opcional, discreto, usando `restSeconds`. Sem modal bloqueante.
 - Rodapé fixo: *Finalizar* (`PATCH` com `FINISHED`) e *Abandonar* (`PATCH` com `ABANDONED`, com
@@ -203,7 +204,7 @@ Tela de leitura, densidade alta, sem animação.
 - Métricas do período no topo: volume total, sessões, streak, delta de peso.
 - Volume semanal (barras).
 - PRs recentes.
-- Atalhos para Exercício e Corpo.
+- Atalhos para Exercício e Bioimpedância.
 
 **Consome:** `GET /api/dashboard` e, para o restante, chamadas por exercício.
 
@@ -220,7 +221,7 @@ Tela de leitura, densidade alta, sem animação.
 
 ---
 
-### J. Corpo / Bioimpedância — `/bioimpedance`
+### J. Bioimpedância — `/bioimpedance` (dentro de Progresso)
 
 - Tendência por métrica (`GET /api/bioimpedance/trend?metric=&window=`): `bodyWeightKg`,
   `bodyFatPercentage`, `muscleMassKg`, `skeletalMuscleMassKg`, `visceralFat`, `waterPercentage`.
@@ -296,7 +297,7 @@ A revisão é obrigatória: o parser é heurístico e o usuário precisa corrigi
 4. Sessão ao vivo — a tela que define o produto.
 5. Histórico e detalhe de sessão.
 6. Progresso e estatísticas de exercício.
-7. Corpo/bioimpedância, começando pela entrada manual e depois pelo import de PDF.
+7. Bioimpedância, começando pela entrada manual e depois pelo import de PDF.
 8. Perfil.
 
 ---

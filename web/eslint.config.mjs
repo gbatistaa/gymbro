@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Saída local do `vercel build`: código gerado, não é fonte do projeto.
+    ".vercel/**",
   ]),
 ]);
 

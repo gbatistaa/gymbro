@@ -1,3 +1,8 @@
+> **Legado — não usar.** Kit da primeira identidade (verde `#3DDC6E`), substituído pela paleta
+> "Ferro & Giz" + Laranja Industrial (`#FF5500` sobre `#09090B`) descrita em
+> [`docs/brand-identity.md`](../brand-identity.md). Mantido fora de `web/public/` só como histórico:
+> não é servido pelo app. Os mockups do Stitch foram removidos.
+
 # GYMBRO — Brand kit
 
 ## Direção selecionada

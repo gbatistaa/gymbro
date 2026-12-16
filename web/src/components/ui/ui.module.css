@@ -476,9 +476,8 @@
 }
 
 .modal::backdrop {
-  background: rgb(9 9 11 / 0.76);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  /* Scrim opaco e seco: sem blur, que custa GPU no celular e é vidro de template. */
+  background: rgb(9 9 11 / 0.84);
 }
 
 .modal[open]::backdrop {
