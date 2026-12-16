@@ -132,8 +132,9 @@ revalidar contraste e estados antes de disponibilizar.
 
 ## 5. Tipografia
 
-**Famílias:** IBM Plex Sans para interface e IBM Plex Mono para números e anotações. Manter duas
-famílias; se não estiverem disponíveis localmente, usar fallback sans-serif/monospace equivalente.
+**Famílias:** Plus Jakarta Sans para interface e texto; Space Grotesk para títulos e números em
+destaque; IBM Plex Mono para labels técnicos e anotações compactas. Se não estiverem disponíveis
+localmente, usar fallback sans-serif/monospace equivalente.
 
 | Token | Família | Tamanho / linha | Peso | Uso |
 | --- | --- | --- | --- | --- |
@@ -145,8 +146,8 @@ famílias; se não estiverem disponíveis localmente, usar fallback sans-serif/m
 | `title2` | Sans | 23 / 30 | 600 | Título de tela. |
 | `title1` | Sans | 28 / 32 | 600 | Título principal. |
 | `display` | Sans | 34 / 38 | 600 | Métrica de destaque fora do treino ao vivo. |
-| `numeral` | Mono | 56 / 56 | 500 | Edição de carga ou reps. |
-| `numeralXL` | Mono | 88 / 84 | 500 | Um valor ativo na tela de treino. |
+| `numeral` | Space Grotesk | 56 / 56 | 500 | Edição de carga ou reps. |
+| `numeralXL` | Space Grotesk | 88 / 84 | 500 | Um valor ativo na tela de treino. |
 
 Tracking dos numerais: `-0.02em`; corpo: `0`. Peso máximo `600`, sem itálico. Alinhar número e
 unidade pela linha de base (`42,5` + `kg`). Decimal com vírgula; milhar com ponto (`12.480 kg`).
