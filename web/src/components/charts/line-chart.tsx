@@ -1,8 +1,7 @@
 "use client";
 
-import { useId, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useState, type KeyboardEvent, type PointerEvent } from "react";
 import {
-  monotoneAreaPath,
   monotonePath,
   nearestIndex,
   scaleLinear,
@@ -39,6 +38,8 @@ type Margin = { top: number; right: number; bottom: number; left: number };
 const FULL_MARGIN: Margin = { top: 14, right: 14, bottom: 28, left: 48 };
 const COMPACT_MARGIN: Margin = { top: 10, right: 8, bottom: 8, left: 8 };
 const TOOLTIP_HALF_WIDTH = 72;
+/** Até aqui cada medição ganha um ponto visível: em séries curtas, o ponto é o dado. */
+const MAX_VISIBLE_POINTS = 16;
 
 function xExtent(data: readonly LineChartDatum[], xDomain?: readonly [number, number]): [number, number] {
   const xs = data.map((datum) => datum.x);
@@ -63,8 +64,6 @@ export function LineChart({
 }: LineChartProps) {
   const [containerRef, width] = useElementWidth<HTMLDivElement>();
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  // `useId` traz ":" no valor, que não serve dentro de `url(#…)`
-  const gradientId = `area-${useId().replace(/:/g, "")}`;
 
   const margin = compact ? COMPACT_MARGIN : FULL_MARGIN;
   const plotLeft = margin.left;
@@ -106,7 +105,7 @@ export function LineChart({
   if (data.length === 0) {
     return (
       <div className={styles.empty} style={{ height }} role="status">
-        {emptyLabel}
+        <span className={styles.emptyLabel}>{emptyLabel}</span>
       </div>
     );
   }
@@ -129,12 +128,6 @@ export function LineChart({
     >
       {width > 0 ? (
         <svg className={styles.svg} width={width} height={height} aria-hidden="true">
-          <defs>
-            <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-              <stop className={styles.gradientTop} offset="0" />
-              <stop className={styles.gradientBottom} offset="1" />
-            </linearGradient>
-          </defs>
           {compact
             ? null
             : domain.ticks.map((tick) => (
@@ -163,16 +156,13 @@ export function LineChart({
             </>
           )}
 
-          {screen.length > 1 ? (
-            <>
-              <path
-                className={styles.area}
-                fill={`url(#${gradientId})`}
-                d={monotoneAreaPath(screen, plotBottom)}
-              />
-              <path className={styles.line} d={monotonePath(screen)} />
-            </>
-          ) : null}
+          {screen.length > 1 ? <path className={styles.line} d={monotonePath(screen)} /> : null}
+
+          {screen.length <= MAX_VISIBLE_POINTS
+            ? screen.map((point, index) => (
+                <circle key={`${data[index].x}-${index}`} className={styles.marker} cx={point.x} cy={point.y} r={3} />
+              ))
+            : null}
 
           {active !== null ? (
             <>

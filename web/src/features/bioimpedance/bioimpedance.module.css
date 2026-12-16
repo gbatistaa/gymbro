@@ -12,6 +12,29 @@
 
 /* ---------- Header ---------- */
 
+.backLink {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-bottom: -12px;
+  color: var(--color-info);
+  font-size: var(--text-base);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.backLink:hover {
+  color: color-mix(in srgb, var(--color-info) 80%, white);
+}
+
+.backLink:focus-visible {
+  border-radius: var(--radius-chip);
+  outline: 2px solid var(--color-info);
+  outline-offset: 2px;
+}
+
 .header {
   display: flex;
   flex-direction: column;

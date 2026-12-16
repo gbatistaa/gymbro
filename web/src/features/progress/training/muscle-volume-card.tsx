@@ -1,10 +1,18 @@
-import { BarChart3 } from "lucide-react";
-import { SurfaceCard } from "@/components/ui/surface-card";
+import { EmptyState } from "@/components/ui/empty-state";
 import type { MuscleVolume } from "@/contracts/analytics";
+import { muscleColor } from "@/features/exercises/muscle-groups";
+import type { CssVariables } from "@/lib/css-variables";
 import { formatCount, formatVolume } from "@/lib/format";
 import styles from "../progress.module.css";
 
-/** Distribuição das séries por grupo muscular nas últimas 12 semanas. */
+function barStyle(muscle: MuscleVolume, maxSets: number): CssVariables {
+  return {
+    "--muscle-color": muscleColor(muscle.muscle),
+    "--muscle-share": `${Math.max(4, Math.round((muscle.sets / maxSets) * 100))}%`,
+  };
+}
+
+/** Distribuição das séries por grupo muscular nas últimas 12 semanas, em trilhos de instrumento. */
 export function MuscleVolumeCard({ muscles }: { muscles: readonly MuscleVolume[] }) {
   const maxSets = Math.max(1, ...muscles.map((muscle) => muscle.sets));
 
@@ -16,34 +24,27 @@ export function MuscleVolumeCard({ muscles }: { muscles: readonly MuscleVolume[]
       </div>
 
       {muscles.length === 0 ? (
-        <SurfaceCard className={styles.pinnedEmpty}>
-          <BarChart3 size={20} strokeWidth={1.75} className={styles.pinnedEmptyIcon} aria-hidden="true" />
-          <p className={styles.pinnedEmptyText}>
-            Registre séries com carga para ver a distribuição por grupo muscular.
-          </p>
-        </SurfaceCard>
+        <EmptyState
+          title="Sem séries registradas"
+          description="Registre séries com carga para ver a distribuição por grupo muscular."
+        />
       ) : (
-        <SurfaceCard className={styles.muscleCard}>
-          <ul className={styles.muscleList}>
-            {muscles.map((muscle) => (
-              <li key={muscle.muscle} className={styles.muscleRow}>
-                <div className={styles.muscleTop}>
-                  <span className={styles.muscleName}>{muscle.muscle}</span>
-                  <span className={styles.muscleStats}>
-                    <strong>{formatCount(muscle.sets)}</strong> {muscle.sets === 1 ? "série" : "séries"} ·{" "}
-                    {formatVolume(muscle.volume)}
-                  </span>
-                </div>
-                <div className={styles.muscleTrack} aria-hidden="true">
-                  <div
-                    className={styles.muscleFill}
-                    style={{ width: `${Math.max(4, Math.round((muscle.sets / maxSets) * 100))}%` }}
-                  />
-                </div>
-              </li>
-            ))}
-          </ul>
-        </SurfaceCard>
+        <ul className={styles.muscleList}>
+          {muscles.map((muscle) => (
+            <li key={muscle.muscle} className={styles.muscleRow} style={barStyle(muscle, maxSets)}>
+              <div className={styles.muscleTop}>
+                <span className={styles.muscleName}>{muscle.muscle}</span>
+                <span className={styles.muscleStats}>
+                  <strong>{formatCount(muscle.sets)}</strong> {muscle.sets === 1 ? "série" : "séries"} ·{" "}
+                  {formatVolume(muscle.volume)}
+                </span>
+              </div>
+              <div className={styles.muscleTrack} aria-hidden="true">
+                <div className={styles.muscleFill} />
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
     </section>
   );

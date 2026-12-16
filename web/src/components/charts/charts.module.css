@@ -44,27 +44,19 @@
   text-anchor: end;
 }
 
-/* o preenchimento vem do <linearGradient> do gráfico: o accent esvaece até o eixo */
-.area {
-  stroke: none;
-}
-
-.gradientTop {
-  stop-color: var(--color-accent);
-  stop-opacity: 0.22;
-}
-
-.gradientBottom {
-  stop-color: var(--color-accent);
-  stop-opacity: 0.02;
-}
-
+/* Telemetria seca: só a linha de 2px, sem área preenchida sob a curva. */
 .line {
   fill: none;
   stroke: var(--color-accent);
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.marker {
+  fill: var(--color-canvas);
+  stroke: var(--color-accent);
+  stroke-width: 2;
 }
 
 .markerActive {
@@ -119,15 +111,20 @@
   color: var(--color-text-muted);
 }
 
+/* Sem dados: a linha de base neutra fica, com uma legenda técnica em cima. */
 .empty {
-  display: grid;
-  place-items: center;
-  padding: 0 16px;
-  border: 1px dashed var(--color-border);
-  border-radius: var(--radius-chip);
+  display: flex;
+  align-items: flex-end;
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.emptyLabel {
+  padding-bottom: var(--space-2);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
   color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  text-align: center;
 }
 
 .srOnly {

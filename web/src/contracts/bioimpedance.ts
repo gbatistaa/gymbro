@@ -4,6 +4,11 @@ import { isoDateTime } from "./primitives";
 
 export const actionTypeSchema = z.enum(["INSERT", "UPDATE", "DELETE"]);
 
+/** `?acao=` de `/bioimpedance`: abre o fluxo pedido ao chegar (ex.: vindo de Progresso). */
+export const bioimpedancePageActionSchema = z.enum(["nova", "importar"]);
+
+export type BioimpedancePageAction = z.infer<typeof bioimpedancePageActionSchema>;
+
 export const importJobStatusSchema = z.enum([
   "PENDING",
   "PROCESSING",

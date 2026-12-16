@@ -160,14 +160,6 @@ export function monotonePath(points: readonly ChartPoint[]): string {
   return `M${coordinate(points[0])}${segments}`;
 }
 
-/** Atributo `d` da área sob a linha suavizada, fechada na linha de base. */
-export function monotoneAreaPath(points: readonly ChartPoint[], baselineY: number): string {
-  if (points.length < 2) return "";
-  const first = points[0];
-  const last = points[points.length - 1];
-  return `${monotonePath(points)}L${round(last.x)},${round(baselineY)}L${round(first.x)},${round(baselineY)}Z`;
-}
-
 /** Índice do x mais próximo numa lista ordenada; -1 sem dados. */
 export function nearestIndex(xs: readonly number[], x: number): number {
   if (xs.length === 0) return -1;

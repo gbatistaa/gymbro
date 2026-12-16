@@ -1,6 +1,6 @@
 "use client";
 
-import { Scale } from "lucide-react";
+import { FileUp, History, Plus } from "lucide-react";
 import { useState } from "react";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -51,13 +51,23 @@ export function BioProgress() {
 
   return (
     <div className={styles.tabPanel}>
-      <div className={styles.bioToolbar}>
-        <SegmentedControl legend="Período" options={PRESETS} value={preset} onChange={setPreset} size="sm" />
-        <ButtonLink href="/bioimpedance" variant="secondary" size="sm">
-          <Scale size={16} strokeWidth={1.75} aria-hidden="true" />
-          Medições
+      {/* Toda a jornada de composição corporal parte daqui: registrar, importar e consultar. */}
+      <nav className={styles.bioActions} aria-label="Medições de bioimpedância">
+        <ButtonLink href="/bioimpedance?acao=nova" variant="secondary" size="sm">
+          <Plus size={16} strokeWidth={2} aria-hidden="true" />
+          Nova medição
         </ButtonLink>
-      </div>
+        <ButtonLink href="/bioimpedance?acao=importar" variant="secondary" size="sm">
+          <FileUp size={16} strokeWidth={1.75} aria-hidden="true" />
+          Importar PDF
+        </ButtonLink>
+        <ButtonLink href="/bioimpedance" variant="ghost" size="sm">
+          <History size={16} strokeWidth={1.75} aria-hidden="true" />
+          Histórico
+        </ButtonLink>
+      </nav>
+
+      <SegmentedControl legend="Período" options={PRESETS} value={preset} onChange={setPreset} size="sm" />
 
       {evolution.error ? (
         <ErrorState message={evolution.error} onRetry={evolution.reload} />
@@ -67,7 +77,7 @@ export function BioProgress() {
         <EmptyState
           title="Nenhuma medição nesse período"
           description="Escolha um período maior ou registre uma bioimpedância."
-          action={<ButtonLink href="/bioimpedance">Registrar medição</ButtonLink>}
+          action={<ButtonLink href="/bioimpedance?acao=nova">Registrar medição</ButtonLink>}
         />
       ) : (
         <>
@@ -83,6 +93,7 @@ export function BioProgress() {
               getId={(entry) => entry.metric.metric}
               getLabel={(entry) => `gráfico de ${entry.definition.label}`}
               onReorder={(next) => saveOrder(next.map((entry) => entry.metric.metric))}
+              layout="grid"
               renderItem={({ metric, definition }, dragHandle) => (
                 <BioMetricCard
                   evolution={metric}
