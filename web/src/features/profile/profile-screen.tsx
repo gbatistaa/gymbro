@@ -1,5 +1,6 @@
 "use client";
 
+import { useAsyncAction } from "@/lib/use-async-action";
 import { CalendarCheck, ClipboardList, Dumbbell, LogOut, Pencil } from "lucide-react";
 import { useSetAtom } from "jotai";
 import { useRouter } from "next/navigation";
@@ -52,7 +53,7 @@ export function ProfileScreen() {
   const setSession = useSetAtom(sessionAtom);
   const { data, error, isLoading, reload } = useResource("profile", loadProfile);
   const [isEditing, setIsEditing] = useState(false);
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const logoutAction = useAsyncAction({ keepSuccess: true });
 
   if (isLoading) {
     return (
@@ -85,16 +86,13 @@ export function ProfileScreen() {
     reload();
   }
 
-  async function handleLogout() {
-    if (isLoggingOut) return;
-    setIsLoggingOut(true);
-
-    try {
-      await logout();
-    } finally {
+  function handleLogout() {
+    // a sessão local cai mesmo se a chamada falhar
+    function leave() {
       setSession(null);
       router.replace("/signin");
     }
+    void logoutAction.run(logout, { onSuccess: leave, onError: leave });
   }
 
   return (
@@ -169,7 +167,7 @@ export function ProfileScreen() {
           variant="secondary"
           className={styles.logoutButton}
           fullWidth
-          isLoading={isLoggingOut}
+          action={{ state: logoutAction.state, pendingLabel: "Saindo", successLabel: "Até logo" }}
           onClick={handleLogout}
         >
           <LogOut size={16} strokeWidth={1.75} aria-hidden="true" />

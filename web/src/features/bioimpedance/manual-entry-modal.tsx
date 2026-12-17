@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import type { Bioimpedance, BioimpedancePayload } from "@/contracts/bioimpedance";
+import { useAsyncAction } from "@/lib/use-async-action";
 import { createMeasurement } from "./api";
 import { emptyFormValues } from "./form-values";
 import { MeasurementForm } from "./measurement-form";
@@ -19,18 +20,13 @@ type ManualEntryModalProps = {
 
 export function ManualEntryModal({ timeZone, onCreated, onClose }: ManualEntryModalProps) {
   const [initialValues] = useState(() => emptyFormValues(timeZone));
-  const [isSaving, setIsSaving] = useState(false);
+  const { state, isBusy, run } = useAsyncAction();
 
-  async function save(payload: BioimpedancePayload) {
-    if (isSaving) return;
-    setIsSaving(true);
-
-    try {
-      onCreated(await createMeasurement(payload));
-    } catch (failure) {
-      notifyBioimpedanceError(failure);
-      setIsSaving(false);
-    }
+  function save(payload: BioimpedancePayload) {
+    void run(() => createMeasurement(payload), {
+      onSuccess: onCreated,
+      onError: notifyBioimpedanceError,
+    });
   }
 
   return (
@@ -41,10 +37,10 @@ export function ManualEntryModal({ timeZone, onCreated, onClose }: ManualEntryMo
       onClose={onClose}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={isSaving}>
+          <Button variant="secondary" onClick={onClose} disabled={isBusy}>
             Cancelar
           </Button>
-          <Button type="submit" form={FORM_ID} isLoading={isSaving} loadingLabel="Salvando medição…">
+          <Button type="submit" form={FORM_ID} action={{ state, pendingLabel: "Salvando", successLabel: "Medição salva" }}>
             Salvar medição
           </Button>
         </>
@@ -54,7 +50,7 @@ export function ManualEntryModal({ timeZone, onCreated, onClose }: ManualEntryMo
         formId={FORM_ID}
         timeZone={timeZone}
         initialValues={initialValues}
-        isDisabled={isSaving}
+        isDisabled={isBusy}
         onSubmit={save}
       />
     </Modal>

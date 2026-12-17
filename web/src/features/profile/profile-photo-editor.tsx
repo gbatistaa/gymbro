@@ -36,7 +36,6 @@ export function ProfilePhotoEditor({ name, initialPhoto, children }: ProfilePhot
   const [isViewing, setIsViewing] = useState(false);
   const [isConfirmingRemoval, setIsConfirmingRemoval] = useState(false);
   const [cropSourceUrl, setCropSourceUrl] = useState<string | null>(null);
-  const [isCropping, setIsCropping] = useState(false);
 
   // libera a imagem escolhida quando o recorte fecha ou o componente sai da tela
   useEffect(() => {
@@ -71,32 +70,22 @@ export function ProfilePhotoEditor({ name, initialPhoto, children }: ProfilePhot
     setCropSourceUrl(URL.createObjectURL(parsed.data));
   }
 
-  async function handleCropSave(area: CropArea) {
-    if (!cropSourceUrl || isBusy || isCropping) return;
+  /** Recorta e envia; rejeita em caso de falha, já avisada ao usuário. */
+  async function handleCropSave(area: CropArea): Promise<void> {
+    if (!cropSourceUrl) throw new Error("no photo selected");
 
-    setIsCropping(true);
     const cropped = await cropToSquareFile(cropSourceUrl, area).catch(() => null);
-    setIsCropping(false);
     if (!cropped) {
       notifyErrors(["Não foi possível recortar a imagem. Escolha outra."]);
-      return;
+      throw new Error("photo crop failed");
     }
-
-    // em caso de falha o recorte continua aberto para tentar de novo; o toast já foi mostrado
-    if (await upload(cropped)) setCropSourceUrl(null);
+    if (!(await upload(cropped))) throw new Error("photo upload failed");
   }
 
   function handleViewerImageError() {
     setIsViewing(false);
     markImageFailed();
     notifyErrors(["Não foi possível carregar a foto de perfil."]);
-  }
-
-  async function handleRemove() {
-    if (await remove()) {
-      setIsViewing(false);
-      setIsConfirmingRemoval(false);
-    }
   }
 
   return (
@@ -139,7 +128,7 @@ export function ProfilePhotoEditor({ name, initialPhoto, children }: ProfilePhot
       {cropSourceUrl ? (
         <PhotoCropper
           sourceUrl={cropSourceUrl}
-          isSaving={isCropping || pending === "upload"}
+          onSaved={() => setCropSourceUrl(null)}
           onCancel={() => setCropSourceUrl(null)}
           onSave={handleCropSave}
         />
@@ -150,8 +139,17 @@ export function ProfilePhotoEditor({ name, initialPhoto, children }: ProfilePhot
           title="Remover foto de perfil?"
           description="Suas iniciais voltam a aparecer no lugar da foto."
           confirmLabel="Remover foto"
-          isConfirming={pending === "remove"}
-          onConfirm={handleRemove}
+          pendingLabel="Removendo"
+          successLabel="Removida"
+          onConfirm={async () => {
+            if (!(await remove())) throw new Error("profile photo removal failed");
+          }}
+          onConfirmed={() => {
+            setIsViewing(false);
+            setIsConfirmingRemoval(false);
+          }}
+          // o hook da foto já avisou o usuário
+          onError={() => undefined}
           onCancel={() => setIsConfirmingRemoval(false)}
         />
       ) : null}

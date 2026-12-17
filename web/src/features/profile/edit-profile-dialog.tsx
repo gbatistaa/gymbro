@@ -1,5 +1,6 @@
 "use client";
 
+import { useAsyncAction } from "@/lib/use-async-action";
 import { type FormEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
@@ -41,11 +42,11 @@ export function EditProfileDialog({ user, onSaved, onClose }: EditProfileDialogP
   const [name, setName] = useState(user.name);
   const [email, setEmail] = useState(user.email);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  const [isSaving, setIsSaving] = useState(false);
+  const { state, isBusy, run } = useAsyncAction();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (isSaving) return;
+    if (isBusy) return;
 
     // o fuso é lógica interna: segue o valor atual do usuário, sem campo na tela
     const parsed = profileFormSchema.safeParse({ name, email, timezone: user.timezone });
@@ -63,20 +64,17 @@ export function EditProfileDialog({ user, onSaved, onClose }: EditProfileDialogP
     }
 
     setFieldErrors({});
-    setIsSaving(true);
-
-    try {
-      const saved = await request(
-        { method: "PUT", url: "/api/users/me", data: parsed.data },
-        userSummarySchema,
-      );
-      onSaved(saved);
-    } catch (failure) {
-      setFieldErrors(serverFieldErrors(failure));
-      notifyApiError(failure);
-    } finally {
-      setIsSaving(false);
-    }
+    void run(
+      () =>
+        request({ method: "PUT", url: "/api/users/me", data: parsed.data }, userSummarySchema),
+      {
+        onSuccess: onSaved,
+        onError: (failure) => {
+          setFieldErrors(serverFieldErrors(failure));
+          notifyApiError(failure);
+        },
+      },
+    );
   }
 
   return (
@@ -86,10 +84,10 @@ export function EditProfileDialog({ user, onSaved, onClose }: EditProfileDialogP
       onClose={onClose}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={isSaving}>
+          <Button variant="secondary" onClick={onClose} disabled={isBusy}>
             Cancelar
           </Button>
-          <Button type="submit" form={FORM_ID} isLoading={isSaving}>
+          <Button type="submit" form={FORM_ID} action={{ state, pendingLabel: "Salvando", successLabel: "Salvo" }}>
             Salvar alterações
           </Button>
         </>

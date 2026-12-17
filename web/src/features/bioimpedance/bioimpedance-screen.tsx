@@ -54,7 +54,6 @@ export function BioimpedanceScreen({ initialAction }: BioimpedanceScreenProps) {
   );
   const [selected, setSelected] = useState<Bioimpedance | null>(null);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
 
   const followedJob =
     importDialog?.jobId != null
@@ -94,23 +93,6 @@ export function BioimpedanceScreen({ initialAction }: BioimpedanceScreenProps) {
   function closeDetail() {
     setSelected(null);
     setIsConfirmingDelete(false);
-  }
-
-  async function deleteSelected() {
-    if (!selected || isDeleting) return;
-    setIsDeleting(true);
-
-    try {
-      await deleteMeasurement(selected.id);
-      notifySuccess(`Medição de ${formatDate(selected.measuredAt, timeZone)} excluída.`);
-      closeDetail();
-      measurements.reload();
-    } catch (failure) {
-      setIsConfirmingDelete(false);
-      notifyApiError(failure);
-    } finally {
-      setIsDeleting(false);
-    }
   }
 
   const openImports = imports.jobs ?? [];
@@ -234,8 +216,18 @@ export function BioimpedanceScreen({ initialAction }: BioimpedanceScreenProps) {
           title="Excluir esta medição?"
           description={`A medição de ${formatDate(selected.measuredAt, timeZone)} sai do seu histórico e das tendências de composição corporal.`}
           confirmLabel="Excluir"
-          isConfirming={isDeleting}
-          onConfirm={deleteSelected}
+          pendingLabel="Excluindo"
+          successLabel="Excluída"
+          onConfirm={() => deleteMeasurement(selected.id)}
+          onConfirmed={() => {
+            notifySuccess(`Medição de ${formatDate(selected.measuredAt, timeZone)} excluída.`);
+            closeDetail();
+            measurements.reload();
+          }}
+          onError={(failure) => {
+            setIsConfirmingDelete(false);
+            notifyApiError(failure);
+          }}
           onCancel={() => setIsConfirmingDelete(false)}
         />
       ) : null}

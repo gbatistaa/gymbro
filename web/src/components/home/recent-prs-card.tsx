@@ -18,7 +18,7 @@ type RecentPrsCardProps = {
   items: readonly RecentPr[];
 };
 
-/** Recordes recentes num grupo de linhas, cada uma com o troféu na cor de recorde. */
+/** Recordes recentes num grupo de linhas, um por exercício. */
 export function RecentPrsCard({ sectionLabel, items }: RecentPrsCardProps) {
   return (
     <section className={styles.section}>
@@ -34,9 +34,6 @@ export function RecentPrsCard({ sectionLabel, items }: RecentPrsCardProps) {
         <SurfaceCard as="ul" variant="list" className={styles.rowList}>
           {items.map((item) => (
             <li key={item.id} className={styles.row}>
-              <span className={`${styles.rowIcon} ${styles.rowIconRecord}`} aria-hidden="true">
-                <Trophy size={16} strokeWidth={2} />
-              </span>
               <div className={styles.rowMain}>
                 <span className={styles.rowTitle}>{item.exerciseName}</span>
                 <span className={styles.rowMeta}>

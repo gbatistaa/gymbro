@@ -28,6 +28,7 @@ import { notifyApiError, notifySuccess } from "@/lib/notify";
 import { useResource } from "@/lib/use-resource";
 import { ExerciseSearch } from "./exercise-search";
 import { LogWorkoutModal } from "./log-workout-modal";
+import { useAsyncAction } from "@/lib/use-async-action";
 import { PlaylistHeader } from "./playlist-header";
 import { PlaylistItemForm } from "./playlist-item-form";
 import { PlaylistItemList } from "./playlist-item-list";
@@ -85,10 +86,9 @@ export function PlaylistEditor({ playlistId }: { playlistId: string }) {
   const router = useRouter();
   const [isLogging, setIsLogging] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [isDeletingPlan, setIsDeletingPlan] = useState(false);
   const [editingItem, setEditingItem] = useState<PlaylistExercise | null>(null);
   const [removeTarget, setRemoveTarget] = useState<PlaylistExercise | null>(null);
-  const [isRemoving, setIsRemoving] = useState(false);
+  const addAction = useAsyncAction();
   const [pendingItems, setPendingItems] = useState<PlaylistExercise[] | null>(null);
   const [isReordering, setIsReordering] = useState(false);
 
@@ -98,14 +98,14 @@ export function PlaylistEditor({ playlistId }: { playlistId: string }) {
     reload();
   }
 
-  async function addExercise(exercise: Exercise) {
-    if (addingId) return;
+  function addExercise(exercise: Exercise) {
+    if (addAction.isBusy) return;
 
     setAddingId(exercise.id);
-
-    try {
-      await request(
-        {
+    void addAction.run(
+      () =>
+        request(
+          {
           method: "POST",
           url: `/api/playlists/${playlistId}/exercises`,
           data: {
@@ -116,16 +116,18 @@ export function PlaylistEditor({ playlistId }: { playlistId: string }) {
             restSeconds: 90,
           },
         },
-        playlistExerciseSchema,
-      );
-      setIsPickerOpen(false);
-      notifySuccess(`"${exercise.name}" adicionado à ficha.`);
-      refresh();
-    } catch (failure) {
-      notifyApiError(failure);
-    } finally {
-      setAddingId(null);
-    }
+          playlistExerciseSchema,
+        ),
+      {
+        onSuccess: () => {
+          setIsPickerOpen(false);
+          setAddingId(null);
+          notifySuccess(`"${exercise.name}" adicionado à ficha.`);
+          refresh();
+        },
+        onError: notifyApiError,
+      },
+    );
   }
 
   /**
@@ -157,43 +159,6 @@ export function PlaylistEditor({ playlistId }: { playlistId: string }) {
       notifyApiError(failure);
     } finally {
       setIsReordering(false);
-    }
-  }
-
-  async function deletePlan() {
-    if (isDeletingPlan) return;
-
-    setIsDeletingPlan(true);
-    try {
-      await requestMaybe({ method: "DELETE", url: `/api/playlists/${playlistId}` }, z.unknown());
-      router.push("/treinar");
-    } catch (failure) {
-      setIsDeleting(false);
-      notifyApiError(failure);
-      setIsDeletingPlan(false);
-    }
-  }
-
-  async function removeItem() {
-    if (!removeTarget || isRemoving) return;
-
-    setIsRemoving(true);
-
-    try {
-      await requestMaybe(
-        {
-          method: "DELETE",
-          url: `/api/playlists/${playlistId}/exercises/${removeTarget.id}`,
-        },
-        z.unknown(),
-      );
-      setRemoveTarget(null);
-      refresh();
-    } catch (failure) {
-      setRemoveTarget(null);
-      notifyApiError(failure);
-    } finally {
-      setIsRemoving(false);
     }
   }
 
@@ -302,7 +267,7 @@ export function PlaylistEditor({ playlistId }: { playlistId: string }) {
         >
           <ExerciseSearch
             excludedIds={new Set(items.map((item) => item.exerciseId))}
-            pendingId={addingId}
+            action={{ id: addingId, state: addAction.state }}
             onSelect={addExercise}
           />
         </Modal>
@@ -338,8 +303,17 @@ export function PlaylistEditor({ playlistId }: { playlistId: string }) {
           title="Excluir esta ficha?"
           description={`"${playlist.name}" será excluída em definitivo. Os treinos que você já registrou continuam no seu histórico e no Progresso.`}
           confirmLabel="Excluir"
-          isConfirming={isDeletingPlan}
-          onConfirm={deletePlan}
+          pendingLabel="Excluindo"
+          successLabel="Excluída"
+          keepSuccess
+          onConfirm={() =>
+            requestMaybe({ method: "DELETE", url: `/api/playlists/${playlistId}` }, z.unknown())
+          }
+          onConfirmed={() => router.push("/treinar")}
+          onError={(failure) => {
+            setIsDeleting(false);
+            notifyApiError(failure);
+          }}
           onCancel={() => setIsDeleting(false)}
         />
       ) : null}
@@ -349,8 +323,25 @@ export function PlaylistEditor({ playlistId }: { playlistId: string }) {
           title="Remover exercício?"
           description={`"${removeTarget.exerciseName}" será removido desta ficha.`}
           confirmLabel="Remover"
-          isConfirming={isRemoving}
-          onConfirm={removeItem}
+          pendingLabel="Removendo"
+          successLabel="Removido"
+          onConfirm={() =>
+            requestMaybe(
+              {
+                method: "DELETE",
+                url: `/api/playlists/${playlistId}/exercises/${removeTarget.id}`,
+              },
+              z.unknown(),
+            )
+          }
+          onConfirmed={() => {
+            setRemoveTarget(null);
+            refresh();
+          }}
+          onError={(failure) => {
+            setRemoveTarget(null);
+            notifyApiError(failure);
+          }}
           onCancel={() => setRemoveTarget(null)}
         />
       ) : null}
