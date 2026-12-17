@@ -70,6 +70,7 @@ export function PinnedExercisesSection({ pinned, timeZone, onPinnedChange, onOpe
         <Skeleton lines={4} label="Carregando exercícios fixados…" />
       ) : exercises.length === 0 ? (
         <EmptyState
+          icon={Pin}
           title="Nenhum exercício fixado"
           description={`Fixe até ${MAX_PINNED_EXERCISES} exercícios para acompanhar carga, repetições, séries e volume aqui.`}
           action={

@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { ClipboardList, Plus } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -97,6 +97,7 @@ export function PlanList() {
         <ErrorState message={error ?? "Não foi possível carregar suas fichas."} onRetry={reload} />
       ) : plans.length === 0 ? (
         <EmptyState
+          icon={ClipboardList}
           title="Nenhuma ficha de treino ainda"
           description="Crie uma ficha com seus exercícios, cargas, séries e repetições."
           action={

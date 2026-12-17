@@ -1,6 +1,6 @@
 "use client";
 
-import { FileUp, History, Plus } from "lucide-react";
+import { FileUp, History, Plus, Scale } from "lucide-react";
 import { useState } from "react";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -75,6 +75,7 @@ export function BioProgress() {
         <Skeleton lines={6} label="Carregando a evolução corporal…" />
       ) : shown.measurementCount === 0 ? (
         <EmptyState
+          icon={Scale}
           title="Nenhuma medição nesse período"
           description="Escolha um período maior ou registre uma bioimpedância."
           action={<ButtonLink href="/bioimpedance?acao=nova">Registrar medição</ButtonLink>}

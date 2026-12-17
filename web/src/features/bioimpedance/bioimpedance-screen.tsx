@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, FileUp, Plus } from "lucide-react";
+import { ArrowLeft, FileUp, Plus, Scale } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -172,6 +172,7 @@ export function BioimpedanceScreen({ initialAction }: BioimpedanceScreenProps) {
           />
         ) : measurements.data.length === 0 ? (
           <EmptyState
+            icon={Scale}
             title="Nenhuma medição ainda"
             description="Importe o PDF do seu laudo de bioimpedância ou digite os valores manualmente."
             action={

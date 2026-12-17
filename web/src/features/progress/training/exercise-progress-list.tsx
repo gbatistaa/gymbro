@@ -1,5 +1,6 @@
 "use client";
 
+import { Search, TrendingUp } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
@@ -50,6 +51,7 @@ export function ExerciseProgressList({ refreshToken, timeZone, onOpenExercise }:
       ) : result.totalElements === 0 ? (
         list.hasActiveFilters ? (
           <EmptyState
+            icon={Search}
             title="Nenhum exercício com esses filtros"
             action={
               <Button variant="secondary" onClick={() => list.setFilters(DEFAULT_FILTERS)}>
@@ -59,6 +61,7 @@ export function ExerciseProgressList({ refreshToken, timeZone, onOpenExercise }:
           />
         ) : (
           <EmptyState
+            icon={TrendingUp}
             title="Nenhum treino registrado ainda"
             description="Registre um treino numa ficha para acompanhar a evolução de cada exercício."
             action={<ButtonLink href="/treinar">Ver fichas</ButtonLink>}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { Dumbbell, Plus } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -104,6 +104,7 @@ export function ExerciseLibrary() {
         <Skeleton lines={5} label="Carregando exercícios…" />
       ) : page.content.length === 0 ? (
         <EmptyState
+          icon={Dumbbell}
           title={hasActiveFilters(searched) ? "Nenhum exercício encontrado" : "Nenhum exercício ainda"}
           description={
             hasActiveFilters(searched)

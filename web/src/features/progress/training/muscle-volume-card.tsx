@@ -1,3 +1,4 @@
+import { Activity } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
 import type { MuscleVolume } from "@/contracts/analytics";
 import { muscleColor } from "@/features/exercises/muscle-groups";
@@ -25,6 +26,7 @@ export function MuscleVolumeCard({ muscles }: { muscles: readonly MuscleVolume[]
 
       {muscles.length === 0 ? (
         <EmptyState
+          icon={Activity}
           title="Sem séries registradas"
           description="Registre séries com carga para ver a distribuição por grupo muscular."
         />

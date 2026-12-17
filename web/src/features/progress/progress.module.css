@@ -41,8 +41,7 @@
 }
 
 .sectionCount {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
   color: var(--color-text-muted);
 }
@@ -74,11 +73,10 @@
 }
 
 .headlineValue {
-  font-family: var(--font-mono);
-  font-size: var(--text-lg);
+  font-size: var(--text-xl);
   font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.03em;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -416,11 +414,12 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-panel);
   background: var(--color-surface);
+  box-shadow: var(--shadow-card);
   overflow: hidden;
 }
 
 .exerciseList li + li {
-  border-top: 1px solid var(--color-border);
+  border-top: 1px solid var(--color-rule);
 }
 
 .exerciseRow {
@@ -436,10 +435,11 @@
   color: inherit;
   text-align: left;
   cursor: pointer;
-  transition: background-color 120ms ease-out;
+  transition: background-color var(--duration-press) var(--ease-out);
 }
 
-.exerciseRow:hover {
+.exerciseRow:hover,
+.exerciseRow:active {
   background: var(--color-raised);
 }
 
@@ -492,8 +492,7 @@
 }
 
 .exerciseStatValue {
-  font-family: var(--font-mono);
-  font-size: var(--text-base);
+  font-size: var(--text-md);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -556,7 +555,7 @@
   flex-direction: column;
   gap: 2px;
   padding: var(--space-3);
-  background: var(--color-surface);
+  background: var(--color-raised);
 }
 
 .summaryLabel {
@@ -566,28 +565,29 @@
 
 .summaryValue {
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: var(--text-base);
+  font-size: var(--text-md);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 /* ---------- Séries por músculo ---------- */
 
-/* Livro-razão com trilho de instrumento: barra reta na cor da família muscular. */
+/* Card com um trilho por músculo, na cor da família muscular; o trilho enche da esquerda. */
 .muscleList {
   margin: 0;
-  padding: 0;
+  padding: 4px var(--space-4);
   list-style: none;
-  border-top: 1px solid var(--color-rule);
-  border-bottom: 1px solid var(--color-rule);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
 }
 
 .muscleRow {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: var(--space-3) 0;
+  padding: 14px 0;
 }
 
 .muscleRow + .muscleRow {
@@ -607,8 +607,7 @@
 }
 
 .muscleStats {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
   color: var(--color-text-secondary);
 }
@@ -618,8 +617,8 @@
 }
 
 .muscleTrack {
-  height: 6px;
-  border-radius: var(--radius-chip);
+  height: 8px;
+  border-radius: var(--radius-pill);
   background: var(--color-raised);
   overflow: hidden;
 }
@@ -627,8 +626,16 @@
 .muscleFill {
   width: var(--muscle-share, 0%);
   height: 100%;
-  border-radius: var(--radius-chip);
+  border-radius: var(--radius-pill);
   background: var(--muscle-color, var(--color-text-secondary));
+  transform-origin: left;
+  animation: fill-grow 640ms var(--ease-emphasized) both;
+}
+
+@keyframes fill-grow {
+  from {
+    transform: scaleX(0);
+  }
 }
 
 /* ---------- Bioimpedância ---------- */
@@ -655,11 +662,10 @@
 }
 
 .bioCardValue {
-  font-family: var(--font-mono);
-  font-size: var(--text-lg);
+  font-size: var(--text-xl);
   font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.03em;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
   font-variant-numeric: tabular-nums;
 }
 

@@ -64,8 +64,6 @@
   align-items: center;
   gap: 10px;
   margin: 0;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--color-rule);
 }
 
 /* cor do grupo: marca o título sem substituir o nome */
@@ -91,31 +89,37 @@
 .sectionCount {
   margin-left: auto;
   flex: none;
-  font-family: var(--font-mono);
+  min-width: 28px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-raised);
   font-variant-numeric: tabular-nums;
-  font-size: var(--text-base);
-  font-weight: 500;
-  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-align: center;
+  color: var(--color-text-secondary);
 }
 
-/* Livro-razão direto no canvas: a régua do cabeçalho abre, a do fim fecha. */
+/* Grupo de linhas em card; as divisórias finas ficam só entre os exercícios. */
 .exerciseList {
   margin: 0;
-  padding: 0;
+  padding: 0 16px;
   list-style: none;
-  border-bottom: 1px solid var(--color-rule);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
 }
 
-/* Sem agrupamento não há cabeçalho de seção: a lista abre com a própria régua. */
 .exerciseListFlat {
-  border-top: 1px solid var(--color-rule);
+  margin: 0;
 }
 
 .exerciseRow {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 12px 0;
+  padding: 14px 0;
 }
 
 .exerciseRow + .exerciseRow {
@@ -153,10 +157,9 @@
   align-items: center;
   gap: 2px 0;
   margin: 0;
-  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-size: var(--text-xs);
-  line-height: var(--leading-xs);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
   color: var(--color-text-muted);
 }
 

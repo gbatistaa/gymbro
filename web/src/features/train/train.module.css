@@ -112,12 +112,14 @@
   min-width: 0;
 }
 
-/* Caderno técnico: linhas numeradas separadas por régua, sem pilha de cards. */
+/* Um card por exercício da ficha, como no registro de treino: dá para arrastar cada um. */
 .itemList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
-  border-bottom: 1px solid var(--color-rule);
 }
 
 .itemSortable {
@@ -134,11 +136,8 @@
 /* A linha arrastada sobe como uma superfície, para não se perder entre as réguas. */
 .itemDragging {
   z-index: 1;
-  border-radius: var(--radius-control);
-  background: var(--color-raised);
-  box-shadow:
-    0 0 0 1px var(--color-border-strong),
-    0 8px 24px rgb(0 0 0 / 0.45);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-float);
 }
 
 .dragHandle {
@@ -149,14 +148,17 @@
 .itemCard {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 16px 0;
-  border-top: 1px solid var(--color-rule);
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
 }
 
 .itemDragging .itemCard {
-  padding-inline: 12px;
-  border-top-color: transparent;
+  border-color: var(--color-border-strong);
+  background: var(--color-raised);
 }
 
 .itemTop {
@@ -184,13 +186,19 @@
 
 /* Número em linha dentro do título: quebra junto com o nome, entre palavras. */
 .itemOrder {
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
   margin-right: 4px;
-  font-family: var(--font-mono);
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-tint);
+  color: var(--color-accent);
   font-variant-numeric: tabular-nums;
-  font-size: var(--text-base);
+  font-size: var(--text-sm);
   font-weight: 600;
-  line-height: var(--leading-base);
-  color: var(--color-text-secondary);
+  line-height: 1;
 }
 
 .itemName {
@@ -209,14 +217,12 @@
   flex: none;
 }
 
-/* Alvos em colunas com régua, sem caixinha por número. */
+/* Alvos em mini-tiles: séries, reps e carga lado a lado. */
 .itemMetrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: 8px;
   margin: 0;
-  padding-top: 12px;
-  border-top: 1px solid var(--color-rule);
 }
 
 .itemMetric {
@@ -224,11 +230,12 @@
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  background: var(--color-raised);
 }
 
 .itemMetricLabel {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
   font-size: var(--text-xs);
   line-height: var(--leading-xs);
   color: var(--color-text-muted);
@@ -236,10 +243,9 @@
 
 .itemMetricValue {
   margin: 0;
-  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-size: var(--text-base);
-  font-weight: 500;
+  font-size: var(--text-md);
+  font-weight: 600;
   line-height: var(--leading-base);
   color: var(--color-text-primary);
 }
@@ -251,8 +257,9 @@
   justify-content: space-between;
   gap: 4px 12px;
   margin: 0;
-  padding-top: 12px;
-  border-top: 1px solid var(--color-rule);
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--color-info) 8%, transparent);
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-size: var(--text-sm);
