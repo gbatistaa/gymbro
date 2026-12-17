@@ -23,7 +23,9 @@ export function ProgressScreen() {
 
       <SegmentedControl legend="Painel" options={TABS} value={tab} onChange={setTab} />
 
-      {tab === "training" ? <TrainingProgress /> : <BioProgress />}
+      <div key={tab} className="content-enter">
+        {tab === "training" ? <TrainingProgress /> : <BioProgress />}
+      </div>
     </div>
   );
 }

@@ -1,12 +1,13 @@
 :root {
   color-scheme: dark;
 
-  /* Paleta "Ferro & Giz" + Laranja Industrial (docs/brand-identity.md) */
-  --color-canvas: #09090b;
-  --color-surface: #121215;
-  --color-raised: #1a1a1f;
-  --color-border: #24242b;
-  --color-rule: #2e2e36;
+  /* Paleta "Ferro & Brasa" (docs/brand-identity.md): superfícies em camadas + cores de métrica */
+  --color-canvas: #08080a;
+  --color-surface: #141418;
+  --color-raised: #1c1c22;
+  --color-overlay: #26262d;
+  --color-border: rgb(255 255 255 / 0.07);
+  --color-rule: rgb(255 255 255 / 0.06);
   --color-border-strong: #71717a;
   --color-text-primary: #f4f4f5;
   --color-text-secondary: #c8c8d0;
@@ -19,11 +20,34 @@
   --color-danger: #ef4444;
   --color-on-accent: #09090b;
 
-  /* Raios do guia: 2 tag · 6 controle · 10 painel · 16 modal */
-  --radius-chip: 2px;
-  --radius-control: 6px;
-  --radius-panel: 10px;
-  --radius-modal: 16px;
+  /*
+   * Cores de métrica: cada número do app tem uma cor fixa, sempre a mesma em tile, gráfico e
+   * ícone. Identificam o dado; o estado (ação, erro) continua com accent e danger.
+   */
+  --color-metric-workouts: var(--color-accent);
+  --color-metric-volume: #2ec4d6;
+  --color-metric-streak: #a98bff;
+  --color-metric-body: #4fd08b;
+  --color-metric-record: #f5c542;
+
+  /* Raios: 6 badge · 12 controle · 16 card · 24 modal · pílula para chips, abas e avatar */
+  --radius-chip: 6px;
+  --radius-control: 12px;
+  --radius-panel: 16px;
+  --radius-modal: 24px;
+  --radius-pill: 999px;
+
+  /* Elevação: o card se separa do canvas pela luminosidade e por uma luz fina na borda superior */
+  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-float: 0 12px 32px rgb(0 0 0 / 0.5);
+  --shadow-accent: 0 8px 24px -10px rgb(255 85 0 / 0.7);
+
+  /* Movimento: sem overshoot por padrão; a curva desacelera como um objeto real */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-emphasized: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-press: 120ms;
+  --duration-state: 200ms;
+  --duration-enter: 360ms;
 
   --page-gutter: 20px;
   --space-1: 4px;
@@ -57,8 +81,8 @@
   --leading-md: 24px;
   --text-lg: 22px;
   --leading-lg: 28px;
-  --text-xl: 28px;
-  --leading-xl: 32px;
+  --text-xl: 32px;
+  --leading-xl: 36px;
   --text-numeral: 56px;
   --leading-numeral: 56px;
   /* Campos de formulário: 16px evita o auto-zoom do iOS Safari */
@@ -134,6 +158,22 @@ textarea {
 ::selection {
   background: var(--color-accent);
   color: var(--color-on-accent);
+}
+
+/* Entrada de conteúdo: sobe 8px e aparece. Usada na troca de rota e de aba. */
+@keyframes content-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.content-enter {
+  animation: content-enter var(--duration-enter) var(--ease-emphasized) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,6 +1,7 @@
 import { Suspense, type ReactNode } from "react";
 import { BottomNav } from "./bottom-nav";
 import { ProfilePhotoLoader } from "./profile-photo-loader";
+import { RouteTransition } from "./route-transition";
 import { SessionGuard } from "./session-guard";
 import styles from "./shell.module.css";
 import { SideNav } from "./side-nav";
@@ -30,7 +31,7 @@ export function AppFrame({ children }: AppFrameProps) {
         </Suspense>
 
         <main id="conteudo" className={styles.main} tabIndex={-1}>
-          {children}
+          <RouteTransition>{children}</RouteTransition>
         </main>
 
         <Suspense fallback={null}>

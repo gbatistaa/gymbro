@@ -13,7 +13,10 @@ export function SideNav() {
   return (
     <aside className={styles.sideNav}>
       <Link href="/" className={styles.brandLink}>
-        <span className={styles.brandWordmark}>GYMBRO</span>
+        <span className={styles.brandWordmark}>
+          <span className={styles.brandMark} aria-hidden="true">G</span>
+          GYMBRO
+        </span>
       </Link>
 
       <nav aria-label="Navegação principal">

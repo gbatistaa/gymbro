@@ -1,4 +1,9 @@
+import type { LucideIcon } from "lucide-react";
+import type { CssVariables } from "@/lib/css-variables";
 import styles from "./ui.module.css";
+
+/** Cor fixa de cada métrica; a mesma em tile, gráfico e ícone (`--color-metric-*`). */
+export type MetricTone = "workouts" | "volume" | "streak" | "body" | "record";
 
 export type StatItem = {
   id: string;
@@ -9,6 +14,8 @@ export type StatItem = {
   meta?: string;
   /** `positive` pinta a meta em `accent`: progresso, nunca decoração. */
   metaTone?: "positive";
+  icon?: LucideIcon;
+  tone?: MetricTone;
 };
 
 type StatStripProps = {
@@ -22,27 +29,35 @@ function columnsClass(count: number): string {
   return "";
 }
 
-/** Faixa de números com régua: rótulo, valor e contexto em cada célula. */
+function toneStyle(tone: MetricTone | undefined): CssVariables | undefined {
+  return tone ? { "--tile-color": `var(--color-metric-${tone})` } : undefined;
+}
+
+/** Grade de tiles: ícone na cor da métrica, rótulo, número grande e contexto. */
 export function StatStrip({ items, label }: StatStripProps) {
   return (
     <dl className={`${styles.statStrip} ${columnsClass(items.length)}`} aria-label={label}>
-      {items.map((item) => (
-        <div key={item.id} className={styles.statCell}>
-          <dt className={styles.statLabel}>{item.label}</dt>
+      {items.map(({ id, label: itemLabel, value, unit, meta, metaTone, icon: Icon, tone }) => (
+        <div key={id} className={styles.statCell} style={toneStyle(tone)}>
+          <dt className={styles.statLabel}>
+            {Icon ? (
+              <span className={styles.statIcon} aria-hidden="true">
+                <Icon size={15} strokeWidth={2} />
+              </span>
+            ) : null}
+            {itemLabel}
+          </dt>
           <dd className={styles.statFigure}>
-            <span className={styles.statValue}>{item.value}</span>
-            {item.unit ? <span className={styles.statUnit}>{item.unit}</span> : null}
+            <span className={styles.statValue}>{value}</span>
+            {unit ? <span className={styles.statUnit}>{unit}</span> : null}
           </dd>
-          {item.meta ? (
+          {meta ? (
             <dd
-              className={[
-                styles.statMeta,
-                item.metaTone === "positive" ? styles.statMetaPositive : null,
-              ]
+              className={[styles.statMeta, metaTone === "positive" ? styles.statMetaPositive : null]
                 .filter(Boolean)
                 .join(" ")}
             >
-              {item.meta}
+              {meta}
             </dd>
           ) : null}
         </div>

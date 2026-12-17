@@ -8,7 +8,10 @@ export function TopBar() {
     <header className={styles.topBar}>
       <div className={styles.topBarInner}>
         <Link href="/" className={styles.brandLink}>
-          <span className={styles.brandWordmark}>GYMBRO</span>
+          <span className={styles.brandWordmark}>
+          <span className={styles.brandMark} aria-hidden="true">G</span>
+          GYMBRO
+        </span>
         </Link>
         <UserLink />
       </div>
