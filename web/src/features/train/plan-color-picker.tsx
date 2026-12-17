@@ -1,6 +1,6 @@
 "use client";
 
-import { Pipette } from "lucide-react";
+import { Check, Pipette } from "lucide-react";
 import { useId } from "react";
 import type { CssVariables } from "@/lib/css-variables";
 import styles from "./plans.module.css";
@@ -40,7 +40,7 @@ export function PlanColorPicker({ value, onChange }: PlanColorPickerProps) {
   const name = useId();
   const customId = useId();
   const isCustom = value !== null && !isPreset(value);
-  const customStyle: CssVariables = { "--swatch-color": isCustom ? value : "transparent" };
+  const customStyle: CssVariables | undefined = isCustom ? { "--swatch-color": value } : undefined;
 
   return (
     <fieldset className={styles.colorPicker}>
@@ -69,9 +69,7 @@ export function PlanColorPicker({ value, onChange }: PlanColorPickerProps) {
 
         <label
           htmlFor={customId}
-          className={[styles.swatch, styles.customSwatch, isCustom ? styles.swatchChecked : null]
-            .filter(Boolean)
-            .join(" ")}
+          className={styles.swatch}
           style={customStyle}
         >
           <input
@@ -82,10 +80,18 @@ export function PlanColorPicker({ value, onChange }: PlanColorPickerProps) {
             value={(isCustom ? value : CUSTOM_FALLBACK).toLowerCase()}
             onChange={(event) => onChange(event.target.value.toUpperCase())}
           />
-          <Pipette size={15} strokeWidth={1.75} aria-hidden="true" />
+          {isCustom ? <CheckMark /> : <Pipette size={15} strokeWidth={1.75} aria-hidden="true" />}
         </label>
       </div>
     </fieldset>
+  );
+}
+
+function CheckMark() {
+  return (
+    <span className={styles.swatchCheck} aria-hidden="true">
+      <Check size={16} strokeWidth={2.5} />
+    </span>
   );
 }
 
@@ -114,6 +120,7 @@ function Swatch({ name, label, color, checked, onSelect }: SwatchProps) {
         checked={checked}
         onChange={onSelect}
       />
+      {checked ? <CheckMark /> : null}
     </label>
   );
 }
