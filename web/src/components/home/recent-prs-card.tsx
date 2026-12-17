@@ -1,4 +1,7 @@
+import { Trophy } from "lucide-react";
+import { EmptyState } from "@/components/ui/empty-state";
 import { SectionLabel } from "@/components/ui/section-label";
+import { SurfaceCard } from "@/components/ui/surface-card";
 import styles from "./home.module.css";
 
 export type RecentPr = {
@@ -15,20 +18,25 @@ type RecentPrsCardProps = {
   items: readonly RecentPr[];
 };
 
-/** Recordes recentes em linhas de livro-razão, direto sobre o canvas. */
+/** Recordes recentes num grupo de linhas, cada uma com o troféu na cor de recorde. */
 export function RecentPrsCard({ sectionLabel, items }: RecentPrsCardProps) {
   return (
     <section className={styles.section}>
       <SectionLabel>{sectionLabel}</SectionLabel>
 
       {items.length === 0 ? (
-        <p className={styles.emptyText}>
-          Registre um treino com carga para acompanhar seus recordes pessoais.
-        </p>
+        <EmptyState
+          icon={Trophy}
+          title="Nenhum recorde ainda"
+          description="Registre um treino com carga para acompanhar seus recordes pessoais."
+        />
       ) : (
-        <ul className={styles.rowList}>
+        <SurfaceCard as="ul" variant="list" className={styles.rowList}>
           {items.map((item) => (
             <li key={item.id} className={styles.row}>
+              <span className={`${styles.rowIcon} ${styles.rowIconRecord}`} aria-hidden="true">
+                <Trophy size={16} strokeWidth={2} />
+              </span>
               <div className={styles.rowMain}>
                 <span className={styles.rowTitle}>{item.exerciseName}</span>
                 <span className={styles.rowMeta}>
@@ -41,7 +49,7 @@ export function RecentPrsCard({ sectionLabel, items }: RecentPrsCardProps) {
               </span>
             </li>
           ))}
-        </ul>
+        </SurfaceCard>
       )}
     </section>
   );

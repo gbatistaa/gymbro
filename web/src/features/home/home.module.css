@@ -1,14 +1,14 @@
 .screen {
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 24px;
 }
 
 .columns,
 .column {
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 28px;
   min-width: 0;
 }
 
@@ -30,31 +30,44 @@
 
 /* ---------- Próxima ficha ---------- */
 
+/* O card de ação da tela: a única superfície tingida de accent, para ser o primeiro olhar. */
 .nextCard {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
   padding: 20px;
+  border-color: color-mix(in srgb, var(--color-accent) 28%, transparent);
+  background:
+    linear-gradient(
+      150deg,
+      color-mix(in srgb, var(--color-accent) 22%, var(--color-surface)) 0%,
+      var(--color-surface) 70%
+    );
 }
 
 .nextCopy {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
   min-width: 0;
 }
 
 .nextLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: var(--text-sm);
+  font-weight: 600;
   line-height: var(--leading-sm);
-  color: var(--color-text-secondary);
+  color: var(--color-accent);
 }
 
 .nextTitle {
   margin: 0;
-  font-size: var(--text-lg);
+  font-size: var(--text-xl);
   font-weight: 600;
-  line-height: var(--leading-lg);
+  line-height: var(--leading-xl);
+  letter-spacing: -0.02em;
   color: var(--color-text-primary);
   overflow-wrap: anywhere;
 }

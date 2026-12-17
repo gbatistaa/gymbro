@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, CalendarClock } from "lucide-react";
 import { RecentPrsCard } from "@/components/home/recent-prs-card";
 import { RecentWorkoutsCard } from "@/components/home/recent-workouts-card";
 import { VolumeChartCard } from "@/components/home/volume-chart-card";
@@ -78,7 +78,10 @@ export function HomeScreen() {
           {dashboard.nextPlaylistId && dashboard.nextPlaylistName ? (
             <SurfaceCard className={styles.nextCard} aria-labelledby="next-plan-title">
               <div className={styles.nextCopy}>
-                <span className={styles.nextLabel}>Próxima ficha sugerida</span>
+                <span className={styles.nextLabel}>
+                  <CalendarClock size={15} strokeWidth={2} aria-hidden="true" />
+                  Próxima ficha sugerida
+                </span>
                 <h2 id="next-plan-title" className={styles.nextTitle}>
                   {dashboard.nextPlaylistName}
                 </h2>
