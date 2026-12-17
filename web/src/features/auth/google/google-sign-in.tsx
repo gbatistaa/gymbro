@@ -1,7 +1,5 @@
 "use client";
 
-import { ActionFace } from "@/components/ui/action-face";
-import { useAsyncAction } from "@/lib/use-async-action";
 import { useSetAtom } from "jotai";
 import { useRouter } from "next/navigation";
 import Script from "next/script";
@@ -58,7 +56,7 @@ function GoogleButton({ clientId, mode, destination }: GoogleButtonProps) {
   const router = useRouter();
   const setSession = useSetAtom(sessionAtom);
   const [scriptStatus, setScriptStatus] = useState<ScriptStatus>("loading");
-  const { state, isBusy: isSubmitting, run } = useAsyncAction({ keepSuccess: true });
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [overlayScale, setOverlayScale] = useState<{ x: number; y: number } | null>(null);
   const [measureRef, width] = useElementWidth<HTMLDivElement>();
   const slotRef = useRef<HTMLDivElement>(null);
@@ -70,13 +68,16 @@ function GoogleButton({ clientId, mode, destination }: GoogleButtonProps) {
       return;
     }
 
-    void run(() => loginWithGoogle(parsed.data), {
-      onSuccess: (user) => {
-        setSession({ user });
-        router.replace(destination);
-      },
-      onError: notifyApiError,
-    });
+    setIsSubmitting(true);
+    try {
+      const user = await loginWithGoogle(parsed.data);
+      setSession({ user });
+      router.replace(destination);
+    } catch (error) {
+      notifyApiError(error);
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   // onReady roda no carregamento do script e a cada nova montagem com ele já carregado
@@ -107,10 +108,8 @@ function GoogleButton({ clientId, mode, destination }: GoogleButtonProps) {
 
       <div className={styles.googleButton} data-ready={isReady && !isSubmitting ? "" : undefined}>
         <span className={styles.googleFace} aria-hidden="true">
-          <ActionFace state={state} pendingLabel="Entrando com Google" successLabel="Tudo certo">
-            <GoogleLogo />
-            {LABELS[mode]}
-          </ActionFace>
+          <GoogleLogo />
+          {isSubmitting ? "Entrando com Google" : LABELS[mode]}
         </span>
         {/* botão oficial do Google, invisível: recebe o clique e entrega o ID token */}
         <div

@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import Cropper, { type Area, type Point } from "react-easy-crop";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
-import { useAsyncAction } from "@/lib/use-async-action";
+import type { CropArea } from "./crop-image";
 import styles from "./profile.module.css";
 
 const MIN_ZOOM = 1;
@@ -15,19 +15,16 @@ const INITIAL_CROP: Point = { x: 0, y: 0 };
 type PhotoCropperProps = {
   /** Object URL da imagem escolhida. */
   sourceUrl: string;
-  /** Recorta e envia; rejeita em caso de falha. */
-  onSave: (area: Area) => Promise<void>;
-  /** Roda depois da animação de sucesso. */
-  onSaved: () => void;
+  isSaving: boolean;
   onCancel: () => void;
+  onSave: (area: CropArea) => void;
 };
 
 /**
  * Recorte quadrado da foto escolhida: arraste para posicionar e use o controle (ou a pinça/roda do
  * mouse) para aproximar. Nada é enviado até tocar em "Salvar".
  */
-export function PhotoCropper({ sourceUrl, onCancel, onSave, onSaved }: PhotoCropperProps) {
-  const { state, isBusy, run } = useAsyncAction();
+export function PhotoCropper({ sourceUrl, isSaving, onCancel, onSave }: PhotoCropperProps) {
   const zoomId = useId();
   const [crop, setCrop] = useState<Point>(INITIAL_CROP);
   const [zoom, setZoom] = useState(MIN_ZOOM);
@@ -40,15 +37,14 @@ export function PhotoCropper({ sourceUrl, onCancel, onSave, onSaved }: PhotoCrop
       onClose={onCancel}
       footer={
         <>
-          <Button variant="secondary" disabled={isBusy} onClick={onCancel}>
+          <Button variant="secondary" disabled={isSaving} onClick={onCancel}>
             Cancelar
           </Button>
           <Button
-            action={{ state, pendingLabel: "Salvando", successLabel: "Foto salva" }}
+            isLoading={isSaving}
+            loadingLabel="Salvando foto…"
             disabled={!area}
-            onClick={() =>
-              area && void run(() => onSave(area), { onSuccess: onSaved, onError: () => undefined })
-            }
+            onClick={() => area && onSave(area)}
           >
             Salvar
           </Button>

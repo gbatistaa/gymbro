@@ -1,27 +1,35 @@
-import { ActionFace } from "@/components/ui/action-face";
-import type { ActionState } from "@/lib/use-async-action";
 import styles from "./auth.module.css";
 
 type AuthSubmitProps = {
-  state: ActionState;
+  isSubmitting: boolean;
   idleLabel: string;
-  pendingLabel: string;
-  successLabel: string;
+  busyLabel: string;
 };
 
-export function AuthSubmit({ state, idleLabel, pendingLabel, successLabel }: AuthSubmitProps) {
-  const isBusy = state === "pending" || state === "success";
-
+export function AuthSubmit({
+  isSubmitting,
+  idleLabel,
+  busyLabel,
+}: AuthSubmitProps) {
   return (
     <button
       className={styles.submit}
       type="submit"
-      aria-busy={state === "pending" || undefined}
-      aria-disabled={isBusy || undefined}
+      disabled={isSubmitting}
+      aria-busy={isSubmitting}
     >
-      <ActionFace state={state} pendingLabel={pendingLabel} successLabel={successLabel}>
-        {idleLabel}
-      </ActionFace>
+      {isSubmitting ? (
+        <>
+          <span className={styles.bars} aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </span>
+          {busyLabel}
+        </>
+      ) : (
+        idleLabel
+      )}
     </button>
   );
 }

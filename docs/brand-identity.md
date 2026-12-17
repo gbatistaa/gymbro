@@ -271,7 +271,7 @@ toque com pelo menos 48×48px e espaçamento suficiente para evitar toques acide
 tokens `--radius-*`. `--radius-pill` só para avatar, ponto de cor e anéis do estado vazio.
 Sem borda de 1px em componentes; bordas só em controles que dependem dela (checkbox, swatch
 selecionado). Card usa `--shadow-card`; menus e diálogos `--shadow-float`; só o CTA primário
-`--shadow-accent`. Campo tem borda completa de 1px; em foco clareia para `overlay` e a borda inteira vira `accent`
+`--shadow-accent`. Campo em foco clareia para `overlay` e ganha traço de 2px em `accent` na base
 (erro: traço em `danger`). Botões e links mostram contorno de 2px em `accent` só em
 `:focus-visible` (teclado), nunca após clique ou toque.
 
@@ -349,7 +349,7 @@ anéis concêntricos, título, uma frase e uma ação útil. Os anéis se abrem 
 | Padrão | Texto `textPrimary` em card `surface`; `rule` só entre linhas de um grupo. |
 | Hover | Em dispositivos com hover, realce discreto sem depender dele para descobrir ações. |
 | Pressionado | `scale(0.97)` e fundo `overlay`/`raised` no toque (`:active`), sem esperar o clique. |
-| Foco visível | Teclado: contorno de 2px em `:focus-visible`. Campo: fundo `overlay` + borda completa em `accent`. |
+| Foco visível | Teclado: contorno de 2px em `:focus-visible`. Campo: fundo `overlay` + traço de base em `accent`. |
 | Desabilitado | Aparência distinta e estado semântico correto; manter texto legível. |
 | Carregando | Informar que a ação está em andamento e evitar envio duplicado; reservar espaço. |
 | Vazio | Uma frase clara e uma ação em `accent` ou link `info`. |

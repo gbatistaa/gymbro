@@ -1,6 +1,5 @@
 "use client";
 
-import { useAsyncAction } from "@/lib/use-async-action";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
@@ -97,7 +96,7 @@ export function PlaylistItemForm({
     note: item.note ?? "",
   });
   const [errors, setErrors] = useState<FieldErrors>({});
-  const { state, isBusy, run } = useAsyncAction();
+  const [isSaving, setIsSaving] = useState(false);
 
   function setField(field: keyof FormValues, value: string) {
     setValues((current) => ({ ...current, [field]: value }));
@@ -108,7 +107,7 @@ export function PlaylistItemForm({
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (isBusy) return;
+    if (isSaving) return;
 
     const nextErrors = validate(values);
     if (Object.keys(nextErrors).length > 0) {
@@ -118,28 +117,30 @@ export function PlaylistItemForm({
     }
 
     setErrors({});
-    void run(
-      () =>
-        request(
-          {
-            method: "PATCH",
-            url: `/api/playlists/${playlistId}/exercises/${item.id}`,
-            data: {
-              targetWeightKg: toWeight(values.targetWeightKg),
-              targetSets: toInteger(values.targetSets),
-              targetRepsMin: toInteger(values.targetRepsMin),
-              targetRepsMax: toInteger(values.targetRepsMax),
-              restSeconds: toInteger(values.restSeconds),
-              note: values.note.trim(),
-            },
+    setIsSaving(true);
+
+    try {
+      await request(
+        {
+          method: "PATCH",
+          url: `/api/playlists/${playlistId}/exercises/${item.id}`,
+          data: {
+            targetWeightKg: toWeight(values.targetWeightKg),
+            targetSets: toInteger(values.targetSets),
+            targetRepsMin: toInteger(values.targetRepsMin),
+            targetRepsMax: toInteger(values.targetRepsMax),
+            restSeconds: toInteger(values.restSeconds),
+            note: values.note.trim(),
           },
-          playlistExerciseSchema,
-        ),
-      {
-        onSuccess: onSaved,
-        onError: notifyApiError,
-      },
-    );
+        },
+        playlistExerciseSchema,
+      );
+      onSaved();
+    } catch (failure) {
+      notifyApiError(failure);
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   return (
@@ -153,14 +154,14 @@ export function PlaylistItemForm({
             type="button"
             variant="secondary"
             onClick={onCancel}
-            disabled={isBusy}
+            disabled={isSaving}
           >
             Cancelar
           </Button>
           <Button
             type="submit"
             form={`item-form-${item.id}`}
-            action={{ state, pendingLabel: "Salvando", successLabel: "Salvo" }}
+            isLoading={isSaving}
           >
             Salvar alvos
           </Button>

@@ -1,6 +1,5 @@
 "use client";
 
-import { useAsyncAction, type AsyncAction } from "@/lib/use-async-action";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
@@ -64,58 +63,55 @@ export function ImportModal({
 }: ImportModalProps) {
   const [file, setFile] = useState<File | null>(null);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
-  const uploadAction = useAsyncAction();
-  const saveAction = useAsyncAction();
-  const discardAction = useAsyncAction();
-  const restartAction = useAsyncAction();
-  const isSaving = saveAction.isBusy;
-  const isDiscarding = discardAction.isBusy || restartAction.isBusy;
+  const [isSaving, setIsSaving] = useState(false);
+  const [isDiscarding, setIsDiscarding] = useState(false);
 
   const stage = stageOf(job);
-  const isUploading = uploadAction.isBusy;
+  const isUploading = uploadProgress !== null;
 
-  function upload() {
-    if (!file) return;
+  async function upload() {
+    if (!file || isUploading) return;
     setUploadProgress(0);
 
-    void uploadAction.run(() => uploadReport(file, setUploadProgress), {
-      onSuccess: (uploaded) => {
-        setUploadProgress(null);
-        setFile(null);
-        onUploaded(uploaded);
-      },
-      onError: (failure) => {
-        setUploadProgress(null);
-        notifyBioimpedanceError(failure);
-      },
-    });
+    try {
+      const uploaded = await uploadReport(file, setUploadProgress);
+      setFile(null);
+      onUploaded(uploaded);
+    } catch (failure) {
+      notifyBioimpedanceError(failure);
+    } finally {
+      setUploadProgress(null);
+    }
   }
 
-  function save(payload: BioimpedancePayload) {
-    if (!job) return;
-    const jobId = job.id;
+  async function save(payload: BioimpedancePayload) {
+    if (!job || isSaving) return;
+    setIsSaving(true);
 
-    void saveAction.run(() => confirmImport(jobId, payload), {
-      onSuccess: () => onSaved(jobId),
-      onError: (failure) => {
-        notifyBioimpedanceError(failure);
-        if (apiErrorCode(failure) === "BIOIMPEDANCE_IMPORT_ALREADY_CONFIRMED") onSaved(jobId);
-      },
-    });
+    try {
+      await confirmImport(job.id, payload);
+      onSaved(job.id);
+    } catch (failure) {
+      notifyBioimpedanceError(failure);
+      setIsSaving(false);
+      if (apiErrorCode(failure) === "BIOIMPEDANCE_IMPORT_ALREADY_CONFIRMED") onSaved(job.id);
+    }
   }
 
   /** Remove o job no backend; `then` decide se fecha o modal ou volta para a escolha. */
-  function discard(action: AsyncAction, then: () => void) {
+  async function discard(then: () => void) {
     if (!job || isDiscarding) return;
-    const jobId = job.id;
+    setIsDiscarding(true);
 
-    void action.run(() => discardImport(jobId), {
-      onSuccess: () => {
-        onDiscarded(jobId);
-        then();
-      },
-      onError: notifyApiError,
-    });
+    try {
+      await discardImport(job.id);
+      onDiscarded(job.id);
+      then();
+    } catch (failure) {
+      notifyApiError(failure);
+    } finally {
+      setIsDiscarding(false);
+    }
   }
 
   let body: ReactNode;
@@ -131,7 +127,8 @@ export function ImportModal({
         <Button
           onClick={upload}
           disabled={!file}
-          action={{ state: uploadAction.state, pendingLabel: "Enviando", successLabel: "Laudo enviado" }}
+          isLoading={isUploading}
+          loadingLabel="Enviando laudo…"
         >
           Enviar e ler
         </Button>
@@ -141,11 +138,7 @@ export function ImportModal({
     body = <ImportProcessing job={job} />;
     footer = (
       <>
-        <Button
-          variant="ghost"
-          onClick={() => discard(discardAction, onClose)}
-          action={{ state: discardAction.state, pendingLabel: "Cancelando", successLabel: "Cancelada" }}
-        >
+        <Button variant="ghost" onClick={() => discard(onClose)} isLoading={isDiscarding}>
           Cancelar importação
         </Button>
         <Button variant="secondary" onClick={onClose}>
@@ -168,9 +161,9 @@ export function ImportModal({
       <>
         <Button
           variant="ghost"
-          onClick={() => discard(discardAction, onClose)}
+          onClick={() => discard(onClose)}
           disabled={isSaving}
-          action={{ state: discardAction.state, pendingLabel: "Descartando", successLabel: "Descartada" }}
+          isLoading={isDiscarding}
         >
           Descartar
         </Button>
@@ -178,7 +171,8 @@ export function ImportModal({
           type="submit"
           form={REVIEW_FORM_ID}
           disabled={isDiscarding}
-          action={{ state: saveAction.state, pendingLabel: "Salvando", successLabel: "Medição salva" }}
+          isLoading={isSaving}
+          loadingLabel="Salvando medição…"
         >
           Salvar medição
         </Button>
@@ -188,19 +182,10 @@ export function ImportModal({
     body = <ImportFailure job={job} onManualEntry={onManualEntry} />;
     footer = (
       <>
-        <Button
-          variant="secondary"
-          onClick={() => discard(discardAction, onClose)}
-          disabled={restartAction.isBusy}
-          action={{ state: discardAction.state, pendingLabel: "Descartando", successLabel: "Descartada" }}
-        >
+        <Button variant="secondary" onClick={() => discard(onClose)} isLoading={isDiscarding}>
           Descartar
         </Button>
-        <Button
-          onClick={() => discard(restartAction, onRestart)}
-          disabled={discardAction.isBusy}
-          action={{ state: restartAction.state, pendingLabel: "Preparando", successLabel: "Pronto" }}
-        >
+        <Button onClick={() => discard(onRestart)} disabled={isDiscarding}>
           Enviar outro PDF
         </Button>
       </>

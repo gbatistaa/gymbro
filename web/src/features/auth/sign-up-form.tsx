@@ -1,6 +1,5 @@
 "use client";
 
-import { useAsyncAction } from "@/lib/use-async-action";
 import { useSetAtom } from "jotai";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -32,7 +31,7 @@ export function SignUpForm({ next }: SignUpFormProps) {
     password: "",
   });
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  const { state, isBusy, run } = useAsyncAction({ keepSuccess: true });
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const signInHref =
     destination !== "/"
@@ -48,7 +47,7 @@ export function SignUpForm({ next }: SignUpFormProps) {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (isBusy) return;
+    if (isSubmitting) return;
 
     const parsed = signUpSchema.safeParse(values);
     if (!parsed.success) {
@@ -58,16 +57,18 @@ export function SignUpForm({ next }: SignUpFormProps) {
     }
 
     setFieldErrors({});
-    void run(() => register(parsed.data), {
-      onSuccess: (user) => {
-        setSession({ user });
-        router.replace(destination);
-      },
-      onError: (error) => {
-        setFieldErrors(toServerFieldErrors(error));
-        notifyApiError(error);
-      },
-    });
+    setIsSubmitting(true);
+
+    try {
+      const user = await register(parsed.data);
+      setSession({ user });
+      router.replace(destination);
+    } catch (error) {
+      setFieldErrors(toServerFieldErrors(error));
+      notifyApiError(error);
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -125,10 +126,9 @@ export function SignUpForm({ next }: SignUpFormProps) {
         />
 
         <AuthSubmit
-          state={state}
+          isSubmitting={isSubmitting}
           idleLabel="Criar conta"
-          pendingLabel="Criando conta"
-          successLabel="Conta criada"
+          busyLabel="Criando conta"
         />
       </form>
 

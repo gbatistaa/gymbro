@@ -1,3 +1,4 @@
+import { ChartColumn, Dumbbell, Flame, Scale } from "lucide-react";
 import type { RecentPr } from "@/components/home/recent-prs-card";
 import type { VolumeChart } from "@/components/home/volume-chart-card";
 import type { StatItem } from "@/components/ui/stat-strip";
@@ -27,6 +28,7 @@ function volumeStat(dashboard: Dashboard): StatItem {
     label: "Volume",
     value: formatCount(current),
     unit: "kg",
+    icon: ChartColumn,
     tone: "volume",
   };
 
@@ -54,7 +56,8 @@ export function weeklyStats(dashboard: Dashboard, summary: CompletionSummary): S
       label: "Treinos",
       value: formatCount(workouts),
       meta: `${formatCount(summary.totalCount)} no total`,
-        tone: "workouts",
+      icon: Dumbbell,
+      tone: "workouts",
     },
     volumeStat(dashboard),
     {
@@ -63,7 +66,8 @@ export function weeklyStats(dashboard: Dashboard, summary: CompletionSummary): S
       value: formatCount(streak),
       unit: streak === 1 ? "semana" : "semanas",
       meta: streak > 0 ? "seguidas com treino" : "registre um treino para começar",
-        tone: "streak",
+      icon: Flame,
+      tone: "streak",
     },
     {
       id: "weight",
@@ -74,7 +78,8 @@ export function weeklyStats(dashboard: Dashboard, summary: CompletionSummary): S
         weightDelta == null
           ? "sem medições no período"
           : `em ${formatCount(dashboard.weeks.length)} semanas`,
-        tone: "body",
+      icon: Scale,
+      tone: "body",
     },
   ];
 }

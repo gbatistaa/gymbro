@@ -1,6 +1,5 @@
 "use client";
 
-import { useAsyncAction } from "@/lib/use-async-action";
 import { Pencil } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
@@ -26,7 +25,7 @@ export function PlaylistHeader({ playlist, onSaved }: PlaylistHeaderProps) {
   const [color, setColor] = useState<string | null>(playlist.color ?? null);
   const [nameError, setNameError] = useState<string | null>(null);
   const [descriptionError, setDescriptionError] = useState<string | null>(null);
-  const { state, isBusy, run } = useAsyncAction();
+  const [isSaving, setIsSaving] = useState(false);
 
   const count = playlist.exercises.length;
 
@@ -41,7 +40,7 @@ export function PlaylistHeader({ playlist, onSaved }: PlaylistHeaderProps) {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (isBusy) return;
+    if (isSaving) return;
 
     const trimmedName = name.trim();
     const trimmedDescription = description.trim();
@@ -70,24 +69,24 @@ export function PlaylistHeader({ playlist, onSaved }: PlaylistHeaderProps) {
 
     setNameError(null);
     setDescriptionError(null);
-    void run(
-      () =>
-        request(
-          {
-            method: "PUT",
-            url: `/api/playlists/${playlist.id}`,
-            data: { name: trimmedName, description: trimmedDescription, color },
-          },
-          playlistSchema,
-        ),
-      {
-        onSuccess: () => {
-          setIsEditing(false);
-          onSaved();
+    setIsSaving(true);
+
+    try {
+      await request(
+        {
+          method: "PUT",
+          url: `/api/playlists/${playlist.id}`,
+          data: { name: trimmedName, description: trimmedDescription, color },
         },
-        onError: notifyApiError,
-      },
-    );
+        playlistSchema,
+      );
+      setIsEditing(false);
+      onSaved();
+    } catch (failure) {
+      notifyApiError(failure);
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   return (
@@ -125,14 +124,14 @@ export function PlaylistHeader({ playlist, onSaved }: PlaylistHeaderProps) {
                 type="button"
                 variant="secondary"
                 onClick={() => setIsEditing(false)}
-                disabled={isBusy}
+                disabled={isSaving}
               >
                 Cancelar
               </Button>
               <Button
                 type="submit"
                 form="playlist-edit-form"
-                action={{ state, pendingLabel: "Salvando", successLabel: "Salvo" }}
+                isLoading={isSaving}
               >
                 Salvar alterações
               </Button>

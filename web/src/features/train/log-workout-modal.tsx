@@ -1,6 +1,5 @@
 "use client";
 
-import { useAsyncAction } from "@/lib/use-async-action";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -62,10 +61,10 @@ type LogWorkoutFormProps = {
 function LogWorkoutForm({ plan, onLogged, onClose }: LogWorkoutFormProps) {
   const exercises = useExerciseEntries(plan.exercises.map(entryFromPlanItem));
   const [isAdding, setIsAdding] = useState(false);
-  const { state, isBusy, run } = useAsyncAction();
+  const [isSaving, setIsSaving] = useState(false);
 
   async function save() {
-    if (isBusy) return;
+    if (isSaving) return;
 
     const validated = validateEntries(exercises.entries);
     if (!validated.ok) {
@@ -75,21 +74,23 @@ function LogWorkoutForm({ plan, onLogged, onClose }: LogWorkoutFormProps) {
     }
 
     exercises.setErrors({});
-    void run(
-      () =>
-        request(
-          {
-            method: "POST",
-            url: `/api/playlists/${plan.id}/completions`,
-            data: { exercises: validated.values },
-          },
-          completionSchema,
-        ),
-      {
-        onSuccess: onLogged,
-        onError: notifyApiError,
-      },
-    );
+    setIsSaving(true);
+
+    try {
+      const completion = await request(
+        {
+          method: "POST",
+          url: `/api/playlists/${plan.id}/completions`,
+          data: { exercises: validated.values },
+        },
+        completionSchema,
+      );
+      onLogged(completion);
+    } catch (failure) {
+      notifyApiError(failure);
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   const hasExercises = exercises.entries.length > 0;
@@ -130,10 +131,10 @@ function LogWorkoutForm({ plan, onLogged, onClose }: LogWorkoutFormProps) {
           </p>
         ) : null}
         <div className={styles.logActions}>
-          <Button variant="secondary" onClick={onClose} disabled={isBusy}>
+          <Button variant="secondary" onClick={onClose} disabled={isSaving}>
             Cancelar
           </Button>
-          <Button onClick={save} action={{ state, pendingLabel: "Salvando", successLabel: "Treino salvo" }}>
+          <Button onClick={save} isLoading={isSaving}>
             {hasExercises ? "Salvar treino" : "Marcar como feito"}
           </Button>
         </div>

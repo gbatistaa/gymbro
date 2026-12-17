@@ -1,4 +1,4 @@
-import { ChevronRight, ClipboardList } from "lucide-react";
+import { ChevronRight, ClipboardList, Dumbbell } from "lucide-react";
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -47,6 +47,9 @@ export function RecentWorkoutsCard({ items, timezone }: RecentWorkoutsCardProps)
                 href={`/train/playlists/${completion.playlistId}`}
                 className={`${styles.row} ${styles.rowLink}`}
               >
+                <span className={styles.rowIcon} aria-hidden="true">
+                  <Dumbbell size={16} strokeWidth={2} />
+                </span>
                 <div className={styles.rowMain}>
                   <span className={styles.rowTitle}>{completion.playlistName}</span>
                   <span className={styles.rowMeta}>{summaryOf(completion)}</span>

@@ -1,24 +1,17 @@
 import Link from "next/link";
 import type { ComponentProps, ComponentPropsWithRef } from "react";
-import type { ActionState } from "@/lib/use-async-action";
-import { ActionFace } from "./action-face";
 import styles from "./ui.module.css";
 
 type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 type ButtonSize = "default" | "sm" | "icon";
 
-type ButtonAction = {
-  state: ActionState;
-  pendingLabel: string;
-  successLabel: string;
-};
-
 type ButtonProps = ComponentPropsWithRef<"button"> & {
   variant?: ButtonVariant;
   size?: ButtonSize;
   fullWidth?: boolean;
-  /** Anima rótulo e ícone conforme a requisição disparada pelo botão. */
-  action?: ButtonAction;
+  isLoading?: boolean;
+  /** Label read by screen readers while `isLoading`. */
+  loadingLabel?: string;
 };
 
 type ButtonLinkProps = ComponentProps<typeof Link> & {
@@ -44,15 +37,14 @@ export function Button({
   variant = "primary",
   size = "default",
   fullWidth = false,
-  action,
+  isLoading = false,
+  loadingLabel = "Carregando…",
   type = "button",
   className,
   disabled,
   children,
-  onClick,
   ...rest
 }: ButtonProps) {
-  const isBusy = action?.state === "pending" || action?.state === "success";
   const classes = [
     styles.button,
     VARIANT_CLASS[variant],
@@ -68,16 +60,12 @@ export function Button({
       {...rest}
       type={type}
       className={classes}
-      disabled={disabled}
-      aria-busy={action?.state === "pending" || undefined}
-      aria-disabled={isBusy || undefined}
-      onClick={(event) => {
-        // ocupado sem `disabled`: mantém o foco e a cor, mas não dispara de novo
-        if (isBusy) return event.preventDefault();
-        onClick?.(event);
-      }}
+      disabled={disabled || isLoading}
+      aria-busy={isLoading || undefined}
     >
-      {action ? <ActionFace {...action}>{children}</ActionFace> : children}
+      {isLoading ? <span className={styles.buttonSpinner} aria-hidden="true" /> : null}
+      {children}
+      {isLoading ? <span className={styles.srOnly}>{loadingLabel}</span> : null}
     </button>
   );
 }

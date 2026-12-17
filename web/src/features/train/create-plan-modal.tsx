@@ -1,6 +1,5 @@
 "use client";
 
-import { useAsyncAction } from "@/lib/use-async-action";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
@@ -30,12 +29,12 @@ export function CreatePlanModal({ onCreated, onClose }: CreatePlanModalProps) {
   const [description, setDescription] = useState("");
   const [color, setColor] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<PlanFieldErrors>({});
-  const { state, isBusy, run } = useAsyncAction();
+  const [isSaving, setIsSaving] = useState(false);
   const exercises = useExerciseEntries();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (isBusy) return;
+    if (isSaving) return;
 
     const validatedEntries = validateEntries(exercises.entries);
     const parsed = planFormSchema.safeParse({
@@ -67,32 +66,34 @@ export function CreatePlanModal({ onCreated, onClose }: CreatePlanModalProps) {
       return;
     }
 
-    void run(
-      () =>
-        request(
-          {
-            method: "POST",
-            url: "/api/playlists",
-            data: {
-              name: parsed.data.name,
-              description: parsed.data.description || null,
-              color: parsed.data.color,
-              exercises: parsed.data.exercises.map((entry) => ({
-                exerciseId: entry.exerciseId,
-                targetSets: entry.sets,
-                targetRepsMin: entry.reps,
-                targetRepsMax: entry.reps,
-                targetWeightKg: entry.weightKg,
-              })),
-            },
+    setIsSaving(true);
+
+    try {
+      const plan = await request(
+        {
+          method: "POST",
+          url: "/api/playlists",
+          data: {
+            name: parsed.data.name,
+            description: parsed.data.description || null,
+            color: parsed.data.color,
+            exercises: parsed.data.exercises.map((entry) => ({
+              exerciseId: entry.exerciseId,
+              targetSets: entry.sets,
+              targetRepsMin: entry.reps,
+              targetRepsMax: entry.reps,
+              targetWeightKg: entry.weightKg,
+            })),
           },
-          playlistSchema,
-        ),
-      {
-        onSuccess: (plan) => onCreated(plan.id),
-        onError: notifyApiError,
-      },
-    );
+        },
+        playlistSchema,
+      );
+      onCreated(plan.id);
+    } catch (failure) {
+      notifyApiError(failure);
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   return (
@@ -103,10 +104,10 @@ export function CreatePlanModal({ onCreated, onClose }: CreatePlanModalProps) {
       onClose={onClose}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={isBusy}>
+          <Button variant="secondary" onClick={onClose} disabled={isSaving}>
             Cancelar
           </Button>
-          <Button type="submit" form={FORM_ID} action={{ state, pendingLabel: "Criando", successLabel: "Rotina criada" }}>
+          <Button type="submit" form={FORM_ID} isLoading={isSaving}>
             Criar rotina
           </Button>
         </>
