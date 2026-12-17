@@ -4,6 +4,7 @@ import { CalendarCheck, ClipboardList, Dumbbell, LogOut, Pencil } from "lucide-r
 import { useSetAtom } from "jotai";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { ActionFace } from "@/components/ui/action-face";
 import { Button } from "@/components/ui/button";
 import { DataRow } from "@/components/ui/data-row";
 import { ErrorState } from "@/components/ui/error-state";
@@ -17,6 +18,7 @@ import { completionSummarySchema, type CompletionSummary } from "@/contracts/com
 import { playlistSummarySchema } from "@/contracts/playlist";
 import type { ProfilePhoto } from "@/contracts/user";
 import { logout } from "@/features/auth/api";
+import { useAsyncAction } from "@/lib/use-async-action";
 import { formatCount, formatDate } from "@/lib/format";
 import { request } from "@/lib/http";
 import { notifySuccess } from "@/lib/notify";
@@ -52,7 +54,7 @@ export function ProfileScreen() {
   const setSession = useSetAtom(sessionAtom);
   const { data, error, isLoading, reload } = useResource("profile", loadProfile);
   const [isEditing, setIsEditing] = useState(false);
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const logoutAction = useAsyncAction({ keepSuccess: true });
 
   if (isLoading) {
     return (
@@ -85,16 +87,13 @@ export function ProfileScreen() {
     reload();
   }
 
-  async function handleLogout() {
-    if (isLoggingOut) return;
-    setIsLoggingOut(true);
-
-    try {
-      await logout();
-    } finally {
+  /** Limpa a sessão e troca de tela só depois da animação de saída terminar. */
+  function handleLogout() {
+    function leave() {
       setSession(null);
       router.replace("/signin");
     }
+    void logoutAction.run(logout, { onSuccess: leave, onError: leave });
   }
 
   return (
@@ -169,11 +168,13 @@ export function ProfileScreen() {
           variant="secondary"
           className={styles.logoutButton}
           fullWidth
-          isLoading={isLoggingOut}
           onClick={handleLogout}
+          aria-busy={logoutAction.state === "pending" || undefined}
         >
-          <LogOut size={16} strokeWidth={1.75} aria-hidden="true" />
-          Sair da conta
+          <ActionFace state={logoutAction.state} pendingLabel="Saindo" successLabel="Até logo">
+            <LogOut size={16} strokeWidth={1.75} aria-hidden="true" />
+            Sair da conta
+          </ActionFace>
         </Button>
       </section>
 

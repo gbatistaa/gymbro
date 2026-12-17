@@ -204,6 +204,25 @@
   animation: spin 600ms linear infinite;
 }
 
+.actionWidth {
+  display: inline-flex;
+  justify-content: center;
+}
+
+.actionInner {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.actionFace {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 @keyframes spin {
   to {
     transform: rotate(360deg);
@@ -1222,8 +1241,8 @@
   width: 26px;
   height: 26px;
   border-radius: 6px;
-  background: color-mix(in srgb, var(--tile-color) 16%, transparent);
-  color: var(--tile-color);
+  background: color-mix(in srgb, var(--color-accent) 16%, transparent);
+  color: var(--color-accent);
 }
 
 .statFigure {

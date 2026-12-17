@@ -168,13 +168,13 @@
   width: 36px;
   height: 36px;
   border-radius: var(--radius-control);
-  background: color-mix(in srgb, var(--color-metric-workouts) 14%, transparent);
-  color: var(--color-metric-workouts);
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  color: var(--color-accent);
 }
 
 .rowIconRecord {
-  background: color-mix(in srgb, var(--color-metric-record) 14%, transparent);
-  color: var(--color-metric-record);
+  background: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  color: var(--color-accent);
 }
 
 .rowMain {
