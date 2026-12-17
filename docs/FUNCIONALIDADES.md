@@ -6,7 +6,7 @@ Baseado apenas no schema atual (`V1__init.sql`). Cada bloco indica **o que o bac
 
 | Tabela | Papel | Campos-chave |
 |---|---|---|
-| `exercises` | catálogo de exercícios | `name`, `primary_muscle`, `secondary_muscle` |
+| `exercises` | exercícios cadastrados pelo próprio usuário (sem catálogo global) | `user_id`, `name`, `primary_muscle`, `secondary_muscle` |
 | `playlists` | template/rotina de treino | `name` |
 | `playlist_exercise` | composição ordenada da rotina | `order_index`, `target_sets`, FK playlist/exercise |
 | `workout_session` | execução de uma rotina | `started_at`, `ended_at`, `total_volume`, FK playlist |
@@ -20,14 +20,14 @@ Baseado apenas no schema atual (`V1__init.sql`). Cada bloco indica **o que o bac
 
 ## 2. Domínio: Exercícios
 
-### 2.1 Catálogo pesquisável e semeado
-- **Backend:** `GET /api/v1/exercises?q=&muscle=&page=`, paginação, busca case/acento-insensível (trigram no Postgres), seed Flyway com ~100 exercícios.
+### 2.1 Biblioteca pessoal e pesquisável
+- **Backend:** `GET /api/exercises?q=&muscle=&page=`, paginação, busca case-insensível. Cada exercício pertence a um usuário; não há exercícios prontos nem seed de catálogo. Quem usa cadastra os próprios exercícios à mão.
 - **Interface:** autocomplete no momento de montar a rotina, filtro por músculo, agrupamento por grupo muscular, criação inline de exercício novo.
 - **Tabelas:** `exercises`.
 
 ### 2.2 Deduplicação e normalização
 - **Backend:** detecção de duplicata por nome normalizado (`Supino reto` vs `supino reto `) e alias/variação do mesmo movimento.
-- **Interface:** ao digitar, avisa "já existe, usar este?" em vez de criar lixo no catálogo.
+- **Interface:** ao digitar, avisa "já existe, usar este?" em vez de criar duplicata na biblioteca do usuário.
 - **Tabelas:** `exercises`.
 
 ### 2.3 Estatísticas por exercício
