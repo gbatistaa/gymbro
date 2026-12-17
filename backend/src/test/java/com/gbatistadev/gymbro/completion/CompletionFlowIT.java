@@ -46,8 +46,9 @@ class CompletionFlowIT {
     @Test
     @DisplayName("logs the exercises done with a plan and feeds volume and PRs on the dashboard")
     void shouldLogExercisesAndFeedDashboard() throws Exception {
-        String auth = bearer(createUser());
-        Exercise bench = createExercise("Bench");
+        UserDto owner = createUser();
+        String auth = bearer(owner);
+        Exercise bench = createExercise(owner.getId(), "Bench");
         String playlistId = createPlaylist(auth, "Upper");
 
         String body = """
@@ -81,8 +82,9 @@ class CompletionFlowIT {
     @Test
     @DisplayName("rejects a logged exercise with invalid sets")
     void shouldValidateLoggedExercises() throws Exception {
-        String auth = bearer(createUser());
-        Exercise squat = createExercise("Squat");
+        UserDto owner = createUser();
+        String auth = bearer(owner);
+        Exercise squat = createExercise(owner.getId(), "Squat");
         String playlistId = createPlaylist(auth, "Legs");
 
         mockMvc.perform(post("/api/playlists/{id}/completions", playlistId)
@@ -98,8 +100,9 @@ class CompletionFlowIT {
     @Test
     @DisplayName("creates a plan already listing exercises with weight, sets, reps and muscle")
     void shouldCreatePlanWithExercises() throws Exception {
-        String auth = bearer(createUser());
-        Exercise row = createExercise("Row");
+        UserDto owner = createUser();
+        String auth = bearer(owner);
+        Exercise row = createExercise(owner.getId(), "Row");
 
         MvcResult created = mockMvc.perform(post("/api/playlists")
                 .header(HttpHeaders.AUTHORIZATION, auth)
@@ -176,8 +179,9 @@ class CompletionFlowIT {
     @Test
     @DisplayName("deletes a routine and its done markers, keeping the logged workout history")
     void shouldDeleteRoutineKeepingHistory() throws Exception {
-        String auth = bearer(createUser());
-        Exercise bench = createExercise("Bench");
+        UserDto owner = createUser();
+        String auth = bearer(owner);
+        Exercise bench = createExercise(owner.getId(), "Bench");
         String playlistId = createPlaylist(auth, "Doomed");
 
         mockMvc.perform(post("/api/playlists/{id}/completions", playlistId)
@@ -208,8 +212,9 @@ class CompletionFlowIT {
         return JsonPath.read(result.getResponse().getContentAsString(), "$.id");
     }
 
-    private Exercise createExercise(String prefix) {
+    private Exercise createExercise(UUID userId, String prefix) {
         Exercise exercise = new Exercise();
+        exercise.setUserId(userId);
         exercise.setName(prefix + "-" + UUID.randomUUID());
         exercise.setPrimaryMuscle("Costas");
         return exerciseRepository.save(exercise);
