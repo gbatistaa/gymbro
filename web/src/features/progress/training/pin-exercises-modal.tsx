@@ -1,5 +1,6 @@
 "use client";
 
+import { useAsyncAction } from "@/lib/use-async-action";
 import { Check, X } from "lucide-react";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -32,7 +33,7 @@ export function PinExercisesModal({ initial, onSaved, onClose }: PinExercisesMod
     initial.map(({ exerciseId, name, primaryMuscle }) => ({ exerciseId, name, primaryMuscle })),
   );
   const [search, setSearch] = useState("");
-  const [isSaving, setIsSaving] = useState(false);
+  const { state, isBusy, run } = useAsyncAction();
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
 
   const candidates = useResource(`progress:pin-candidates:${debouncedSearch}`, () =>
@@ -56,18 +57,14 @@ export function PinExercisesModal({ initial, onSaved, onClose }: PinExercisesMod
     );
   }
 
-  async function handleSave() {
-    if (isSaving) return;
-    setIsSaving(true);
-    try {
-      const saved = await savePinnedExercises(selected.map((item) => item.exerciseId));
-      notifySuccess(saved.length > 0 ? "Exercícios fixados atualizados." : "Nenhum exercício fixado.");
-      onSaved(saved);
-    } catch (failure) {
-      notifyApiError(failure);
-    } finally {
-      setIsSaving(false);
-    }
+  function handleSave() {
+    void run(() => savePinnedExercises(selected.map((item) => item.exerciseId)), {
+      onSuccess: (saved) => {
+        notifySuccess(saved.length > 0 ? "Exercícios fixados atualizados." : "Nenhum exercício fixado.");
+        onSaved(saved);
+      },
+      onError: notifyApiError,
+    });
   }
 
   return (
@@ -77,10 +74,10 @@ export function PinExercisesModal({ initial, onSaved, onClose }: PinExercisesMod
       onClose={onClose}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={isSaving}>
+          <Button variant="secondary" onClick={onClose} disabled={isBusy}>
             Cancelar
           </Button>
-          <Button onClick={handleSave} isLoading={isSaving}>
+          <Button onClick={handleSave} action={{ state, pendingLabel: "Salvando", successLabel: "Salvo" }}>
             Salvar
           </Button>
         </>

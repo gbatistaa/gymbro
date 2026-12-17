@@ -10,14 +10,15 @@ import { exerciseSchema, type Exercise } from "@/contracts/exercise";
 import { pageSchema } from "@/contracts/page";
 import { MuscleBadge } from "@/features/exercises/muscle-badge";
 import { request } from "@/lib/http";
+import type { ActionState } from "@/lib/use-async-action";
 import { useResource } from "@/lib/use-resource";
 import styles from "./plans.module.css";
 
 type ExerciseSearchProps = {
   /** Exercícios já escolhidos; ficam ocultos dos resultados. */
   excludedIds: ReadonlySet<string>;
-  /** Id do exercício sendo adicionado, quando assíncrono. */
-  pendingId?: string | null;
+  /** Exercício sendo adicionado e o estado da requisição, quando assíncrono. */
+  action?: { id: string | null; state: ActionState };
   onSelect: (exercise: Exercise) => void;
 };
 
@@ -38,7 +39,7 @@ function loadExercises(query: string): Promise<Exercise[]> {
 }
 
 /** Busca na biblioteca de exercícios. Novos exercícios são criados na aba Exercícios de Treinar. */
-export function ExerciseSearch({ excludedIds, pendingId = null, onSelect }: ExerciseSearchProps) {
+export function ExerciseSearch({ excludedIds, action, onSelect }: ExerciseSearchProps) {
   const [query, setQuery] = useState("");
   const [submittedQuery, setSubmittedQuery] = useState("");
 
@@ -51,6 +52,7 @@ export function ExerciseSearch({ excludedIds, pendingId = null, onSelect }: Exer
     setSubmittedQuery(query.trim());
   }
 
+  const isAdding = action?.state === "pending" || action?.state === "success";
   const visible = (results.data ?? []).filter((exercise) => !excludedIds.has(exercise.id));
 
   return (
@@ -89,8 +91,14 @@ export function ExerciseSearch({ excludedIds, pendingId = null, onSelect }: Exer
               <Button
                 variant="secondary"
                 aria-label={`Adicionar ${exercise.name}`}
-                isLoading={pendingId === exercise.id}
-                disabled={pendingId !== null && pendingId !== exercise.id}
+                action={
+                  action && {
+                    state: action.id === exercise.id ? action.state : "idle",
+                    pendingLabel: "Adicionando",
+                    successLabel: "Adicionado",
+                  }
+                }
+                disabled={isAdding && action?.id !== exercise.id}
                 onClick={() => onSelect(exercise)}
               >
                 <Plus size={15} strokeWidth={2} aria-hidden="true" />

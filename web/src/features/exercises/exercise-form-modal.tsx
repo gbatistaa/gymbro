@@ -1,5 +1,6 @@
 "use client";
 
+import { useAsyncAction } from "@/lib/use-async-action";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { ChipPicker } from "@/components/ui/chip-picker";
@@ -78,7 +79,7 @@ export function ExerciseFormModal({ exercise, onSaved, onClose }: ExerciseFormMo
   const [equipment, setEquipment] = useState<string | null>(exercise?.equipment ?? null);
   const [description, setDescription] = useState(exercise?.description ?? "");
   const [errors, setErrors] = useState<ExerciseFieldErrors>({});
-  const [isSaving, setIsSaving] = useState(false);
+  const { state, isBusy, run } = useAsyncAction();
 
   function clearError(field: ExerciseField) {
     setErrors((current) => (current[field] ? { ...current, [field]: undefined } : current));
@@ -92,7 +93,7 @@ export function ExerciseFormModal({ exercise, onSaved, onClose }: ExerciseFormMo
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (isSaving) return;
+    if (isBusy) return;
 
     const parsed = exerciseFormSchema.safeParse({
       name,
@@ -109,15 +110,14 @@ export function ExerciseFormModal({ exercise, onSaved, onClose }: ExerciseFormMo
     }
 
     setErrors({});
-    setIsSaving(true);
-
-    try {
-      onSaved(await saveExercise(parsed.data, exercise?.id ?? null));
-    } catch (failure) {
-      notifyApiError(failure);
-    } finally {
-      setIsSaving(false);
-    }
+    void run(
+      () =>
+        saveExercise(parsed.data, exercise?.id ?? null),
+      {
+        onSuccess: onSaved,
+        onError: notifyApiError,
+      },
+    );
   }
 
   return (
@@ -132,10 +132,10 @@ export function ExerciseFormModal({ exercise, onSaved, onClose }: ExerciseFormMo
       onClose={onClose}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={isSaving}>
+          <Button variant="secondary" onClick={onClose} disabled={isBusy}>
             Cancelar
           </Button>
-          <Button type="submit" form={FORM_ID} isLoading={isSaving}>
+          <Button type="submit" form={FORM_ID} action={{ state, pendingLabel: "Salvando", successLabel: isEditing ? "Salvo" : "Exercício criado" }}>
             {isEditing ? "Salvar alterações" : "Criar exercício"}
           </Button>
         </>

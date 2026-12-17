@@ -34,7 +34,6 @@ export function PlanList() {
   const [isCreating, setIsCreating] = useState(false);
   const [logTarget, setLogTarget] = useState<PlaylistSummary | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<PlaylistSummary | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
 
   const { data, error, isLoading, reload } = useResource("plans", () =>
     request({ url: "/api/playlists" }, playlistSummarySchema.array()),
@@ -49,23 +48,6 @@ export function PlanList() {
       reload();
     } catch (failure) {
       notifyApiError(failure);
-    }
-  }
-
-  async function deletePlan() {
-    if (!deleteTarget || isDeleting) return;
-
-    setIsDeleting(true);
-    try {
-      await requestMaybe({ method: "DELETE", url: `/api/playlists/${deleteTarget.id}` }, z.unknown());
-      notifySuccess(`"${deleteTarget.name}" excluída.`);
-      setDeleteTarget(null);
-      reload();
-    } catch (failure) {
-      setDeleteTarget(null);
-      notifyApiError(failure);
-    } finally {
-      setIsDeleting(false);
     }
   }
 
@@ -148,8 +130,20 @@ export function PlanList() {
           title="Excluir esta ficha?"
           description={`"${deleteTarget.name}" será excluída em definitivo. Os treinos que você já registrou continuam no seu histórico e no Progresso.`}
           confirmLabel="Excluir"
-          isConfirming={isDeleting}
-          onConfirm={deletePlan}
+          pendingLabel="Excluindo"
+          successLabel="Excluída"
+          onConfirm={() =>
+            requestMaybe({ method: "DELETE", url: `/api/playlists/${deleteTarget.id}` }, z.unknown())
+          }
+          onConfirmed={() => {
+            notifySuccess(`"${deleteTarget.name}" excluída.`);
+            setDeleteTarget(null);
+            reload();
+          }}
+          onError={(failure) => {
+            setDeleteTarget(null);
+            notifyApiError(failure);
+          }}
           onCancel={() => setDeleteTarget(null)}
         />
       ) : null}

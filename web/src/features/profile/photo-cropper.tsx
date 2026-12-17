@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import Cropper, { type Area, type Point } from "react-easy-crop";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
-import type { CropArea } from "./crop-image";
+import { useAsyncAction } from "@/lib/use-async-action";
 import styles from "./profile.module.css";
 
 const MIN_ZOOM = 1;
@@ -15,16 +15,19 @@ const INITIAL_CROP: Point = { x: 0, y: 0 };
 type PhotoCropperProps = {
   /** Object URL da imagem escolhida. */
   sourceUrl: string;
-  isSaving: boolean;
+  /** Recorta e envia; rejeita em caso de falha. */
+  onSave: (area: Area) => Promise<void>;
+  /** Roda depois da animação de sucesso. */
+  onSaved: () => void;
   onCancel: () => void;
-  onSave: (area: CropArea) => void;
 };
 
 /**
  * Recorte quadrado da foto escolhida: arraste para posicionar e use o controle (ou a pinça/roda do
  * mouse) para aproximar. Nada é enviado até tocar em "Salvar".
  */
-export function PhotoCropper({ sourceUrl, isSaving, onCancel, onSave }: PhotoCropperProps) {
+export function PhotoCropper({ sourceUrl, onCancel, onSave, onSaved }: PhotoCropperProps) {
+  const { state, isBusy, run } = useAsyncAction();
   const zoomId = useId();
   const [crop, setCrop] = useState<Point>(INITIAL_CROP);
   const [zoom, setZoom] = useState(MIN_ZOOM);
@@ -37,14 +40,15 @@ export function PhotoCropper({ sourceUrl, isSaving, onCancel, onSave }: PhotoCro
       onClose={onCancel}
       footer={
         <>
-          <Button variant="secondary" disabled={isSaving} onClick={onCancel}>
+          <Button variant="secondary" disabled={isBusy} onClick={onCancel}>
             Cancelar
           </Button>
           <Button
-            isLoading={isSaving}
-            loadingLabel="Salvando foto…"
+            action={{ state, pendingLabel: "Salvando", successLabel: "Foto salva" }}
             disabled={!area}
-            onClick={() => area && onSave(area)}
+            onClick={() =>
+              area && void run(() => onSave(area), { onSuccess: onSaved, onError: () => undefined })
+            }
           >
             Salvar
           </Button>
