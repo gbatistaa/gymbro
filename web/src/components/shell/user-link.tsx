@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { initialsOf } from "@/lib/initials";
+import { clearCachedPhoto } from "@/lib/profile-photo-cache";
 import { profilePhotoAtom } from "@/stores/profile-photo";
 import { sessionAtom } from "@/stores/session";
 import styles from "./shell.module.css";
@@ -39,7 +40,10 @@ export function UserLink({ className }: UserLinkProps) {
             // link assinado e temporário do bucket; GIF precisa chegar intacto para animar
             unoptimized
             className={styles.avatarCircleImage}
-            onError={() => setFailedUrl(visiblePhotoUrl)}
+            onError={() => {
+              clearCachedPhoto();
+              setFailedUrl(visiblePhotoUrl);
+            }}
           />
         ) : (
           initialsOf(user?.name)

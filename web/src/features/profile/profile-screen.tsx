@@ -19,6 +19,7 @@ import { playlistSummarySchema } from "@/contracts/playlist";
 import type { ProfilePhoto } from "@/contracts/user";
 import { logout } from "@/features/auth/api";
 import { formatCount, formatDate } from "@/lib/format";
+import { clearCachedPhoto } from "@/lib/profile-photo-cache";
 import { request } from "@/lib/http";
 import { notifySuccess } from "@/lib/notify";
 import { useResource } from "@/lib/use-resource";
@@ -89,6 +90,7 @@ export function ProfileScreen() {
   /** Encerra a sessão e troca de tela; chamado só depois da animação de sucesso do modal. */
   function leaveSession() {
     setSession(null);
+    clearCachedPhoto();
     router.replace("/signin");
   }
 

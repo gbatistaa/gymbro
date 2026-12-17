@@ -4,6 +4,7 @@ import axios, {
 } from "axios";
 import type { z } from "zod";
 import { env } from "@/lib/env";
+import { clearCachedPhoto } from "@/lib/profile-photo-cache";
 import { SESSION_STORAGE_KEY } from "@/stores/session";
 
 export const http = axios.create({
@@ -32,6 +33,7 @@ function redirectToSignIn() {
   if (typeof window === "undefined") return;
 
   window.localStorage.removeItem(SESSION_STORAGE_KEY);
+  clearCachedPhoto();
 
   const { pathname, search } = window.location;
   if (pathname === "/signin" || pathname === "/signup") return;

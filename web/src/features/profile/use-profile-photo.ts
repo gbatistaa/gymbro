@@ -4,6 +4,7 @@ import { useSetAtom } from "jotai";
 import { useState } from "react";
 import { profilePhotoFileSchema, type ProfilePhoto } from "@/contracts/user";
 import { notifySuccess, notifyValidation } from "@/lib/notify";
+import { clearCachedPhoto } from "@/lib/profile-photo-cache";
 import { profilePhotoAtom } from "@/stores/profile-photo";
 import { notifyProfilePhotoError } from "./notify-profile-photo-error";
 import { removeProfilePhoto, uploadProfilePhoto } from "./photo-api";
@@ -75,6 +76,9 @@ export function useProfilePhoto(initialPhoto: ProfilePhoto | null): ProfilePhoto
     isBusy,
     upload,
     remove,
-    markImageFailed: () => setFailedUrl(photo?.url ?? null),
+    markImageFailed: () => {
+      clearCachedPhoto();
+      setFailedUrl(photo?.url ?? null);
+    },
   };
 }
