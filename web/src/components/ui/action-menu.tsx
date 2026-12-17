@@ -8,6 +8,8 @@ export type ActionMenuItem = {
   label: string;
   onSelect: () => void;
   tone?: "default" | "danger";
+  /** Ação indisponível no momento (ex.: enquanto outra operação mexe no mesmo item). */
+  disabled?: boolean;
 };
 
 type ActionMenuProps = {
@@ -72,6 +74,7 @@ export function ActionMenu({ label, items }: ActionMenuProps) {
               ]
                 .filter(Boolean)
                 .join(" ")}
+              disabled={item.disabled}
               onClick={() => choose(item)}
             >
               {item.label}

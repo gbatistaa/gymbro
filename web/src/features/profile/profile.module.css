@@ -1,7 +1,7 @@
 .screen {
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 28px;
 }
 
 .section {
@@ -12,22 +12,32 @@
 
 /* ---------- Hero ---------- */
 
+/* Card de identidade: avatar, nome e a ação de editar numa linha só. */
 .hero {
-  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 20px;
   padding: 20px;
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
+  background:
+    radial-gradient(
+      140% 100% at 0% 0%,
+      color-mix(in srgb, var(--color-accent) 14%, transparent),
+      transparent 60%
+    ),
+    var(--color-surface);
 }
 
 .heroTop {
   display: flex;
   align-items: center;
   gap: 16px;
+}
+
+.heroTop .identity {
+  flex: 1;
+}
+
+.editButton {
+  flex: none;
 }
 
 .avatar {
@@ -41,11 +51,10 @@
   border-radius: 50%;
   cursor: pointer;
   background: var(--color-raised);
-  border: 1px solid var(--color-border);
-  color: var(--color-text-secondary);
-  font-family: var(--font-mono);
-  font-size: 22px;
-  font-weight: 500;
+  border: 2px solid color-mix(in srgb, var(--color-accent) 55%, transparent);
+  color: var(--color-text-primary);
+  font-size: var(--text-lg);
+  font-weight: 600;
 }
 
 /* ---------- Photo ---------- */
@@ -61,7 +70,7 @@
   flex: none;
 }
 
-.avatarWrap:focus-within .avatar {
+.avatarWrap:has(:focus-visible) .avatar {
   outline: 2px solid var(--color-accent);
   outline-offset: 3px;
 }
@@ -90,7 +99,7 @@
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  border: 2px solid var(--color-surface);
+  border: 2px solid var(--color-canvas);
   background: var(--color-text-primary);
   color: var(--color-canvas);
 }
@@ -138,54 +147,25 @@
 
 .name {
   margin: 0;
-  font-size: 19px;
+  font-size: var(--text-lg);
   font-weight: 600;
-  line-height: 26px;
+  line-height: var(--leading-md);
   color: var(--color-text-primary);
   overflow-wrap: anywhere;
 }
 
 .username {
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--color-text-muted);
   overflow-wrap: anywhere;
 }
 
 /* ---------- Details ---------- */
 
-.details {
-  margin: 0;
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
-}
-
-.detailRow {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 12px 16px;
-}
-
-.detailRow + .detailRow {
-  border-top: 1px solid var(--color-rule);
-}
-
-.detailLabel {
-  font-size: 13px;
-  line-height: 18px;
-  color: var(--color-text-muted);
-}
-
-.detailValue {
-  margin: 0;
-  font-size: 15px;
-  line-height: 20px;
-  color: var(--color-text-primary);
-  overflow-wrap: anywhere;
+/* Sair é uma ação de saída, não destrutiva: texto em danger para ser achado, sem fundo vermelho. */
+.logoutButton {
+  color: var(--color-danger);
 }
 
 /* ---------- Edit form ---------- */
@@ -213,8 +193,7 @@
 }
 
 .viewer::backdrop {
-  background: rgb(4 6 5 / 0.86);
-  backdrop-filter: blur(6px);
+  background: rgb(9 9 11 / 0.92);
 }
 
 .viewerFrame {
@@ -236,7 +215,7 @@
   inset: 0;
   display: grid;
   place-items: center;
-  background: rgb(4 6 5 / 0.55);
+  background: rgb(9 9 11 / 0.55);
   color: var(--color-text-primary);
 }
 
@@ -249,22 +228,22 @@
   gap: 8px;
 }
 
+/* Superfície opaca e seca sobre a foto: sem vidro, alvo de 48×48px. */
 .viewerFab {
   display: inline-grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid rgb(255 255 255 / 0.18);
-  border-radius: 999px;
-  background: rgb(4 6 5 / 0.62);
+  width: var(--tap-target-min);
+  height: var(--tap-target-min);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-raised);
   color: var(--color-text-primary);
-  backdrop-filter: blur(8px);
   cursor: pointer;
-  transition: background-color 120ms ease-out;
+  transition: border-color 120ms ease-out;
 }
 
 .viewerFab:hover:not(:disabled) {
-  background: rgb(4 6 5 / 0.85);
+  background: var(--color-overlay);
 }
 
 .viewerFab:disabled {
@@ -288,7 +267,7 @@
   aspect-ratio: 1;
   width: 100%;
   overflow: hidden;
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-panel);
   background: var(--color-raised);
   touch-action: none;
 }
@@ -302,7 +281,8 @@
 
 .cropZoomLabel {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-xs);
   color: var(--color-text-secondary);
 }
 

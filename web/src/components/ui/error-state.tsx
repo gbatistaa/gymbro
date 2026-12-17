@@ -1,5 +1,6 @@
 import { AlertCircle } from "lucide-react";
 import { Button } from "./button";
+import { StateVisual } from "./state-visual";
 import styles from "./ui.module.css";
 
 type ErrorStateProps = {
@@ -15,11 +16,7 @@ export function ErrorState({
 }: ErrorStateProps) {
   return (
     <div className={`${styles.state} ${styles.stateError}`} role="alert">
-      <AlertCircle
-        className={styles.stateIcon}
-        size={20}
-        aria-hidden="true"
-      />
+      <StateVisual icon={AlertCircle} />
       <p className={styles.stateTitle}>{message}</p>
       {onRetry ? (
         <div className={styles.stateAction}>

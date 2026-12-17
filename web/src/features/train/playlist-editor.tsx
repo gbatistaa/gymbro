@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ClipboardCheck, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, ClipboardCheck, ListChecks, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -266,6 +266,7 @@ export function PlaylistEditor({ playlistId }: { playlistId: string }) {
 
       {items.length === 0 ? (
         <EmptyState
+          icon={ListChecks}
           title="Ficha sem exercícios"
           description="Adicione o primeiro exercício para estruturar sua ficha de treino."
           action={

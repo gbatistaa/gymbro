@@ -221,7 +221,7 @@ class ExerciseOwnershipIT {
         createExerciseWithMuscle(userA.getId(), "M2", "peito");
         createExerciseWithMuscle(userB.getId(), "M3", "Panturrilha");
 
-        // "Peito" e "peito" do mesmo usuário viram uma única entrada; o de outro usuário não aparece
+        // "Peito" e "peito" do mesmo usuário viram uma única entrada; o músculo de outro usuário não aparece
         mockMvc.perform(get("/api/exercises/muscles")
                 .header(HttpHeaders.AUTHORIZATION, bearer(userA)))
             .andExpect(status().isOk())

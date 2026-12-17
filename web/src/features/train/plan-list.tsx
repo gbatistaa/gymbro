@@ -1,13 +1,12 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { ClipboardList, Plus } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { ListToolbar } from "@/components/ui/list-toolbar";
-import { PrimaryButton } from "@/components/ui/primary-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Completion } from "@/contracts/completion";
 import { playlistSchema, playlistSummarySchema, type PlaylistSummary } from "@/contracts/playlist";
@@ -98,12 +97,14 @@ export function PlanList() {
         <ErrorState message={error ?? "Não foi possível carregar suas fichas."} onRetry={reload} />
       ) : plans.length === 0 ? (
         <EmptyState
+          icon={ClipboardList}
           title="Nenhuma ficha de treino ainda"
           description="Crie uma ficha com seus exercícios, cargas, séries e repetições."
           action={
-            <PrimaryButton icon={<Plus size={16} strokeWidth={2} />} onClick={() => setIsCreating(true)}>
+            <Button onClick={() => setIsCreating(true)}>
+              <Plus size={16} strokeWidth={2} aria-hidden="true" />
               Criar primeira ficha
-            </PrimaryButton>
+            </Button>
           }
         />
       ) : (

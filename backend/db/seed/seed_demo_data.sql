@@ -106,7 +106,7 @@ WHERE user_id = (SELECT user_id FROM seed_ctx)
       ('Tríceps corda'), ('Elevação pélvica'), ('Crucifixo máquina'), ('Face pull')) AS v (name));
 
 -- ---------------------------------------------------------------------------------------------
--- Exercícios próprios do usuário (o catálogo global já traz os demais)
+-- Exercícios do usuário de demonstração: todos cadastrados à mão, como no app
 -- ---------------------------------------------------------------------------------------------
 
 INSERT INTO exercises (id, created_at, name, primary_muscle, secondary_muscle, equipment, increment_kg,
@@ -123,7 +123,21 @@ FROM (VALUES
     ('Tríceps corda',     'Tríceps', NULL,      'Cabo',     2.5),
     ('Elevação pélvica',  'Glúteos', 'Quadríceps',  'Barra',    5.0),
     ('Crucifixo máquina', 'Peito',  'Ombro',    'Máquina',  5.0),
-    ('Face pull',         'Ombro',  'Costas',   'Cabo',     2.5)
+    ('Face pull',         'Ombro',  'Costas',   'Cabo',     2.5),
+    ('Agachamento livre', 'Quadríceps', 'Glúteos', 'Barra', 2.5),
+    ('Supino reto', 'Peito', 'Tríceps', 'Barra', 2.5),
+    ('Supino inclinado', 'Peito', 'Ombro', 'Barra', 2.5),
+    ('Levantamento terra', 'Costas', 'Quadríceps', 'Barra', 2.5),
+    ('Remada curvada', 'Costas', 'Bíceps', 'Barra', 2.5),
+    ('Puxada alta', 'Costas', 'Bíceps', 'Máquina', 5.0),
+    ('Desenvolvimento militar', 'Ombro', 'Tríceps', 'Barra', 2.5),
+    ('Elevação lateral', 'Ombro', NULL, 'Halteres', 2.0),
+    ('Rosca direta', 'Bíceps', 'Antebraço', 'Barra', 2.5),
+    ('Rosca alternada', 'Bíceps', 'Antebraço', 'Halteres', 2.0),
+    ('Tríceps testa', 'Tríceps', NULL, 'Barra', 2.5),
+    ('Leg press', 'Quadríceps', 'Glúteos', 'Máquina', 5.0),
+    ('Cadeira extensora', 'Quadríceps', NULL, 'Máquina', 5.0),
+    ('Mesa flexora', 'Quadríceps', NULL, 'Máquina', 5.0)
 ) AS v (name, primary_muscle, secondary_muscle, equipment, increment_kg)
 ON CONFLICT DO NOTHING;
 
@@ -172,12 +186,10 @@ FROM (VALUES
     ('D', 6, 'Puxada alta',             3, 10, 12,  75, 50.0, NULL)
 ) AS b (code, ord, exercise_name, sets, rmin, rmax, rest, base_kg, note)
 JOIN LATERAL (
-    -- exercício do próprio usuário tem prioridade sobre o global de mesmo nome
     SELECT x.id, x.increment_kg
     FROM exercises x
     WHERE lower(trim(x.name)) = lower(trim(b.exercise_name))
-      AND (x.user_id IS NULL OR x.user_id = (SELECT user_id FROM seed_ctx))
-    ORDER BY x.user_id NULLS LAST
+      AND x.user_id = (SELECT user_id FROM seed_ctx)
     LIMIT 1
 ) e ON TRUE;
 
@@ -185,7 +197,7 @@ DO
 $$
 BEGIN
     IF (SELECT count(*) FROM seed_blueprint) <> 25 THEN
-        RAISE EXCEPTION 'Algum exercício das fichas não foi encontrado no catálogo (esperado 25, resolvido %).',
+        RAISE EXCEPTION 'Algum exercício das fichas não foi encontrado entre os exercícios do usuário (esperado 25, resolvido %).',
             (SELECT count(*) FROM seed_blueprint);
     END IF;
 END

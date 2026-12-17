@@ -17,6 +17,7 @@ import {
   arrayMove,
   sortableKeyboardCoordinates,
   useSortable,
+  rectSortingStrategy,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
@@ -38,8 +39,12 @@ type SortableListProps<T> = {
   /** Recebe a alça de arrastar; ela só existe quando há mais de um item para reordenar. */
   renderItem: (item: T, dragHandle: ReactNode) => ReactNode;
   disabled?: boolean;
+  /** `grid` vira 2 colunas no desktop e permite arrastar em qualquer direção. */
+  layout?: SortableLayout;
   className?: string;
 };
+
+type SortableLayout = "list" | "grid";
 
 type SortableRowProps = {
   id: string;
@@ -81,8 +86,9 @@ function SortableRow({ id, label, isDisabled, isSortable, children }: SortableRo
 }
 
 /**
- * Pilha vertical reordenável. O arraste começa só na alça, para não brigar com o que há dentro do
- * item (gráficos que reagem ao toque, botões). Funciona com mouse, toque e teclado.
+ * Lista reordenável: pilha vertical (`list`) ou, no desktop, grade de 2 colunas (`grid`). O arraste
+ * começa só na alça, para não brigar com o que há dentro do item (gráficos que reagem ao toque,
+ * botões). Funciona com mouse, toque e teclado.
  */
 export function SortableList<T>({
   items,
@@ -91,8 +97,10 @@ export function SortableList<T>({
   onReorder,
   renderItem,
   disabled = false,
+  layout = "list",
   className,
 }: SortableListProps<T>) {
+  const isGrid = layout === "grid";
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -132,12 +140,16 @@ export function SortableList<T>({
     <DndContext
       sensors={sensors}
       collisionDetection={closestCenter}
-      modifiers={[restrictToVerticalAxis, restrictToParentElement]}
+      modifiers={isGrid ? [restrictToParentElement] : [restrictToVerticalAxis, restrictToParentElement]}
       accessibility={{ announcements, screenReaderInstructions: SCREEN_READER_INSTRUCTIONS }}
       onDragEnd={handleDragEnd}
     >
-      <SortableContext items={ids} strategy={verticalListSortingStrategy}>
-        <ul className={[styles.sortableList, className].filter(Boolean).join(" ")}>
+      <SortableContext items={ids} strategy={isGrid ? rectSortingStrategy : verticalListSortingStrategy}>
+        <ul
+          className={[styles.sortableList, isGrid ? styles.sortableGrid : null, className]
+            .filter(Boolean)
+            .join(" ")}
+        >
           {items.map((item) => (
             <SortableRow
               key={getId(item)}

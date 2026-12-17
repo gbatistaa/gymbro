@@ -3,11 +3,11 @@
 import { Pin } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { SortableList } from "@/components/ui/sortable-list";
 import { Skeleton } from "@/components/ui/skeleton";
-import { SurfaceCard } from "@/components/ui/surface-card";
 import { MAX_PINNED_EXERCISES, type PinnedExercise } from "@/contracts/progress";
 import { bucketForRange, exercisePresetRange, type ExerciseRangePreset } from "@/lib/date-ranges";
 import { notifyApiError } from "@/lib/notify";
@@ -69,15 +69,16 @@ export function PinnedExercisesSection({ pinned, timeZone, onPinnedChange, onOpe
       ) : exercises === null ? (
         <Skeleton lines={4} label="Carregando exercícios fixados…" />
       ) : exercises.length === 0 ? (
-        <SurfaceCard className={styles.pinnedEmpty}>
-          <Pin size={20} strokeWidth={1.75} className={styles.pinnedEmptyIcon} aria-hidden="true" />
-          <p className={styles.pinnedEmptyText}>
-            Fixe até {MAX_PINNED_EXERCISES} exercícios para acompanhar carga, repetições, séries e volume aqui.
-          </p>
-          <Button variant="secondary" size="sm" onClick={() => setIsPicking(true)}>
-            Escolher exercícios
-          </Button>
-        </SurfaceCard>
+        <EmptyState
+          icon={Pin}
+          title="Nenhum exercício fixado"
+          description={`Fixe até ${MAX_PINNED_EXERCISES} exercícios para acompanhar carga, repetições, séries e volume aqui.`}
+          action={
+            <Button variant="secondary" onClick={() => setIsPicking(true)}>
+              Escolher exercícios
+            </Button>
+          }
+        />
       ) : (
         <>
           <SegmentedControl legend="Período dos fixados" options={PRESET_OPTIONS} value={preset} onChange={setPreset} size="sm" />
@@ -87,6 +88,7 @@ export function PinnedExercisesSection({ pinned, timeZone, onPinnedChange, onOpe
             getLabel={(exercise) => `gráfico de ${exercise.name}`}
             onReorder={handleReorder}
             disabled={isSavingOrder}
+            layout="grid"
             renderItem={(exercise, dragHandle) => (
               <PinnedExerciseCard
                 exercise={exercise}

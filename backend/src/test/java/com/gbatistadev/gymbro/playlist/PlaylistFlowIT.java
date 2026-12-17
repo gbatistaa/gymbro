@@ -48,11 +48,11 @@ class PlaylistFlowIT {
     @Test
     @DisplayName("create, add, reorder, update, clone and delete a routine")
     void shouldRunRoutineLifecycle() throws Exception {
-        UserDto user = createUser();
-        String auth = bearer(user);
-        Exercise supino = createExercise(user, "Supino");
-        Exercise agachamento = createExercise(user, "Agachamento");
-        Exercise remada = createExercise(user, "Remada");
+        UserDto owner = createUser();
+        String auth = bearer(owner);
+        Exercise supino = createExercise(owner.getId(), "Supino");
+        Exercise agachamento = createExercise(owner.getId(), "Agachamento");
+        Exercise remada = createExercise(owner.getId(), "Remada");
 
         String playlistId = createPlaylist(auth, "Push");
 
@@ -119,11 +119,11 @@ class PlaylistFlowIT {
     @Test
     @DisplayName("playlist list summarizes exercise count and latest finished session")
     void shouldSummarizePlaylists() throws Exception {
-        UserDto user = createUser();
-        String auth = bearer(user);
+        UserDto owner = createUser();
+        String auth = bearer(owner);
         String otherUserAuth = bearer(createUser());
-        Exercise first = createExercise(user, "Summary first");
-        Exercise second = createExercise(user, "Summary second");
+        Exercise first = createExercise(owner.getId(), "Summary first");
+        Exercise second = createExercise(owner.getId(), "Summary second");
         String playlistId = createPlaylist(auth, "Summary routine");
         String emptyPlaylistId = createPlaylist(auth, "Empty routine");
         createPlaylist(otherUserAuth, "Other user's routine");
@@ -152,7 +152,7 @@ class PlaylistFlowIT {
         UserDto ownerUser = createUser();
         String owner = bearer(ownerUser);
         String other = bearer(createUser());
-        Exercise exercise = createExercise(ownerUser, "Supino");
+        Exercise exercise = createExercise(ownerUser.getId(), "Supino");
         String playlistId = createPlaylist(owner, "Push");
 
         mockMvc.perform(get("/api/playlists/{id}", playlistId).header(HttpHeaders.AUTHORIZATION, other))
@@ -170,9 +170,9 @@ class PlaylistFlowIT {
     @Test
     @DisplayName("a workout session can start from a routine")
     void shouldStartSessionFromPlaylist() throws Exception {
-        UserDto user = createUser();
-        String auth = bearer(user);
-        Exercise exercise = createExercise(user, "Supino");
+        UserDto owner = createUser();
+        String auth = bearer(owner);
+        Exercise exercise = createExercise(owner.getId(), "Supino");
         String playlistId = createPlaylist(auth, "Push");
         addExercise(auth, playlistId, exercise, 3);
 
@@ -190,7 +190,8 @@ class PlaylistFlowIT {
     @Test
     @DisplayName("plan border color is normalized, listed, cloned and can be cleared")
     void shouldKeepPlanColor() throws Exception {
-        String auth = bearer(createUser());
+        UserDto owner = createUser();
+        String auth = bearer(owner);
 
         MvcResult created = mockMvc.perform(post("/api/playlists")
                 .header(HttpHeaders.AUTHORIZATION, auth)
@@ -236,7 +237,8 @@ class PlaylistFlowIT {
     @Test
     @DisplayName("a created exercise keeps its secondary muscle and description")
     void shouldCreateExerciseWithDescription() throws Exception {
-        String auth = bearer(createUser());
+        UserDto owner = createUser();
+        String auth = bearer(owner);
 
         mockMvc.perform(post("/api/exercises")
                 .header(HttpHeaders.AUTHORIZATION, auth)
@@ -248,6 +250,29 @@ class PlaylistFlowIT {
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.secondaryMuscle").value("Ombro"))
             .andExpect(jsonPath("$.description").value("Banco a 30 graus"));
+    }
+
+    @Test
+    @DisplayName("search finds an exercise the user created")
+    void shouldFindOwnExercise() throws Exception {
+        UserDto owner = createUser();
+        String auth = bearer(owner);
+        mockMvc.perform(post("/api/exercises")
+                .header(HttpHeaders.AUTHORIZATION, auth)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"name":"Supino reto","primaryMuscle":"Peito","secondaryMuscle":"Tríceps",
+                     "equipment":"Barra"}
+                    """))
+            .andExpect(status().isCreated());
+
+        mockMvc.perform(get("/api/exercises")
+                .param("q", "Supino reto")
+                .param("muscle", "Peito")
+                .header(HttpHeaders.AUTHORIZATION, auth))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.totalElements").value(1))
+            .andExpect(jsonPath("$.content[0].name").value("Supino Reto"));
     }
 
     private String bearer(UserDto user) {
@@ -263,9 +288,9 @@ class PlaylistFlowIT {
         ));
     }
 
-    private Exercise createExercise(UserDto owner, String prefix) {
+    private Exercise createExercise(UUID userId, String prefix) {
         Exercise exercise = new Exercise();
-        exercise.setUserId(owner.getId());
+        exercise.setUserId(userId);
         exercise.setName(prefix + "-" + UUID.randomUUID());
         exercise.setPrimaryMuscle("Peito");
         exercise.setSecondaryMuscle("Tríceps");

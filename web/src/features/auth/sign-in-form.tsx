@@ -72,7 +72,6 @@ export function SignInForm({ next }: SignInFormProps) {
   return (
     <>
       <AuthHeader
-        eyebrow="Acessar"
         title="Entrar no Gymbro"
         description="Volte ao seu caderno e registre o treino de hoje."
       />

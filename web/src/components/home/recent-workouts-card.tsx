@@ -1,3 +1,4 @@
+import { ChevronRight, ClipboardList, Dumbbell } from "lucide-react";
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -21,39 +22,45 @@ function summaryOf(completion: Completion): string {
 export function RecentWorkoutsCard({ items, timezone }: RecentWorkoutsCardProps) {
   return (
     <section className={styles.section}>
-      <div className={styles.sectionHeaderRow}>
-        <SectionLabel className={styles.sectionHeaderLabel}>Últimos treinos</SectionLabel>
-        <Link href="/treinar" className={styles.sectionLink}>
-          Ver fichas
-        </Link>
-      </div>
+      <SectionLabel
+        action={
+          <Link href="/treinar" className={styles.sectionLink}>
+            Ver fichas
+          </Link>
+        }
+      >
+        Últimos treinos
+      </SectionLabel>
 
       {items.length === 0 ? (
         <EmptyState
+          icon={ClipboardList}
           title="Nenhum treino registrado"
           description="Monte sua ficha ou marque um treino concluído para acompanhar sua evolução."
           action={<ButtonLink href="/treinar">Ir para fichas</ButtonLink>}
         />
       ) : (
-        <SurfaceCard as="div" className={styles.listCard}>
-          <ul className={styles.rowList}>
-            {items.map((completion) => (
-              <li key={completion.id} className={styles.row}>
+        <SurfaceCard as="ul" variant="list" className={styles.rowList}>
+          {items.map((completion) => (
+            <li key={completion.id}>
+              <Link
+                href={`/train/playlists/${completion.playlistId}`}
+                className={`${styles.row} ${styles.rowLink}`}
+              >
+                <span className={styles.rowIcon} aria-hidden="true">
+                  <Dumbbell size={16} strokeWidth={2} />
+                </span>
                 <div className={styles.rowMain}>
-                  <Link
-                    href={`/train/playlists/${completion.playlistId}`}
-                    className={`${styles.rowTitle} ${styles.rowLink}`}
-                  >
-                    {completion.playlistName}
-                  </Link>
+                  <span className={styles.rowTitle}>{completion.playlistName}</span>
                   <span className={styles.rowMeta}>{summaryOf(completion)}</span>
                 </div>
                 <span className={styles.rowDate}>
                   {formatRelative(completion.completedAt, timezone)}
                 </span>
-              </li>
-            ))}
-          </ul>
+                <ChevronRight className={styles.rowChevron} size={16} aria-hidden="true" />
+              </Link>
+            </li>
+          ))}
         </SurfaceCard>
       )}
     </section>

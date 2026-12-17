@@ -23,7 +23,9 @@ export function TrainScreen() {
 
       <SegmentedControl legend="Seção da tela Treinar" options={TABS} value={tab} onChange={setTab} />
 
-      {tab === "plans" ? <PlanList /> : <ExerciseLibrary />}
+      <div key={tab} className="content-enter">
+        {tab === "plans" ? <PlanList /> : <ExerciseLibrary />}
+      </div>
     </div>
   );
 }

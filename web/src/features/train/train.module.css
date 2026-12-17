@@ -20,8 +20,8 @@
   align-items: center;
   gap: 6px;
   color: var(--color-info);
-  min-height: 32px;
-  font-size: 14px;
+  min-height: 44px;
+  font-size: var(--text-base);
   font-weight: 500;
   text-decoration: none;
 }
@@ -31,7 +31,7 @@
 }
 
 .backLink:focus-visible {
-  border-radius: 4px;
+  border-radius: var(--radius-chip);
   outline: 2px solid var(--color-info);
   outline-offset: 2px;
 }
@@ -74,9 +74,9 @@
   gap: 8px;
   margin: 0;
   min-width: 0;
-  font-size: 28px;
+  font-size: var(--text-xl);
   font-weight: 600;
-  line-height: 32px;
+  line-height: var(--leading-xl);
   letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
@@ -84,15 +84,16 @@
 .headerMeta {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
   color: var(--color-text-muted);
 }
 
 .headerDescription {
   margin: 0;
   max-width: 62ch;
-  font-size: 15px;
+  font-size: var(--text-base);
   line-height: 1.5;
   color: var(--color-text-secondary);
   overflow-wrap: anywhere;
@@ -111,10 +112,11 @@
   min-width: 0;
 }
 
+/* Um card por exercício da ficha, como no registro de treino: dá para arrastar cada um. */
 .itemList {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -131,13 +133,11 @@
   cursor: grabbing;
 }
 
+/* A linha arrastada sobe como uma superfície, para não se perder entre as réguas. */
 .itemDragging {
   z-index: 1;
-}
-
-.itemCardDragging {
-  border-color: var(--color-border-strong);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.45);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-float);
 }
 
 .dragHandle {
@@ -148,8 +148,16 @@
 .itemCard {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
   padding: 16px;
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.itemDragging .itemCard {
+  background: var(--color-raised);
 }
 
 .itemTop {
@@ -170,40 +178,50 @@
 .itemTitleRow {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
+  align-items: baseline;
+  gap: 4px 8px;
+  min-width: 0;
 }
 
+/* Número em linha dentro do título: quebra junto com o nome, entre palavras. */
 .itemOrder {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--color-text-muted);
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  margin-right: 4px;
+  padding: 0 6px;
+  border-radius: var(--radius-chip);
+  background: var(--color-accent-tint);
+  color: var(--color-accent);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1;
 }
 
 .itemName {
   margin: 0;
-  font-size: 17px;
+  min-width: 0;
+  font-size: var(--text-md);
   font-weight: 600;
-  line-height: 24px;
-  overflow-wrap: anywhere;
+  line-height: var(--leading-md);
+  overflow-wrap: break-word;
 }
 
 .itemActions {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
   flex: none;
 }
 
-/* Alvos em colunas com régua, sem caixinha por número. */
+/* Alvos em mini-tiles: séries, reps e carga lado a lado. */
 .itemMetrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: 8px;
   margin: 0;
-  padding-top: 12px;
-  border-top: 1px solid var(--color-rule);
 }
 
 .itemMetric {
@@ -211,20 +229,23 @@
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  background: var(--color-raised);
 }
 
 .itemMetricLabel {
-  font-size: 12px;
-  line-height: 16px;
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
   color: var(--color-text-muted);
 }
 
 .itemMetricValue {
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: 15px;
-  font-weight: 500;
-  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-md);
+  font-weight: 600;
+  line-height: var(--leading-base);
   color: var(--color-text-primary);
 }
 
@@ -235,17 +256,19 @@
   justify-content: space-between;
   gap: 4px 12px;
   margin: 0;
-  padding-top: 12px;
-  border-top: 1px solid var(--color-rule);
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--color-info) 8%, transparent);
   font-family: var(--font-mono);
-  font-size: 13px;
-  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
 }
 
 .itemProgressionLabel {
-  font-family: var(--font-sans);
-  font-size: 12px;
-  line-height: 16px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
   color: var(--color-text-muted);
 }
 
@@ -273,13 +296,13 @@
   border: 0;
 }
 
+/* Anotação na margem: filete neutro à esquerda, sem caixa aninhada. */
 .itemNote {
   margin: 0;
-  padding: 8px 12px;
-  border-radius: var(--radius-control);
-  background: color-mix(in srgb, var(--color-raised) 60%, transparent);
-  font-size: 13px;
-  line-height: 18px;
+  padding-left: 10px;
+  border-left: 2px solid var(--color-border-strong);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
   color: var(--color-text-secondary);
 }
 

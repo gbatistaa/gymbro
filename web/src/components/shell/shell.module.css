@@ -1,7 +1,12 @@
+/*
+ * Casca autenticada. Barras são material translúcido: o conteúdo rola por baixo e o blur separa
+ * as camadas sem régua. A aba ativa ganha uma pílula que desliza entre os destinos.
+ */
+
 .shell {
   min-height: 100dvh;
-  background-color: var(--bg);
-  color: var(--text);
+  background-color: var(--color-canvas);
+  color: var(--color-text-primary);
   display: flex;
   flex-direction: column;
 }
@@ -9,96 +14,117 @@
 .skipLink {
   position: fixed;
   z-index: 40;
-  top: calc(var(--space-2) + env(safe-area-inset-top));
+  top: calc(var(--space-2) + var(--safe-area-top));
   left: var(--page-gutter);
   padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-btn);
-  background-color: var(--primary);
-  color: var(--on-accent);
+  border-radius: var(--radius-control);
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
   font-weight: 600;
   text-decoration: none;
   transform: translateY(-200%);
 }
 
 .skipLink:focus-visible {
-  outline: 2px solid var(--text);
+  outline: 2px solid var(--color-text-primary);
   outline-offset: 2px;
   transform: none;
 }
 
-/* ---------- Header Fixo ---------- */
+/* ---------- Marca e usuário (compartilhados) ---------- */
 
-.topBar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 30;
-  background-color: color-mix(in srgb, var(--surface) 88%, transparent);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--border);
-  padding-top: env(safe-area-inset-top);
-}
-
-.topBarInner {
-  max-width: var(--content-max);
-  margin: 0 auto;
-  min-height: 60px;
-  padding: var(--space-2) var(--page-gutter);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.brandGroup {
+.brandLink {
   display: inline-flex;
   align-items: center;
+  min-height: var(--tap-target-min);
+  color: var(--color-text-primary);
   text-decoration: none;
-  color: var(--text);
-  min-height: var(--tap-min);
 }
 
-.brandGroup:focus-visible {
-  outline: 2px solid var(--primary);
+.brandLink:focus-visible {
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
-  border-radius: var(--radius-btn);
+  border-radius: var(--radius-chip);
 }
 
 .brandWordmark {
-  font-family: var(--font-sans);
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--text);
-}
-
-.topActions {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.avatarBadge {
-  min-height: 40px;
-  padding: 4px 6px 4px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background-color: var(--surface-2);
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  font-size: var(--text-base);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* Marca: um "G" em accent num quadrado de cantos suaves, como o ícone do PWA. */
+.brandMark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-control);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.userLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: var(--tap-target-min);
+  min-height: var(--tap-target-min);
+  justify-content: flex-end;
+  color: var(--color-text-secondary);
   text-decoration: none;
-  transition: border-color 140ms ease-out, background-color 140ms ease-out;
+  transition: color 140ms ease-out;
 }
 
-.avatarBadge:hover {
-  border-color: var(--border-strong);
+.userLink:hover {
+  color: var(--color-text-primary);
 }
 
-.avatarBadge:focus-visible {
-  outline: 2px solid var(--primary);
+.userLink:focus-visible {
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
+  border-radius: var(--radius-chip);
+}
+
+.userHandle {
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: var(--leading-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Avatar é a única forma circular da casca. */
+.avatarCircle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background-color: var(--color-raised);
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+.userLink:hover .avatarCircle {
+  background-color: var(--color-overlay);
 }
 
 .avatarCircleImage {
@@ -107,123 +133,299 @@
   object-fit: cover;
 }
 
-.topUserHandle {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-secondary);
+/* ---------- TopBar (mobile) ---------- */
+
+.topBar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  padding-top: var(--safe-area-top);
+  background-color: rgb(8 8 10 / 0.72);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+}
+
+.topBarInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  max-width: var(--content-max);
+  min-height: var(--topbar-height);
+  margin: 0 auto;
+  padding: 0 var(--page-gutter);
 }
 
 @media (max-width: 380px) {
-  .topUserHandle {
+  .topBar .userHandle {
     display: none;
   }
-
-  .avatarBadge {
-    padding: 4px;
-  }
 }
 
-.avatarCircle {
-  overflow: hidden;
-  width: 30px;
-  height: 30px;
-  border-radius: 999px;
-  background-color: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--text-secondary);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 500;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* ---------- Área de Conteúdo ---------- */
+/* ---------- Conteúdo ---------- */
 
 .main {
   flex: 1;
   width: 100%;
   max-width: var(--content-max);
   margin: 0 auto;
-  padding-top: calc(60px + 24px + env(safe-area-inset-top));
-  padding-right: var(--page-gutter);
-  padding-bottom: calc(68px + 28px + env(safe-area-inset-bottom));
-  padding-left: var(--page-gutter);
+  padding: calc(var(--topbar-height) + var(--space-5) + var(--safe-area-top)) var(--page-gutter)
+    calc(var(--bottomnav-height) + var(--space-6) + var(--safe-area-bottom));
 }
 
-/* ---------- Barra Inferior ---------- */
+.main:focus {
+  outline: none;
+}
+
+/* ---------- Indicador de destino ativo (compartilhado) ---------- */
+
+.navIcon {
+  flex: none;
+}
+
+.navItemActive {
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+.navItemActive .navIcon {
+  color: var(--color-accent);
+}
+
+.navItemActive .navIcon {
+  animation: nav-icon-enter 360ms var(--ease-emphasized);
+}
+
+@keyframes nav-icon-enter {
+  from {
+    opacity: 0.4;
+    transform: translateY(3px) scale(0.88);
+  }
+}
+
+/* ---------- BottomNav (mobile) ---------- */
 
 .bottomNav {
   position: fixed;
-  left: 0;
   right: 0;
   bottom: 0;
+  left: 0;
   z-index: 30;
-  background-color: color-mix(in srgb, var(--surface) 90%, transparent);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-top: 1px solid var(--border);
-  padding-bottom: env(safe-area-inset-bottom);
+  padding-bottom: var(--safe-area-bottom);
+  background-color: rgb(20 20 24 / 0.78);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
 }
 
 .bottomNavList {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   max-width: var(--content-max);
   margin: 0 auto;
-  padding: 6px 8px;
+  padding: 0;
   list-style: none;
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 2px;
+}
+
+/* Pílula atrás do ícone ativo: ocupa uma coluna e desliza pelo índice do destino. */
+.bottomNavIndicator {
+  position: absolute;
+  top: 8px;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  width: 25%;
+  height: 32px;
+  transform: translateX(calc(var(--active-index, 0) * 100%));
+  transition: transform 380ms var(--ease-emphasized);
+  pointer-events: none;
+}
+
+.bottomNavIndicator::before {
+  content: "";
+  width: 60px;
+  height: 100%;
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--color-accent) 16%, transparent);
 }
 
 .bottomNavItem {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
   min-width: 0;
-  min-height: 56px;
-  padding: 4px 2px;
-  border-radius: var(--radius-panel);
+  min-height: var(--bottomnav-height);
+  padding-top: 13px;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: var(--leading-xs);
+  text-decoration: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--duration-state) var(--ease-out);
+}
+
+.bottomNavItem:hover {
+  color: var(--color-text-secondary);
+}
+
+.bottomNavItem:active .navIcon {
+  transform: scale(0.9);
+}
+
+.bottomNavItem .navIcon {
+  transition: transform var(--duration-press) var(--ease-out);
+}
+
+.bottomNavItem:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -4px;
+  border-radius: var(--radius-control);
+}
+
+.bottomNavItem.navItemActive {
+  color: var(--color-text-primary);
+}
+
+/* ---------- SideNav (desktop) ---------- */
+
+.sideNav {
+  display: none;
+}
+
+.sideNavList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0 var(--space-3);
+  list-style: none;
+}
+
+.sideNavItem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--tap-target-min);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-control);
+  color: var(--color-text-secondary);
+  font-size: var(--text-base);
+  font-weight: 500;
+  line-height: var(--leading-base);
+  text-decoration: none;
+  transition:
+    color var(--duration-press) var(--ease-out),
+    background-color var(--duration-press) var(--ease-out);
+}
+
+.sideNavItem:hover {
+  background-color: var(--color-raised);
+  color: var(--color-text-primary);
+}
+
+.sideNavItem:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+.sideNavItem.navItemActive {
+  background-color: color-mix(in srgb, var(--color-accent) 12%, transparent);
+}
+
+.sideNavUser {
+  justify-content: flex-start;
+  margin-top: auto;
+  padding: var(--space-4);
+  border-top: 1px solid var(--color-rule);
+}
+
+@media (min-width: 960px) {
+  .shell {
+    padding-left: var(--sidebar-width);
+  }
+
+  .topBar,
+  .bottomNav {
+    display: none;
+  }
+
+  .sideNav {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    width: var(--sidebar-width);
+    padding-top: calc(var(--space-4) + var(--safe-area-top));
+    border-right: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+  }
+
+  .sideNav > .brandLink {
+    padding: 0 var(--space-5);
+  }
+
+  .main {
+    max-width: calc(var(--content-max-desktop) + 2 * var(--space-6));
+    padding: var(--space-6) var(--space-6) calc(var(--space-6) + var(--safe-area-bottom));
+  }
+}
+
+/* ---------- Validação de sessão ---------- */
+
+.guard {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  color: var(--muted);
-  text-decoration: none;
-  font-family: var(--font-sans);
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 1.25;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  transition: color 140ms ease-out;
+  gap: 12px;
+  min-height: calc(100svh - var(--safe-area-top));
+  padding: 20px;
 }
 
-.bottomNavItem:hover {
-  color: var(--text);
-}
-
-.bottomNavItem:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: -2px;
-}
-
-.bottomNavIconWrap {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 28px;
-  border-radius: 999px;
-  transition: background-color 140ms ease-out, color 140ms ease-out;
-}
-
-.bottomNavItemActive {
-  color: var(--primary);
+.guardWordmark {
+  font-size: var(--text-md);
   font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
-.bottomNavItemActive .bottomNavIconWrap {
-  background-color: var(--primary-tint);
-  color: var(--primary);
+.guardText {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .topBar {
+    background-color: var(--color-canvas);
+    backdrop-filter: none;
+  }
+
+  .bottomNav {
+    background-color: var(--color-surface);
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bottomNavIndicator,
+  .navItemActive .navIcon {
+    transition: none;
+    animation: none;
+  }
 }

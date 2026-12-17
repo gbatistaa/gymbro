@@ -74,7 +74,6 @@ export function SignUpForm({ next }: SignUpFormProps) {
   return (
     <>
       <AuthHeader
-        eyebrow="Criar conta"
         title="Comece seu caderno"
         description="Um cadastro curto para registrar o treino de hoje."
       />

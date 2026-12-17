@@ -1,15 +1,17 @@
 "use client";
 
-import { LogOut, Pencil } from "lucide-react";
+import { CalendarCheck, ClipboardList, Dumbbell, LogOut, Pencil } from "lucide-react";
 import { useSetAtom } from "jotai";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { DataRow } from "@/components/ui/data-row";
 import { ErrorState } from "@/components/ui/error-state";
 import { PageHeader } from "@/components/ui/page-header";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatStrip } from "@/components/ui/stat-strip";
+import { SurfaceCard } from "@/components/ui/surface-card";
 import { userSummarySchema, type UserSummary } from "@/contracts/auth";
 import { completionSummarySchema, type CompletionSummary } from "@/contracts/completion";
 import { playlistSummarySchema } from "@/contracts/playlist";
@@ -44,20 +46,6 @@ async function loadProfile(): Promise<ProfileData> {
 }
 
 const TITLE = "Perfil";
-
-type DetailRowProps = {
-  label: string;
-  value: string;
-};
-
-function DetailRow({ label, value }: DetailRowProps) {
-  return (
-    <div className={styles.detailRow}>
-      <dt className={styles.detailLabel}>{label}</dt>
-      <dd className={styles.detailValue}>{value}</dd>
-    </div>
-  );
-}
 
 export function ProfileScreen() {
   const router = useRouter();
@@ -113,50 +101,73 @@ export function ProfileScreen() {
     <div className={styles.screen}>
       <PageHeader title={TITLE} />
 
-      <section className={styles.hero} aria-label="Seu perfil">
+      <SurfaceCard className={styles.hero} aria-label="Seu perfil">
         <ProfilePhotoEditor name={user.name} initialPhoto={photo}>
           <div className={styles.identity}>
             <p className={styles.name}>{user.name}</p>
             <p className={styles.username}>@{user.username}</p>
           </div>
+          <Button
+            variant="secondary"
+            size="sm"
+            className={styles.editButton}
+            aria-label="Editar informações"
+            onClick={() => setIsEditing(true)}
+          >
+            <Pencil size={16} strokeWidth={1.75} aria-hidden="true" />
+            Editar
+          </Button>
         </ProfilePhotoEditor>
-
-        <Button
-          variant="secondary"
-          fullWidth
-          onClick={() => setIsEditing(true)}
-        >
-          <Pencil size={16} strokeWidth={1.75} aria-hidden="true" />
-          Editar informações
-        </Button>
-      </section>
+      </SurfaceCard>
 
       <section className={styles.section} aria-label="Seus números">
         <SectionLabel>Resumo de atividade</SectionLabel>
         <StatStrip
           label="Resumo de atividade"
           items={[
-            { id: "total", label: "Treinos feitos", value: formatCount(summary.totalCount) },
-            { id: "week", label: "Esta semana", value: formatCount(summary.thisWeekCount) },
-            { id: "plans", label: "Fichas ativas", value: formatCount(planCount) },
+            {
+              id: "total",
+              label: "Treinos",
+              value: formatCount(summary.totalCount),
+              meta: "no total",
+              icon: Dumbbell,
+              tone: "workouts",
+            },
+            {
+              id: "week",
+              label: "Semana",
+              value: formatCount(summary.thisWeekCount),
+              meta: "treinos",
+              icon: CalendarCheck,
+              tone: "streak",
+            },
+            {
+              id: "plans",
+              label: "Fichas",
+              value: formatCount(planCount),
+              meta: "ativas",
+              icon: ClipboardList,
+              tone: "volume",
+            },
           ]}
         />
       </section>
 
       <section className={styles.section}>
         <SectionLabel>Dados da conta</SectionLabel>
-        <dl className={styles.details}>
-          <DetailRow label="Nome completo" value={user.name} />
-          <DetailRow label="Usuário" value={`@${user.username}`} />
-          <DetailRow label="E-mail" value={user.email} />
-          <DetailRow label="Membro desde" value={memberSince} />
-        </dl>
+        <SurfaceCard as="div" variant="list">
+          <DataRow variant="text" label="Nome completo" value={user.name} />
+          <DataRow variant="text" label="Usuário" value={`@${user.username}`} />
+          <DataRow variant="text" label="E-mail" value={user.email} />
+          <DataRow variant="text" label="Membro desde" value={memberSince} />
+        </SurfaceCard>
       </section>
 
       <section className={styles.section}>
         <SectionLabel>Sessão</SectionLabel>
         <Button
           variant="secondary"
+          className={styles.logoutButton}
           fullWidth
           isLoading={isLoggingOut}
           onClick={handleLogout}

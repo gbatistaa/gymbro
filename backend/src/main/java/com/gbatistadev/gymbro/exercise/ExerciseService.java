@@ -92,7 +92,7 @@ public class ExerciseService {
         return distinctIgnoringCase(repository.findDistinctPrimaryMuscles(currentUser.id()));
     }
 
-    /** Opções dos filtros da biblioteca, a partir dos exercícios que o usuário enxerga. */
+    /** Opções dos filtros da biblioteca, a partir dos exercícios do próprio usuário. */
     @Transactional(readOnly = true)
     public ExerciseFiltersDto filters() {
         UUID userId = currentUser.id();
@@ -155,7 +155,7 @@ public class ExerciseService {
         Exercise entity = repository.findById(id)
             .orElseThrow(() -> new NotFoundException("Exercício não encontrado."));
 
-        if (!entity.getUserId().equals(currentUser.id())) {
+        if (!currentUser.id().equals(entity.getUserId())) {
             throw new NotFoundException("Exercício não encontrado.");
         }
         return entity;

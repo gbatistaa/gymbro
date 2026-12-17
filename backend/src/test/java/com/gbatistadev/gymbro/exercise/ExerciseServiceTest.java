@@ -82,7 +82,7 @@ class ExerciseServiceTest {
     }
 
     @Test
-    @DisplayName("create rejects a name that already exists for the same user")
+    @DisplayName("create rejects a name that the same user already has")
     void shouldRejectDuplicateName() {
         CreateExerciseDto dto = new CreateExerciseDto("Supino Reto", "chest", "triceps", null, null, null);
 

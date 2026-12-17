@@ -1,8 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { ActionMenu } from "@/components/ui/action-menu";
-import { Badge } from "@/components/ui/badge";
 import type { Exercise } from "@/contracts/exercise";
 import { formatKg } from "@/lib/format";
 import { MuscleBadge } from "./muscle-badge";
@@ -17,8 +15,19 @@ type ExerciseRowProps = ExerciseActions & {
   exercise: Exercise;
 };
 
-/** Um exercício da biblioteca: músculos, aparelho, progressão e descrição; ações se for do usuário. */
+/** Metadados secundários na ordem de leitura: `Secundário: Tríceps · Barra · progressão +2,5 kg`. */
+function secondaryFacts(exercise: Exercise): string[] {
+  return [
+    exercise.secondaryMuscle ? `Secundário: ${exercise.secondaryMuscle}` : null,
+    exercise.equipment ?? null,
+    exercise.incrementKg ? `progressão +${formatKg(exercise.incrementKg)} kg` : null,
+  ].filter((fact): fact is string => fact !== null);
+}
+
+/** Um exercício da biblioteca do usuário, com as ações de editar e excluir. */
 export function ExerciseRow({ exercise, onEdit, onDelete }: ExerciseRowProps) {
+  const facts = secondaryFacts(exercise);
+
   return (
     <li className={styles.exerciseRow}>
       <div className={styles.exerciseHeading}>
@@ -34,39 +43,18 @@ export function ExerciseRow({ exercise, onEdit, onDelete }: ExerciseRowProps) {
         />
       </div>
 
-      <dl className={styles.facts}>
-        <Fact label="Primário">
-          <MuscleBadge muscle={exercise.primaryMuscle} />
-        </Fact>
-        {exercise.secondaryMuscle ? (
-          <Fact label="Secundário">
-            <MuscleBadge muscle={exercise.secondaryMuscle} />
-          </Fact>
-        ) : null}
-        {exercise.equipment ? (
-          <Fact label="Aparelho">
-            <Badge tone="neutral">{exercise.equipment}</Badge>
-          </Fact>
-        ) : null}
-        {exercise.incrementKg ? (
-          <Fact label="Progressão">
-            <span className={`${styles.factValue} tabular-nums`}>+{formatKg(exercise.incrementKg)}</span>
-          </Fact>
-        ) : null}
-      </dl>
+      <p className={styles.factsLine}>
+        <MuscleBadge muscle={exercise.primaryMuscle} />
+        {facts.map((fact) => (
+          <span key={fact} className={styles.fact}>
+            {fact}
+          </span>
+        ))}
+      </p>
 
       {exercise.description ? (
         <p className={styles.exerciseDescription}>{exercise.description}</p>
       ) : null}
     </li>
-  );
-}
-
-function Fact({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className={styles.fact}>
-      <dt className={styles.factLabel}>{label}</dt>
-      <dd className={styles.factBody}>{children}</dd>
-    </div>
   );
 }

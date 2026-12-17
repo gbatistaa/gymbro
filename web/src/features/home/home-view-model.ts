@@ -1,3 +1,4 @@
+import { ChartColumn, Dumbbell, Flame, Scale } from "lucide-react";
 import type { RecentPr } from "@/components/home/recent-prs-card";
 import type { VolumeChart } from "@/components/home/volume-chart-card";
 import type { StatItem } from "@/components/ui/stat-strip";
@@ -22,7 +23,14 @@ function signed(value: number): string {
 function volumeStat(dashboard: Dashboard): StatItem {
   const current = dashboard.weeks.at(-1)?.volume ?? 0;
   const previous = dashboard.weeks.at(-2)?.volume ?? 0;
-  const base = { id: "volume", label: "Volume", value: formatCount(current), unit: "kg" };
+  const base: StatItem = {
+    id: "volume",
+    label: "Volume",
+    value: formatCount(current),
+    unit: "kg",
+    icon: ChartColumn,
+    tone: "volume",
+  };
 
   if (previous <= 0) {
     return { ...base, meta: current > 0 ? "sem treino na sem. anterior" : "sem treino ainda" };
@@ -48,6 +56,8 @@ export function weeklyStats(dashboard: Dashboard, summary: CompletionSummary): S
       label: "Treinos",
       value: formatCount(workouts),
       meta: `${formatCount(summary.totalCount)} no total`,
+      icon: Dumbbell,
+      tone: "workouts",
     },
     volumeStat(dashboard),
     {
@@ -56,6 +66,8 @@ export function weeklyStats(dashboard: Dashboard, summary: CompletionSummary): S
       value: formatCount(streak),
       unit: streak === 1 ? "semana" : "semanas",
       meta: streak > 0 ? "seguidas com treino" : "registre um treino para começar",
+      icon: Flame,
+      tone: "streak",
     },
     {
       id: "weight",
@@ -66,6 +78,8 @@ export function weeklyStats(dashboard: Dashboard, summary: CompletionSummary): S
         weightDelta == null
           ? "sem medições no período"
           : `em ${formatCount(dashboard.weeks.length)} semanas`,
+      icon: Scale,
+      tone: "body",
     },
   ];
 }
@@ -81,8 +95,8 @@ export function volumeChart(dashboard: Dashboard): VolumeChart {
   const lastIndex = weeks.length - 1;
 
   return {
-    sectionLabel: `Volume · ${formatCount(weeks.length)} semanas`,
-    title: "Volume por semana",
+    sectionLabel: "Volume semanal",
+    title: `Últimas ${formatCount(weeks.length)} semanas`,
     averageLabel: "média",
     averageValue: formatCount(average),
     averageUnit: "kg",

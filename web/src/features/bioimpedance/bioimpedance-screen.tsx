@@ -1,6 +1,7 @@
 "use client";
 
-import { FileUp, Plus } from "lucide-react";
+import { ArrowLeft, FileUp, Plus, Scale } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -10,7 +11,7 @@ import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { SectionLabel } from "@/components/ui/section-label";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { Bioimpedance, ImportJob } from "@/contracts/bioimpedance";
+import type { Bioimpedance, BioimpedancePageAction, ImportJob } from "@/contracts/bioimpedance";
 import { formatCount, formatDate, formatRelative } from "@/lib/format";
 import { notifyApiError, notifySuccess } from "@/lib/notify";
 import { useResource } from "@/lib/use-resource";
@@ -36,14 +37,21 @@ function subtitle(measurements: Bioimpedance[] | null, timeZone: string): string
   return `${count} · última ${formatRelative(latest.measuredAt, timeZone)}`;
 }
 
-export function BioimpedanceScreen() {
+type BioimpedanceScreenProps = {
+  /** Fluxo aberto ao chegar na tela, vindo dos atalhos de Progresso › Bioimpedância. */
+  initialAction?: BioimpedancePageAction;
+};
+
+export function BioimpedanceScreen({ initialAction }: BioimpedanceScreenProps) {
   const timeZone = useUserTimeZone();
 
   const measurements = useResource("bioimpedance:measurements", listMeasurements);
   const imports = useImportJobs();
 
-  const [isAddingManual, setIsAddingManual] = useState(false);
-  const [importDialog, setImportDialog] = useState<ImportDialog | null>(null);
+  const [isAddingManual, setIsAddingManual] = useState(initialAction === "nova");
+  const [importDialog, setImportDialog] = useState<ImportDialog | null>(
+    initialAction === "importar" ? { jobId: null } : null,
+  );
   const [selected, setSelected] = useState<Bioimpedance | null>(null);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -109,6 +117,11 @@ export function BioimpedanceScreen() {
 
   return (
     <div className={styles.screen}>
+      <Link href="/progress" className={styles.backLink}>
+        <ArrowLeft size={16} aria-hidden="true" />
+        Voltar para Progresso
+      </Link>
+
       <div className={styles.header}>
         <PageHeader title="Bioimpedância" meta={subtitle(measurements.data, timeZone)} />
 
@@ -159,6 +172,7 @@ export function BioimpedanceScreen() {
           />
         ) : measurements.data.length === 0 ? (
           <EmptyState
+            icon={Scale}
             title="Nenhuma medição ainda"
             description="Importe o PDF do seu laudo de bioimpedância ou digite os valores manualmente."
             action={

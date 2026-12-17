@@ -8,10 +8,11 @@ import { Modal } from "@/components/ui/modal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { completionSchema, type Completion } from "@/contracts/completion";
 import { playlistDetailSchema, type PlaylistDetail } from "@/contracts/playlist";
+import { formatCount, formatVolume } from "@/lib/format";
 import { request } from "@/lib/http";
 import { notifyApiError, notifyErrors } from "@/lib/notify";
 import { useResource } from "@/lib/use-resource";
-import { entryErrorMessages, entryFromPlanItem, validateEntries } from "./exercise-entries";
+import { entryErrorMessages, entryFromPlanItem, summarizeEntries, validateEntries } from "./exercise-entries";
 import { ExerciseEntryList } from "./exercise-entry-list";
 import { ExerciseSearch } from "./exercise-search";
 import styles from "./plans.module.css";
@@ -93,6 +94,7 @@ function LogWorkoutForm({ plan, onLogged, onClose }: LogWorkoutFormProps) {
   }
 
   const hasExercises = exercises.entries.length > 0;
+  const summary = summarizeEntries(exercises.entries);
 
   return (
     <>
@@ -114,24 +116,28 @@ function LogWorkoutForm({ plan, onLogged, onClose }: LogWorkoutFormProps) {
           }}
         />
       ) : (
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={() => setIsAdding(true)}
-        >
+        <Button type="button" variant="ghost" onClick={() => setIsAdding(true)}>
           <Plus size={15} aria-hidden="true" />
           Adicionar outro exercício
         </Button>
       )}
 
-      <div className={styles.modalBottomActions}>
-        <Button variant="secondary" onClick={onClose} disabled={isSaving}>
-          Cancelar
-        </Button>
-        <Button onClick={save} isLoading={isSaving}>
-          {hasExercises ? "Salvar treino" : "Marcar como feito"}
-        </Button>
+      <div className={styles.logFooter}>
+        {hasExercises ? (
+          <p className={styles.logSummary} aria-live="polite">
+            <strong>{formatCount(summary.exercises)}</strong> {summary.exercises === 1 ? "exercício" : "exercícios"} ·{" "}
+            <strong>{formatCount(summary.sets)}</strong> {summary.sets === 1 ? "série" : "séries"} ·{" "}
+            <strong>{formatVolume(summary.volumeKg)}</strong> de volume
+          </p>
+        ) : null}
+        <div className={styles.logActions}>
+          <Button variant="secondary" onClick={onClose} disabled={isSaving}>
+            Cancelar
+          </Button>
+          <Button onClick={save} isLoading={isSaving}>
+            {hasExercises ? "Salvar treino" : "Marcar como feito"}
+          </Button>
+        </div>
       </div>
     </>
   );

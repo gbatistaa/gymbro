@@ -2,10 +2,10 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVertical, Pencil, Trash2 } from "lucide-react";
+import { GripVertical, Pencil } from "lucide-react";
+import { ActionMenu } from "@/components/ui/action-menu";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { SurfaceCard } from "@/components/ui/surface-card";
 import type { NextTarget } from "@/contracts/analytics";
 import type { PlaylistExercise } from "@/contracts/playlist";
 import { MuscleBadge } from "@/features/exercises/muscle-badge";
@@ -105,10 +105,7 @@ export function PlaylistItemCard({
       style={{ transform: CSS.Transform.toString(transform), transition }}
       {...(isLocked ? {} : listeners)}
     >
-      <SurfaceCard
-        as="article"
-        className={`${styles.itemCard} ${isDragging ? styles.itemCardDragging : ""}`}
-      >
+      <article className={styles.itemCard}>
         <div className={styles.itemTop}>
           <Button
             ref={setActivatorNodeRef}
@@ -124,15 +121,18 @@ export function PlaylistItemCard({
 
           <div className={styles.itemInfo}>
             <div className={styles.itemTitleRow}>
-              <span className={`${styles.itemOrder} tabular-nums`}>
-                {String(position).padStart(2, "0")}
-              </span>
-              <h3 className={styles.itemName}>{item.exerciseName}</h3>
+              <h3 className={styles.itemName}>
+                <span className={`${styles.itemOrder} tabular-nums`}>
+                  {String(position).padStart(2, "0")}
+                </span>{" "}
+                {item.exerciseName}
+              </h3>
               {isArchived ? <Badge tone="neutral">Arquivado</Badge> : null}
             </div>
             {item.primaryMuscle ? <MuscleBadge muscle={item.primaryMuscle} /> : null}
           </div>
 
+          {/* Remover fica atrás do menu: dois toques, nunca colado ao Editar. */}
           <div className={styles.itemActions}>
             <Button
               variant="secondary"
@@ -142,15 +142,17 @@ export function PlaylistItemCard({
             >
               <Pencil size={16} aria-hidden="true" />
             </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={`Remover ${item.exerciseName}`}
-              disabled={isLocked}
-              onClick={() => onRemove(item)}
-            >
-              <Trash2 size={16} aria-hidden="true" />
-            </Button>
+            <ActionMenu
+              label={`Mais ações de ${item.exerciseName}`}
+              items={[
+                {
+                  label: "Remover da ficha",
+                  tone: "danger",
+                  disabled: isLocked,
+                  onSelect: () => onRemove(item),
+                },
+              ]}
+            />
           </div>
         </div>
 
@@ -181,7 +183,7 @@ export function PlaylistItemCard({
         <Progression lastLoad={lastLoad} suggestedLoad={suggestedLoad} />
 
         {item.note ? <p className={styles.itemNote}>{item.note}</p> : null}
-      </SurfaceCard>
+      </article>
     </li>
   );
 }

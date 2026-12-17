@@ -14,8 +14,8 @@ import java.util.UUID;
 @NoArgsConstructor
 @Table(name = "exercises")
 public class Exercise extends BaseEntity {
-    /** Owner of the exercise. */
-    @Column(name = "user_id")
+    /** Dono do exercício. Todo exercício é cadastrado pelo usuário; não há catálogo global. */
+    @Column(name = "user_id", nullable = false)
     private UUID userId;
 
     @Column(nullable = false)

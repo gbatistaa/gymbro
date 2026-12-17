@@ -1,11 +1,11 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { Dumbbell, Plus } from "lucide-react";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { ListToolbar } from "@/components/ui/list-toolbar";
-import { PrimaryButton } from "@/components/ui/primary-button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { exerciseFiltersSchema, exerciseSchema, type Exercise } from "@/contracts/exercise";
 import { pageSchema, type Page } from "@/contracts/page";
@@ -82,12 +82,10 @@ export function ExerciseLibrary() {
   }
 
   const createButton = (
-    <PrimaryButton
-      icon={<Plus size={16} strokeWidth={2} />}
-      onClick={() => setFormTarget({ mode: "create" })}
-    >
+    <Button onClick={() => setFormTarget({ mode: "create" })}>
+      <Plus size={16} strokeWidth={2} aria-hidden="true" />
       Novo exercício
-    </PrimaryButton>
+    </Button>
   );
 
   return (
@@ -106,6 +104,7 @@ export function ExerciseLibrary() {
         <Skeleton lines={5} label="Carregando exercícios…" />
       ) : page.content.length === 0 ? (
         <EmptyState
+          icon={Dumbbell}
           title={hasActiveFilters(searched) ? "Nenhum exercício encontrado" : "Nenhum exercício ainda"}
           description={
             hasActiveFilters(searched)

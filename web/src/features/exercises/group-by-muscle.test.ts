@@ -23,7 +23,7 @@ describe("groupByMuscle", () => {
 
     expect(sections.map((section) => section.muscle)).toEqual(["Peito", "Bíceps", "Adutores"]);
     expect(sections[0].exercises.map((item) => item.name)).toEqual(["Supino reto", "Crucifixo"]);
-    expect(sections[0].color).toBe("#F472B6");
+    expect(sections[0].color).toBe("#C98A4B");
   });
 
   it("returns no sections for an empty list", () => {
