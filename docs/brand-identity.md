@@ -166,19 +166,13 @@ comunicam estado sozinhas (sempre acompanham rótulo).
 
 ### Cores de identificação (músculos e fichas)
 
-Cores de identificação são índices rápidos, nunca estado: aparecem como ponto de 8px, borda de chip
-ou régua curta, sempre ao lado do nome. Nada de paleta arco-íris (linha `-400` do Tailwind).
+Cores de identificação são índices rápidos, nunca estado, e sempre acompanham o nome.
 
-**Grupos musculares — 4 famílias biomecânicas** (`web/src/features/exercises/muscle-groups.ts`). A cor
-indica o padrão de movimento, não o músculo; tons contidos e afastados do acento, do erro e do azul
-de link (ΔE ≥ 27 de cada um).
-
-| Família | Hex | Grupos | Contraste `canvas` / `raised` |
-| --- | --- | --- | --- |
-| Empurrar (cobre) | `#C98A4B` | Peito, Ombro, Tríceps | 6,84 / 5,96 |
-| Puxar (aço) | `#6F93C0` | Costas, Bíceps, Antebraço | 6,26 / 5,46 |
-| Inferiores (terracota) | `#C4685C` | Quadríceps, Posterior, Glúteos, Panturrilha | 5,19 / 4,52 |
-| Core e outros (titânio) | `#9494A1` | Abdômen e músculos fora do catálogo | 6,64 / 5,79 |
+**Grupos musculares — cor viva derivada do nome** (`web/src/features/exercises/vivid-color.ts`). Um
+hash do nome (sem caixa nem acentos) escolhe o matiz fora da faixa de marrons e olivas e a saturação
+entre 78% e 94%; a luminosidade é a maior que ainda dá contraste 4,5:1 com texto branco. Vale também
+para músculos fora do catálogo. No seletor, o chip selecionado é preenchido com a cor e tem texto
+branco.
 
 **Fichas — presets de anilhas calibradas** (`web/src/features/train/plan-color-picker.tsx`), em
 swatches de 44×44px com raio `6px`. Qualquer outra cor pode ser escolhida no seletor personalizado.
@@ -192,8 +186,7 @@ swatches de 44×44px com raio `6px`. Qualquer outra cor pode ser escolhida no se
 | Branco giz | `#E4E4E7` | 15,68 / 13,66 |
 | Grafite aço | `#71717A` | 4,12 / 3,59 |
 
-Como gráfico (ponto, borda) todas passam de 3:1. Quando a cor também pinta texto (chip de músculo
-selecionado), o par fica acima de 4,5:1 sobre `canvas`.
+Como gráfico (ponto, borda) todos os presets passam de 3:1.
 
 ### Tema claro (futuro)
 

@@ -1057,8 +1057,8 @@
 }
 
 .chipColored .chipInput:checked + .chipLabel {
-  background: color-mix(in srgb, var(--chip-color) 20%, var(--color-raised));
-  color: var(--chip-color);
+  background: var(--chip-color);
+  color: #fff;
 }
 
 .chipInput:disabled + .chipLabel {

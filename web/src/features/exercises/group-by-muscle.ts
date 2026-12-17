@@ -1,5 +1,5 @@
 import type { Exercise } from "@/contracts/exercise";
-import { MUSCLE_GROUPS, OTHER_MUSCLE_COLOR, findMuscleGroup } from "./muscle-groups";
+import { MUSCLE_GROUPS, findMuscleGroup, muscleColor } from "./muscle-groups";
 
 export type MuscleSection = {
   muscle: string;
@@ -19,7 +19,7 @@ export function groupByMuscle(exercises: readonly Exercise[]): MuscleSection[] {
     const muscle = group?.name ?? exercise.primaryMuscle.trim();
     const section = byMuscle.get(muscle) ?? {
       muscle,
-      color: group?.color ?? OTHER_MUSCLE_COLOR,
+      color: muscleColor(muscle),
       exercises: [],
     };
     section.exercises.push(exercise);

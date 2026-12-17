@@ -1,7 +1,7 @@
 "use client";
 
 import { ChipPicker, type ChipOption } from "@/components/ui/chip-picker";
-import { MUSCLE_GROUPS, OTHER_MUSCLE_COLOR, findMuscleGroup } from "./muscle-groups";
+import { MUSCLE_GROUPS, findMuscleGroup, muscleColor } from "./muscle-groups";
 
 type MusclePickerProps = {
   legend: string;
@@ -26,7 +26,7 @@ function muscleOptions(value: string | null, disabledMuscle: string | null): Chi
     disabled: group.name === disabledMuscle,
   }));
   if (value && !findMuscleGroup(value)) {
-    options.push({ value, label: value, color: OTHER_MUSCLE_COLOR, disabled: value === disabledMuscle });
+    options.push({ value, label: value, color: muscleColor(value), disabled: value === disabledMuscle });
   }
   return options;
 }

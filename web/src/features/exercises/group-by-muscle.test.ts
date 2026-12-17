@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Exercise } from "@/contracts/exercise";
 import { groupByMuscle } from "./group-by-muscle";
+import { muscleColor } from "./muscle-groups";
 
 function exercise(name: string, primaryMuscle: string): Exercise {
   return {
@@ -23,7 +24,7 @@ describe("groupByMuscle", () => {
 
     expect(sections.map((section) => section.muscle)).toEqual(["Peito", "Bíceps", "Adutores"]);
     expect(sections[0].exercises.map((item) => item.name)).toEqual(["Supino reto", "Crucifixo"]);
-    expect(sections[0].color).toBe("#C98A4B");
+    expect(sections[0].color).toBe(muscleColor("Peito"));
   });
 
   it("returns no sections for an empty list", () => {
