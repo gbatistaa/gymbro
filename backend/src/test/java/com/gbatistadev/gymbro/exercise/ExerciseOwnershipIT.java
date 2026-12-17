@@ -50,17 +50,15 @@ class ExerciseOwnershipIT {
     private JwtService jwtService;
 
     @Test
-    @DisplayName("a user lists global exercises and only their own custom ones")
-    void shouldListOnlyOwnAndGlobalExercises() throws Exception {
+    @DisplayName("a user lists only their own exercises")
+    void shouldListOnlyOwnExercises() throws Exception {
         UserDto userA = createUser("a");
         UserDto userB = createUser("b");
-        Exercise global = createExercise(null, "Global");
         Exercise mine = createExercise(userA.getId(), "Mine");
         Exercise foreign = createExercise(userB.getId(), "Foreign");
 
         mockMvc.perform(get("/api/exercises").header(HttpHeaders.AUTHORIZATION, bearer(userA)))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.content[*].id", hasItem(global.getId().toString())))
             .andExpect(jsonPath("$.content[*].id", hasItem(mine.getId().toString())))
             .andExpect(jsonPath("$.content[*].id", not(hasItem(foreign.getId().toString()))));
     }
@@ -123,34 +121,6 @@ class ExerciseOwnershipIT {
     }
 
     @Test
-    @DisplayName("global catalog exercises cannot be deleted (403)")
-    void shouldRejectGlobalExerciseDeletion() throws Exception {
-        UserDto userA = createUser("a");
-        Exercise global = createExercise(null, "GlobalDelete");
-
-        mockMvc.perform(delete("/api/exercises/{id}", global.getId()).header(HttpHeaders.AUTHORIZATION, bearer(userA)))
-            .andExpect(status().isForbidden());
-    }
-
-    @Test
-    @DisplayName("isCustom tells the user's own exercises apart from the global catalog")
-    void shouldFlagCustomExercises() throws Exception {
-        UserDto userA = createUser("a");
-        Exercise global = createExercise(null, "FlagGlobal");
-        Exercise mine = createExercise(userA.getId(), "FlagMine");
-
-        mockMvc.perform(get("/api/exercises")
-                .param("q", global.getName())
-                .header(HttpHeaders.AUTHORIZATION, bearer(userA)))
-            .andExpect(jsonPath("$.content[0].isCustom").value(false));
-
-        mockMvc.perform(get("/api/exercises")
-                .param("q", mine.getName())
-                .header(HttpHeaders.AUTHORIZATION, bearer(userA)))
-            .andExpect(jsonPath("$.content[0].isCustom").value(true));
-    }
-
-    @Test
     @DisplayName("search filters by secondary muscle and equipment, and filters lists the options")
     void shouldFilterBySecondaryMuscleAndEquipment() throws Exception {
         UserDto userA = createUser("filters");
@@ -208,19 +178,6 @@ class ExerciseOwnershipIT {
     }
 
     @Test
-    @DisplayName("global catalog exercises are read-only (403)")
-    void shouldRejectGlobalExerciseUpdate() throws Exception {
-        UserDto userA = createUser("a");
-        Exercise global = createExercise(null, "Global");
-
-        mockMvc.perform(put("/api/exercises/{id}", global.getId())
-                .header(HttpHeaders.AUTHORIZATION, bearer(userA))
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(UPDATE_BODY))
-            .andExpect(status().isForbidden());
-    }
-
-    @Test
     @DisplayName("a user can edit their own custom exercise")
     void shouldUpdateOwnExercise() throws Exception {
         UserDto userA = createUser("a");
@@ -264,14 +221,11 @@ class ExerciseOwnershipIT {
         createExerciseWithMuscle(userA.getId(), "M2", "peito");
         createExerciseWithMuscle(userB.getId(), "M3", "Panturrilha");
 
-        // outros testes criam exercícios globais no mesmo banco, então o total varia; o que prova a
-        // deduplicação é "Peito" (seed) e "peito" (do usuário) virarem uma única entrada
+        // "Peito" e "peito" do mesmo usuário viram uma única entrada; o músculo de outro usuário não aparece
         mockMvc.perform(get("/api/exercises/muscles")
                 .header(HttpHeaders.AUTHORIZATION, bearer(userA)))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$[?(@ =~ /^peito$/i)]", org.hamcrest.Matchers.hasSize(1)))
-            .andExpect(jsonPath("$[*]", org.hamcrest.Matchers.hasItem("Abdômen")))
-            .andExpect(jsonPath("$[*]", org.hamcrest.Matchers.hasItem("Peito")))
             .andExpect(jsonPath("$[*]", org.hamcrest.Matchers.not(org.hamcrest.Matchers.hasItem("Panturrilha"))));
     }
 

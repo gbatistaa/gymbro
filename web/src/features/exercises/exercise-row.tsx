@@ -1,7 +1,6 @@
 "use client";
 
 import { ActionMenu } from "@/components/ui/action-menu";
-import { Badge } from "@/components/ui/badge";
 import type { Exercise } from "@/contracts/exercise";
 import { formatKg } from "@/lib/format";
 import { MuscleBadge } from "./muscle-badge";
@@ -25,7 +24,7 @@ function secondaryFacts(exercise: Exercise): string[] {
   ].filter((fact): fact is string => fact !== null);
 }
 
-/** Um exercício da biblioteca numa linha de livro-razão; ações se for do usuário. */
+/** Um exercício da biblioteca do usuário, com as ações de editar e excluir. */
 export function ExerciseRow({ exercise, onEdit, onDelete }: ExerciseRowProps) {
   const facts = secondaryFacts(exercise);
 
@@ -34,17 +33,14 @@ export function ExerciseRow({ exercise, onEdit, onDelete }: ExerciseRowProps) {
       <div className={styles.exerciseHeading}>
         <div className={styles.exerciseTitle}>
           <span className={styles.exerciseName}>{exercise.name}</span>
-          {exercise.isCustom ? null : <Badge tone="neutral">Catálogo</Badge>}
         </div>
-        {exercise.isCustom ? (
-          <ActionMenu
-            label={`Opções de ${exercise.name}`}
-            items={[
-              { label: "Editar exercício", onSelect: () => onEdit(exercise) },
-              { label: "Excluir exercício", onSelect: () => onDelete(exercise), tone: "danger" },
-            ]}
-          />
-        ) : null}
+        <ActionMenu
+          label={`Opções de ${exercise.name}`}
+          items={[
+            { label: "Editar exercício", onSelect: () => onEdit(exercise) },
+            { label: "Excluir exercício", onSelect: () => onDelete(exercise), tone: "danger" },
+          ]}
+        />
       </div>
 
       <p className={styles.factsLine}>

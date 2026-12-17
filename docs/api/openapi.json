@@ -2146,9 +2146,6 @@
           },
           "isArchived" : {
             "type" : "boolean"
-          },
-          "isCustom" : {
-            "type" : "boolean"
           }
         }
       },
@@ -2927,13 +2924,13 @@
             "type" : "string",
             "format" : "date-time"
           },
-          "email" : {
-            "type" : "string"
-          },
           "username" : {
             "type" : "string"
           },
           "timezone" : {
+            "type" : "string"
+          },
+          "email" : {
             "type" : "string"
           }
         }

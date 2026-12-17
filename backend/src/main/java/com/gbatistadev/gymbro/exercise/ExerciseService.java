@@ -4,7 +4,6 @@ import com.gbatistadev.gymbro.common.aspect.Logging;
 import com.gbatistadev.gymbro.common.dto.PageDto;
 import com.gbatistadev.gymbro.common.mapper.PageMapper;
 import com.gbatistadev.gymbro.common.security.CurrentUser;
-import com.gbatistadev.gymbro.errors.exceptions.ForbiddenException;
 import com.gbatistadev.gymbro.errors.exceptions.InvalidSortException;
 import com.gbatistadev.gymbro.errors.exceptions.NotFoundException;
 import com.gbatistadev.gymbro.errors.exceptions.ResourceAlreadyExistsException;
@@ -93,7 +92,7 @@ public class ExerciseService {
         return distinctIgnoringCase(repository.findDistinctPrimaryMuscles(currentUser.id()));
     }
 
-    /** Opções dos filtros da biblioteca, a partir dos exercícios que o usuário enxerga. */
+    /** Opções dos filtros da biblioteca, a partir dos exercícios do próprio usuário. */
     @Transactional(readOnly = true)
     public ExerciseFiltersDto filters() {
         UUID userId = currentUser.id();
@@ -156,10 +155,7 @@ public class ExerciseService {
         Exercise entity = repository.findById(id)
             .orElseThrow(() -> new NotFoundException("Exercício não encontrado."));
 
-        if (entity.getUserId() == null) {
-            throw new ForbiddenException("Exercícios do catálogo não podem ser alterados.");
-        }
-        if (!entity.getUserId().equals(currentUser.id())) {
+        if (!currentUser.id().equals(entity.getUserId())) {
             throw new NotFoundException("Exercício não encontrado.");
         }
         return entity;

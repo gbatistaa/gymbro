@@ -12,8 +12,6 @@ export const exerciseSchema = z.object({
   equipment: z.string().nullish(),
   incrementKg: z.number().nullish(),
   isArchived: z.boolean(),
-  /** `true` para exercício criado pelo usuário (editável); `false` para o catálogo global. */
-  isCustom: z.boolean(),
 });
 
 /** Formulário de exercício (criar e editar). */

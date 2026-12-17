@@ -3,7 +3,6 @@ package com.gbatistadev.gymbro.exercise;
 import com.gbatistadev.gymbro.common.dto.PageDto;
 import com.gbatistadev.gymbro.common.mapper.PageMapper;
 import com.gbatistadev.gymbro.common.security.CurrentUser;
-import com.gbatistadev.gymbro.errors.exceptions.ForbiddenException;
 import com.gbatistadev.gymbro.errors.exceptions.InvalidSortException;
 import com.gbatistadev.gymbro.errors.exceptions.NotFoundException;
 import com.gbatistadev.gymbro.errors.exceptions.ResourceAlreadyExistsException;
@@ -83,7 +82,7 @@ class ExerciseServiceTest {
     }
 
     @Test
-    @DisplayName("create rejects a name that already exists globally or for the same user")
+    @DisplayName("create rejects a name that the same user already has")
     void shouldRejectDuplicateName() {
         CreateExerciseDto dto = new CreateExerciseDto("Supino Reto", "chest", "triceps", null, null, null);
 
@@ -97,10 +96,9 @@ class ExerciseServiceTest {
     @Test
     @DisplayName("search trims filters, clamps pagination and maps the page")
     void shouldSearchExercises() {
-        Exercise global = new Exercise();
         Exercise mine = new Exercise();
         mine.setUserId(userId);
-        Page<Exercise> page = new PageImpl<>(List.of(global, mine), PageRequest.of(0, 20), 2);
+        Page<Exercise> page = new PageImpl<>(List.of(mine), PageRequest.of(0, 20), 1);
 
         when(currentUser.id()).thenReturn(userId);
         when(repository.searchForUser(
@@ -109,7 +107,7 @@ class ExerciseServiceTest {
         when(mapper.toDto(any(Exercise.class))).thenReturn(new ExerciseDto());
 
         PageDto<ExerciseDto> expected = new PageDto<>(
-            List.of(new ExerciseDto(), new ExerciseDto()), 0, 20, 2, 1);
+            List.of(new ExerciseDto()), 0, 20, 1, 1);
         when(pageMapper.toDto(ArgumentMatchers.<Page<ExerciseDto>>any()))
             .thenReturn(expected);
 
@@ -206,20 +204,6 @@ class ExerciseServiceTest {
     }
 
     @Test
-    @DisplayName("update rejects a global catalog exercise")
-    void shouldRejectGlobalExerciseUpdate() {
-        UUID id = UUID.randomUUID();
-        Exercise entity = new Exercise();
-
-        when(repository.findById(id)).thenReturn(Optional.of(entity));
-
-        assertThrows(ForbiddenException.class,
-            () -> service.update(
-                new UpdateExerciseDto("New", "chest", "triceps", null, null, null), id));
-        verifyNoInteractions(mapper);
-    }
-
-    @Test
     @DisplayName("update hides an exercise owned by another user")
     void shouldHideForeignExercise() {
         UUID id = UUID.randomUUID();
@@ -308,19 +292,6 @@ class ExerciseServiceTest {
         verify(repository, never()).save(any());
         verify(repository, never()).delete(any(Exercise.class));
         verifyNoInteractions(playlistExercises, workoutLogs);
-    }
-
-    @Test
-    @DisplayName("remove rejects a global exercise")
-    void shouldRejectRemovalOfGlobalExercise() {
-        UUID id = UUID.randomUUID();
-        Exercise entity = new Exercise();
-
-        when(repository.findById(id)).thenReturn(Optional.of(entity));
-
-        assertThrows(ForbiddenException.class, () -> service.remove(id));
-        verify(repository, never()).save(any());
-        verify(repository, never()).delete(any(Exercise.class));
     }
 
     @Test

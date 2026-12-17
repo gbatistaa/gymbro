@@ -15,14 +15,14 @@ public interface ExerciseRepository extends JpaRepository<Exercise, UUID>, JpaSp
 
 	@Query("""
 		SELECT e FROM Exercise e
-		WHERE e.id = :id AND (e.userId IS NULL OR e.userId = :userId)
+		WHERE e.id = :id AND e.userId = :userId
 	""")
 	Optional<Exercise> findByIdForUser(@Param("id") UUID id, @Param("userId") UUID userId);
 
 	/** Filtros vazios ({@code ''}) não restringem; os demais comparam sem diferenciar caixa. */
 	@Query("""
 		SELECT e FROM Exercise e
-		WHERE (e.userId IS NULL OR e.userId = :userId)
+		WHERE e.userId = :userId
 		  AND (:includeArchived = true OR e.isArchived = false)
 		  AND (:q = '' OR LOWER(e.name) LIKE LOWER(CONCAT('%', :q, '%')))
 		  AND (:muscle = '' OR LOWER(e.primaryMuscle) = LOWER(:muscle))
@@ -40,7 +40,7 @@ public interface ExerciseRepository extends JpaRepository<Exercise, UUID>, JpaSp
 
 	@Query("""
 		SELECT DISTINCT e.primaryMuscle FROM Exercise e
-		WHERE (e.userId IS NULL OR e.userId = :userId)
+		WHERE e.userId = :userId
 		  AND e.isArchived = false
 		ORDER BY e.primaryMuscle
 	""")
@@ -48,7 +48,7 @@ public interface ExerciseRepository extends JpaRepository<Exercise, UUID>, JpaSp
 
 	@Query("""
 		SELECT DISTINCT e.secondaryMuscle FROM Exercise e
-		WHERE (e.userId IS NULL OR e.userId = :userId)
+		WHERE e.userId = :userId
 		  AND e.isArchived = false
 		  AND e.secondaryMuscle IS NOT NULL AND TRIM(e.secondaryMuscle) <> ''
 		ORDER BY e.secondaryMuscle
@@ -57,7 +57,7 @@ public interface ExerciseRepository extends JpaRepository<Exercise, UUID>, JpaSp
 
 	@Query("""
 		SELECT DISTINCT e.equipment FROM Exercise e
-		WHERE (e.userId IS NULL OR e.userId = :userId)
+		WHERE e.userId = :userId
 		  AND e.isArchived = false
 		  AND e.equipment IS NOT NULL AND TRIM(e.equipment) <> ''
 		ORDER BY e.equipment
@@ -67,7 +67,7 @@ public interface ExerciseRepository extends JpaRepository<Exercise, UUID>, JpaSp
 	@Query("""
 		SELECT CASE WHEN COUNT(e) > 0 THEN true ELSE false END
 		FROM Exercise e
-		WHERE (e.userId IS NULL OR e.userId = :userId)
+		WHERE e.userId = :userId
 		  AND LOWER(TRIM(e.name)) = LOWER(TRIM(:name))
 	""")
 	boolean existsExerciseNameDuplicate(@Param("name") String name, @Param("userId") UUID userId);
@@ -76,7 +76,7 @@ public interface ExerciseRepository extends JpaRepository<Exercise, UUID>, JpaSp
 	@Query("""
 		SELECT CASE WHEN COUNT(e) > 0 THEN true ELSE false END
 		FROM Exercise e
-		WHERE (e.userId IS NULL OR e.userId = :userId)
+		WHERE e.userId = :userId
 		  AND e.id <> :id
 		  AND LOWER(TRIM(e.name)) = LOWER(TRIM(:name))
 	""")
