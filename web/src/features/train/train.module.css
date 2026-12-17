@@ -150,14 +150,13 @@
   flex-direction: column;
   gap: 14px;
   padding: 16px;
-  border: 1px solid var(--color-border);
+  border: 0;
   border-radius: var(--radius-panel);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
 }
 
 .itemDragging .itemCard {
-  border-color: var(--color-border-strong);
   background: var(--color-raised);
 }
 
@@ -192,7 +191,7 @@
   height: 26px;
   margin-right: 4px;
   padding: 0 6px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-chip);
   background: var(--color-accent-tint);
   color: var(--color-accent);
   font-variant-numeric: tabular-nums;

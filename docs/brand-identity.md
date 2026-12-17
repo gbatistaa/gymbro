@@ -4,7 +4,7 @@ Fonte de verdade visual e de experiência para o PWA Gymbro. Independente de fra
 tipografia, comportamento e navegação devem ser implementados com os recursos do stack web escolhido.
 
 Última atualização (dez/2026): redesign "Ferro & Brasa" — superfícies em camadas e cards no lugar
-de réguas, cores fixas por métrica, controles em pílula e movimento de entrada. O laranja industrial
+de réguas, cores fixas por métrica, raios contidos sem bordas e movimento de entrada. O laranja industrial
 (`#FF5500`) continua sendo a única cor de ação. Racional e referências em `docs/redesign-plan.md`.
 
 ---
@@ -64,14 +64,14 @@ treino: o número certo, grande e legível, com cor que diz o que ele é.
 
 - **Superfícies em camadas:** `canvas` (fundo) → `surface` (card) → `raised` (campo, tile interno,
   botão secundário) → `overlay` (hover, indicador de aba). A diferença de luminosidade separa os
-  blocos; bordas são fios translúcidos de 7% de branco, não linhas cinza sólidas.
+  blocos. Componentes não têm borda de 1px nem outline com mouse/toque.
 - **Card como unidade:** toda seção de dados vive num card de raio 16px. Listas são *grupos*: um card
   com linhas separadas por fios finos recuados, como uma lista do iOS.
 - **Cor com significado:** cada métrica tem uma cor fixa (§4) usada no ícone do tile, no gráfico e no
   brilho discreto do canto do card. Laranja continua reservado para ação, progresso e destaque.
 - **Destaque:** um card de ação por tela pode receber tinta de accent (ex.: “Próxima ficha”). O resto
   se hierarquiza por tamanho de número, peso e espaço.
-- **Forma:** controles com raio 12px; chips, abas e pílulas de navegação totalmente arredondados.
+- **Forma:** raio contido e padronizado: 4px badge, 8px controle/chip/aba, 12px card, 16px modal.
 - **Materiais:** barras de navegação são translúcidas (`backdrop-filter`) com o conteúdo rolando por
   baixo. Respeitar `prefers-reduced-transparency` com superfície opaca.
 - **Ícones:** Lucide, traço 1.75–2px. Ícones de métrica ficam num círculo tingido com 16% da cor.
@@ -109,7 +109,7 @@ treino: o número certo, grande e legível, com cor que diz o que ele é.
 | `surface` | `#141418` | Card, sidebar, modal: a primeira camada sobre o canvas. |
 | `raised` | `#1C1C22` | Campos, tiles internos, botão secundário. |
 | `overlay` | `#26262D` | Hover/pressionado sobre `raised`, indicador de aba, menu. |
-| `border` | `rgb(255 255 255 / 0.07)` | Contorno de card e campo (`1px`). |
+| `border` | `transparent` | Sem contorno: as camadas separam os componentes. |
 | `rule` | `rgb(255 255 255 / 0.06)` | Divisória entre linhas *dentro* de um grupo. |
 | `borderStrong` | `#71717A` | Foco visível, hover e contorno funcional. |
 | `textMuted` | `#8E8E99` | Metadados, timestamps, unidades e contexto de métrica. |
@@ -267,10 +267,13 @@ toque com pelo menos 48×48px e espaçamento suficiente para evitar toques acide
 
 ### Raios e elevação
 
-`6px` badge pequeno · `12px` campo/botão/tile interno · `16px` card · `24px` modal · `--radius-pill`
-para chip, badge, abas, botão de fechar, indicador de navegação e avatar. Sempre pelos tokens.
-Card usa `--shadow-card` (fio de luz superior + sombra curta); menus e diálogos usam `--shadow-float`;
-só o CTA primário usa `--shadow-accent`. Foco é contorno de 2px em `accent`.
+`4px` badge · `8px` campo/botão/chip/aba/tile interno · `12px` card · `16px` modal, sempre pelos
+tokens `--radius-*`. `--radius-pill` só para avatar, ponto de cor e anéis do estado vazio.
+Sem borda de 1px em componentes; bordas só em controles que dependem dela (checkbox, swatch
+selecionado). Card usa `--shadow-card`; menus e diálogos `--shadow-float`; só o CTA primário
+`--shadow-accent`. Campo em foco clareia para `overlay` e ganha traço de 2px em `accent` na base
+(erro: traço em `danger`). Botões e links mostram contorno de 2px em `accent` só em
+`:focus-visible` (teclado), nunca após clique ou toque.
 
 ### Responsividade
 
@@ -292,8 +295,8 @@ navegador e reservar espaço para a barra inferior fixa. Conferir pelo menos 320
 - Layout editorial sobre `canvas`, sem card flutuante: no desktop (>= 900px), manifesto à esquerda e
   formulário à direita divididos por régua vertical de 1px; no mobile, wordmark e formulário direto.
   Sem eyebrow acima do título — o `<h1>` já nomeia a tela.
-- Um único CTA em `accent` por tela: o envio do formulário. "Continuar com Google" é secundário
-  neutro (`raised` + borda `borderStrong`), seguido do divisor "ou com e-mail".
+- Um único CTA em `accent` por tela: o envio do formulário. "Entrar com Google" usa a face clara
+  (`textPrimary` com texto `onAccent`, sem borda, sombra curta), seguido do divisor "ou com e-mail".
 - Uma rota privada sem sessão não pode renderizar dados ou controles privados. O guard do cliente
   encaminha para `/signin` e pode preservar o destino pretendido para depois do login.
 - Ao abrir uma rota privada diretamente ou atualizar a página, validar a sessão antes de mostrar
@@ -316,7 +319,7 @@ confiar apenas no guard de frontend para proteger dados.
 
 - Quatro destinos: **Início**, **Treinar**, **Progresso**, **Perfil**.
 - Mobile (< 960px): TopBar compacta (marca + `@usuário` e avatar) e barra inferior fixa de 4 colunas,
-  considerando safe area, com ícone e rótulo visível em cada aba. Aba ativa: pílula de accent a 16%
+  considerando safe area, com ícone e rótulo visível em cada aba. Aba ativa: fundo de accent a 16% (raio 8px)
   atrás do ícone, que desliza entre as abas (380ms, `--ease-emphasized`); ícone em `accent` entra com
   leve subida; rótulo em `textPrimary`. Cada destino tem alvo de pelo menos 48×48px.
 - TopBar e barra inferior são material translúcido (`blur(20px) saturate(160%)`); com
@@ -326,7 +329,7 @@ confiar apenas no guard de frontend para proteger dados.
 - Ícones sem rótulo acessível não são permitidos. A navegação funciona por teclado e leitor de tela;
   estado ativo é exposto semanticamente.
 - Desktop (>= 960px): TopBar e barra inferior somem; sidebar fixa de 232px à esquerda com a marca,
-  os 4 destinos (ícone + rótulo, ativo com fundo de accent a 12% em pílula) e o usuário no
+  os 4 destinos (ícone + rótulo, ativo com fundo de accent a 12%) e o usuário no
   rodapé. O conteúdo ganha até 1040px (`--content-max-desktop`); formulários e leitura linear seguem
   limitados a 640px. A navegação não pode ocupar área de conteúdo do treino.
 - Cada rota autenticada suporta deep link e recarregamento sem perder o destino; o guard continua
@@ -346,13 +349,13 @@ anéis concêntricos, título, uma frase e uma ação útil. Os anéis se abrem 
 | Padrão | Texto `textPrimary` em card `surface`; `rule` só entre linhas de um grupo. |
 | Hover | Em dispositivos com hover, realce discreto sem depender dele para descobrir ações. |
 | Pressionado | `scale(0.97)` e fundo `overlay`/`raised` no toque (`:active`), sem esperar o clique. |
-| Foco visível | Contorno de pelo menos 2px, offset visível; nunca remover outline sem substituto. |
+| Foco visível | Teclado: contorno de 2px em `:focus-visible`. Campo: fundo `overlay` + traço de base em `accent`. |
 | Desabilitado | Aparência distinta e estado semântico correto; manter texto legível. |
 | Carregando | Informar que a ação está em andamento e evitar envio duplicado; reservar espaço. |
 | Vazio | Uma frase clara e uma ação em `accent` ou link `info`. |
 | Erro | Mensagem junto ao campo, instrução acionável e contorno `danger`; associar ao campo. |
 
-Botão primário: laranja (`accent`), texto `onAccent`, sombra `--shadow-accent`, altura mínima 48px, raio 12px.
+Botão primário: laranja (`accent`), texto `onAccent`, sombra `--shadow-accent`, altura mínima 48px, raio 8px.
 Secundário: superfície `raised` e texto principal. Destrutivo: `danger`, confirmação quando houver
 perda de dados. Erros e sucesso devem ter texto/ícone além da cor.
 

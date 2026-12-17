@@ -23,7 +23,6 @@
   display: flex;
   align-items: center;
   padding-bottom: var(--space-4);
-  border-bottom: 1px solid var(--color-rule);
 }
 
 .wordmark {
@@ -53,7 +52,6 @@
   gap: var(--space-5);
   margin: 0;
   padding-top: var(--space-4);
-  border-top: 1px solid var(--color-rule);
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-size: var(--text-xs);
@@ -112,7 +110,7 @@
   outline-offset: -4px;
 }
 
-/* ---------- Login com Google (secundário neutro) ---------- */
+/* ---------- Login com Google ---------- */
 
 .google {
   display: flex;
@@ -123,13 +121,15 @@
 
 /*
  * O botão visível é nosso; o do Google é um iframe transparente por cima, para o clique seguir pelo
- * fluxo oficial e devolver o ID token.
+ * fluxo oficial e devolver o ID token. Face clara (padrão "light" do Google): reconhecível de
+ * relance e sem competir em cor com o laranja do envio.
  */
 .googleButton {
   position: relative;
   min-height: var(--tap-target-min);
   border-radius: var(--radius-control);
   overflow: hidden;
+  transition: transform var(--duration-press) var(--ease-out);
 }
 
 .googleFace {
@@ -138,16 +138,17 @@
   justify-content: center;
   gap: 10px;
   min-height: var(--tap-target-min);
-  border: 1px solid var(--color-border-strong);
+  padding: 0 16px;
   border-radius: var(--radius-control);
-  background: var(--color-raised);
-  color: var(--color-text-primary);
+  background: var(--color-text-primary);
+  color: var(--color-on-accent);
   font-family: inherit;
   font-size: var(--text-base);
   font-weight: 600;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
   transition:
-    border-color 120ms ease-out,
-    transform 120ms ease-out;
+    background-color var(--duration-press) var(--ease-out),
+    box-shadow var(--duration-state) var(--ease-out);
 }
 
 .googleButton:not([data-ready]) .googleFace {
@@ -156,14 +157,19 @@
 }
 
 .googleButton[data-ready]:hover .googleFace {
-  border-color: var(--color-text-secondary);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.45);
+}
+
+.googleButton[data-ready]:active {
+  transform: scale(0.97);
 }
 
 .googleButton[data-ready]:active .googleFace {
-  transform: translateY(1px);
+  background: var(--color-text-secondary);
 }
 
-.googleButton:focus-within {
+/* Contorno só para quem chega pelo teclado; o clique no iframe não acende nada. */
+.googleButton:has(:focus-visible) {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
@@ -193,10 +199,7 @@
   align-items: center;
   gap: 12px;
   margin: var(--space-5) 0 -8px;
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
 
@@ -242,7 +245,6 @@
 }
 
 .submit:disabled {
-  border-color: var(--color-border);
   background: var(--color-raised);
   color: var(--color-text-muted);
   cursor: not-allowed;
@@ -289,7 +291,6 @@
   gap: 6px;
   margin: var(--space-5) 0 0;
   padding-top: 20px;
-  border-top: 1px solid var(--color-rule);
   font-size: var(--text-base);
   line-height: 1.5;
   color: var(--color-text-secondary);
@@ -332,8 +333,6 @@
     justify-content: space-between;
     gap: 40px;
     padding: var(--space-2) 72px var(--space-2) 0;
-    border-right: 1px solid var(--color-rule);
-    border-bottom: 0;
   }
 
   .statement {

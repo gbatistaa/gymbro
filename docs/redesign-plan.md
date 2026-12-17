@@ -33,7 +33,8 @@ lembrava uma planilha:
 ## 3. Princípios do novo sistema
 
 1. **Camadas, não linhas.** `canvas` → `surface` (card) → `raised` (campo/tile interno) → `overlay`
-   (hover/indicador). Bordas são fios de 7% de branco. Divisórias existem só dentro de um grupo.
+   (hover/indicador). Sem borda de 1px nem outline com mouse/toque; raios 4/8/12/16. Divisórias
+   finas existem só entre linhas de um grupo.
 2. **Cor = significado.** Laranja = ação/progresso. Cada métrica tem a sua cor: volume ciano, sequência
    violeta, corpo menta, recorde ouro. Todas passam AA sobre as três superfícies.
 3. **Número primeiro.** Em cada tile, o valor é o maior elemento, em Plus Jakarta Sans 600 com
@@ -49,19 +50,19 @@ lembrava uma planilha:
 ### Fase 1 — Fundação (feita)
 
 - [x] Tokens novos em `globals.css`: superfícies, `overlay`, bordas translúcidas, cores de métrica,
-      raios 6/12/16/24/pílula, sombras e curvas/durações de movimento.
+      raios 4/8/12/16, sombras e curvas/durações de movimento.
 - [x] `SectionLabel`: título de seção em caixa normal, sem régua.
 - [x] `StatStrip`: tiles com ícone e cor por métrica (`icon`, `tone`).
 - [x] `EmptyState`/`ErrorState`: card centralizado com ícone e anéis concêntricos (`StateVisual`).
-- [x] `SegmentedControl`: trilho em pílula com indicador deslizante medido no cliente.
-- [x] Botões (sombra no primário, pressão), campos, chips em pílula, badge, menu com entrada
+- [x] `SegmentedControl`: trilho com indicador deslizante medido no cliente.
+- [x] Botões (sombra no primário, pressão), campos sem contorno, chips, badge, menu com entrada
       ancorada no gatilho, modal com scrim desfocado.
 - [x] `SurfaceCard variant="list"` para grupos de linhas.
 
 ### Fase 2 — Casca e telas principais (feita)
 
-- [x] TopBar e barra inferior translúcidas; marca com ícone "G"; pílula de aba ativa que desliza;
-      sidebar com item ativo em pílula.
+- [x] TopBar e barra inferior translúcidas; marca com ícone "G"; indicador de aba ativa que desliza;
+      sidebar com item ativo tingido.
 - [x] Transição de rota (`RouteTransition`) e de aba (Treinar, Progresso).
 - [x] Início: card "Próxima ficha" tingido de accent, tiles coloridos, gráfico de volume em card com
       barras que crescem, recordes e treinos em grupos com ícone e linha inteira clicável.

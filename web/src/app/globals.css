@@ -6,7 +6,8 @@
   --color-surface: #141418;
   --color-raised: #1c1c22;
   --color-overlay: #26262d;
-  --color-border: rgb(255 255 255 / 0.07);
+  /* Sem contorno: componentes se separam pela luminância das camadas, não por borda de 1px. */
+  --color-border: transparent;
   --color-rule: rgb(255 255 255 / 0.06);
   --color-border-strong: #71717a;
   --color-text-primary: #f4f4f5;
@@ -30,15 +31,15 @@
   --color-metric-body: #4fd08b;
   --color-metric-record: #f5c542;
 
-  /* Raios: 6 badge · 12 controle · 16 card · 24 modal · pílula para chips, abas e avatar */
-  --radius-chip: 6px;
-  --radius-control: 12px;
-  --radius-panel: 16px;
-  --radius-modal: 24px;
+  /* Raios: 4 badge · 8 controle/chip/aba · 12 card · 16 modal · pílula só para avatar e ponto de cor */
+  --radius-chip: 4px;
+  --radius-control: 8px;
+  --radius-panel: 12px;
+  --radius-modal: 16px;
   --radius-pill: 999px;
 
-  /* Elevação: o card se separa do canvas pela luminosidade e por uma luz fina na borda superior */
-  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 1px 2px rgb(0 0 0 / 0.4);
+  /* Elevação: o card se separa do canvas pela luminosidade e por uma sombra curta */
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35);
   --shadow-float: 0 12px 32px rgb(0 0 0 / 0.5);
   --shadow-accent: 0 8px 24px -10px rgb(255 85 0 / 0.7);
 

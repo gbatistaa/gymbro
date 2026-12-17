@@ -62,7 +62,7 @@
   place-items: center;
   width: 28px;
   height: 28px;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   background: var(--color-accent);
   color: var(--color-on-accent);
   font-size: var(--text-sm);
@@ -113,7 +113,7 @@
   overflow: hidden;
   width: 32px;
   height: 32px;
-  border: 1px solid var(--color-border);
+  border: 0;
   border-radius: 50%;
   background-color: var(--color-raised);
   color: var(--color-text-secondary);
@@ -124,7 +124,7 @@
 }
 
 .userLink:hover .avatarCircle {
-  border-color: var(--color-border-strong);
+  background-color: var(--color-overlay);
 }
 
 .avatarCircleImage {
@@ -214,7 +214,6 @@
   left: 0;
   z-index: 30;
   padding-bottom: var(--safe-area-bottom);
-  border-top: 1px solid var(--color-border);
   background-color: rgb(20 20 24 / 0.78);
   backdrop-filter: blur(20px) saturate(160%);
   -webkit-backdrop-filter: blur(20px) saturate(160%);
@@ -248,7 +247,7 @@
   content: "";
   width: 60px;
   height: 100%;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   background: color-mix(in srgb, var(--color-accent) 16%, transparent);
 }
 

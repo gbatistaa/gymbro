@@ -70,7 +70,7 @@
   flex: none;
 }
 
-.avatarWrap:focus-within .avatar {
+.avatarWrap:has(:focus-visible) .avatar {
   outline: 2px solid var(--color-accent);
   outline-offset: 3px;
 }
@@ -234,7 +234,7 @@
   place-items: center;
   width: var(--tap-target-min);
   height: var(--tap-target-min);
-  border: 1px solid var(--color-border-strong);
+  border: 0;
   border-radius: var(--radius-control);
   background: var(--color-raised);
   color: var(--color-text-primary);
@@ -243,7 +243,7 @@
 }
 
 .viewerFab:hover:not(:disabled) {
-  border-color: var(--color-text-secondary);
+  background: var(--color-overlay);
 }
 
 .viewerFab:disabled {

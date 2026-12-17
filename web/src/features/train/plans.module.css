@@ -56,10 +56,6 @@
   background-color: var(--plan-color, var(--color-border-strong));
 }
 
-.routineCard:hover {
-  border-color: rgb(255 255 255 / 0.12);
-}
-
 .routineTopRow {
   display: flex;
   align-items: center;
@@ -356,7 +352,7 @@
   place-items: center;
   width: var(--tap-target-min);
   height: var(--tap-target-min);
-  border: 1px solid var(--color-border-strong);
+  border: 0;
   border-radius: var(--radius-control);
   background: var(--color-raised);
   color: var(--color-text-primary);
@@ -366,7 +362,7 @@
 }
 
 .stepperButton:active {
-  background: var(--color-border);
+  background: var(--color-overlay);
 }
 
 .stepperButton:focus-visible {
@@ -423,7 +419,6 @@
   gap: 12px;
   margin: 0 -20px -20px;
   padding: 12px 20px calc(16px + var(--safe-area-bottom));
-  border-top: 1px solid var(--color-border);
   background: var(--color-surface);
 }
 
@@ -498,7 +493,7 @@
   max-height: 240px;
   overflow-y: auto;
   list-style: none;
-  border: 1px solid var(--color-border);
+  border: 0;
   border-radius: var(--radius-panel);
   background: var(--color-raised);
 }

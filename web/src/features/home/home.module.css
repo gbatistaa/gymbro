@@ -36,7 +36,6 @@
   flex-direction: column;
   gap: 18px;
   padding: 20px;
-  border-color: color-mix(in srgb, var(--color-accent) 28%, transparent);
   background:
     linear-gradient(
       150deg,

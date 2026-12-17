@@ -224,7 +224,7 @@
   gap: 6px;
   max-width: 100%;
   padding: 4px 4px 4px 6px;
-  border: 1px solid var(--color-border);
+  border: 0;
   border-radius: var(--radius-chip);
   background: var(--color-raised);
   font-size: var(--text-sm);
@@ -284,13 +284,12 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border: 1px solid var(--color-border);
+  border: 0;
   border-radius: var(--radius-panel);
   overflow: hidden;
 }
 
 .pinOptions li + li {
-  border-top: 1px solid var(--color-border);
 }
 
 .pinOption {
@@ -411,7 +410,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border: 1px solid var(--color-border);
+  border: 0;
   border-radius: var(--radius-panel);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
@@ -538,7 +537,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1px;
   margin: 0;
-  border: 1px solid var(--color-border);
+  border: 0;
   border-radius: var(--radius-panel);
   background: var(--color-border);
   overflow: hidden;
@@ -577,7 +576,7 @@
   margin: 0;
   padding: 4px var(--space-4);
   list-style: none;
-  border: 1px solid var(--color-border);
+  border: 0;
   border-radius: var(--radius-panel);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
@@ -618,7 +617,7 @@
 
 .muscleTrack {
   height: 8px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-chip);
   background: var(--color-raised);
   overflow: hidden;
 }
@@ -626,7 +625,7 @@
 .muscleFill {
   width: var(--muscle-share, 0%);
   height: 100%;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-chip);
   background: var(--muscle-color, var(--color-text-secondary));
   transform-origin: left;
   animation: fill-grow 640ms var(--ease-emphasized) both;
